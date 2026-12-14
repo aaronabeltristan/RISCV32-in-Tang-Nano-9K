@@ -1,0 +1,11 @@
+# simulation
+build/
+wform/
+*.vvp
+*.vcd
+__pycache__/
+
+# kept on the PC only
+/records/
+/fpga/
+/experiments/
