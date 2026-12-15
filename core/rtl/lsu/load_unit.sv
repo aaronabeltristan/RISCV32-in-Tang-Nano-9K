@@ -1,5 +1,22 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : load_unit
+// File   : core/rtl/lsu/load_unit.sv
+// -----------------------------------------------------------------------------
+// Picks the byte or halfword a load asked for from the memory word and
+// extends it to 32 bits.
+//
+// Ports
+//   funct3     in   3   000 LB, 001 LH, 010 LW, 100 LBU, 101 LHU
+//   addr_lo    in   2   addr[1:0], byte offset
+//   rdata      in  32   word from memory
+//   load_data  out 32   value for rd
+//
+// LB/LH sign-extend (0xFD -> 0xFFFFFFFD), LBU/LHU zero-extend
+// (0xFD -> 0x000000FD). Halfwords use addr_lo[1] only (aligned).
+// Computed every cycle; it reaches rd only when result_src = load.
+// =============================================================================
 module load_unit (
     input logic [2:0] funct3,
     input logic [1:0] addr_lo,
@@ -8,7 +25,7 @@ module load_unit (
     output logic [31:0] load_data
 );
     always_comb begin
-        load_data = 'x;
+        load_data = 'x;    // invalid funct3 shows as X in simulation
         case (funct3)
             // Load Byte
             3'b000: begin 

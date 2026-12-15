@@ -1,0 +1,45 @@
+00000513  // 000: addi  x10, x0, 0      # count of wrongly executed instructions
+00000593  // 004: addi  x11, x0, 0      # count of not-taken fall-throughs
+00500093  // 008: addi  x1, x0, 5
+00000113  // 00C: addi  x2, x0, 0
+00110133  // 010: add   x2, x2, x1      # loop: sum += x1
+FFF08093  // 014: addi  x1, x1, -1
+FE009CE3  // 018: bne   x1, x0, loop    # taken 4 times
+FFF00193  // 01C: addi  x3, x0, -1
+00100213  // 020: addi  x4, x0, 1
+00008463  // 024: beq   x1, x0, +8      # taken
+00150513  // 028: addi  x10, x10, 1     # must be skipped
+0041C463  // 02C: blt   x3, x4, +8      # taken
+00150513  // 030: addi  x10, x10, 1     # must be skipped
+00326463  // 034: bltu  x4, x3, +8      # taken
+00150513  // 038: addi  x10, x10, 1     # must be skipped
+00325463  // 03C: bge   x4, x3, +8      # taken
+00150513  // 040: addi  x10, x10, 1     # must be skipped
+0041F463  // 044: bgeu  x3, x4, +8      # taken
+00150513  // 048: addi  x10, x10, 1     # must be skipped
+00419463  // 04C: bne   x3, x4, +8      # taken
+00150513  // 050: addi  x10, x10, 1     # must be skipped
+00418463  // 054: beq   x3, x4, +8      # not taken
+00158593  // 058: addi  x11, x11, 1     # must run
+00009463  // 05C: bne   x1, x0, +8      # not taken
+00158593  // 060: addi  x11, x11, 1     # must run
+00324463  // 064: blt   x4, x3, +8      # not taken
+00158593  // 068: addi  x11, x11, 1     # must run
+0041D463  // 06C: bge   x3, x4, +8      # not taken
+00158593  // 070: addi  x11, x11, 1     # must run
+0041E463  // 074: bltu  x3, x4, +8      # not taken
+00158593  // 078: addi  x11, x11, 1     # must run
+00327463  // 07C: bgeu  x4, x3, +8      # not taken
+00158593  // 080: addi  x11, x11, 1     # must run
+00C002EF  // 084: jal   x5, func        # call
+02A00393  // 088: addi  x7, x0, 42      # runs after return
+00C0006F  // 08C: jal   x0, after       # jump over func
+07B00313  // 090: addi  x6, x0, 123     # func
+00028067  // 094: jalr  x0, 0(x5)       # return
+12345437  // 098: lui   x8, 0x12345
+00001497  // 09C: auipc x9, 1
+0AD00693  // 0A0: addi  x13, x0, 0xAD   # odd address
+00068667  // 0A4: jalr  x12, 0(x13)     # target 0xAD & ~1 = 0xAC
+00150513  // 0A8: addi  x10, x10, 1     # must be skipped
+00700713  // 0AC: addi  x14, x0, 7      # JALR lands here
+0000006F  // 0B0: jal   x0, end         # stop: jump to itself

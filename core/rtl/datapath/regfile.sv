@@ -1,5 +1,28 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : regfile
+// File   : core/rtl/datapath/regfile.sv
+// -----------------------------------------------------------------------------
+// 32 x 32-bit general-purpose registers x0..x31.
+// Two asynchronous read ports, one write port written on the rising edge.
+//
+// Ports
+//   clk        in   1   clock
+//   reg_write  in   1   write enable (gated with ~rst in the core)
+//   rs1, rs2   in   5   read addresses
+//   rd         in   5   write address
+//   wdata      in  32   write data
+//   rdata1     out 32   x[rs1]
+//   rdata2     out 32   x[rs2]
+//
+// Notes
+//   - x0: writes are blocked and reads return 0.
+//   - Reading the register being written returns the old value; this is
+//     fine in a single-cycle core.
+//   - Asynchronous read maps to Gowin shadow SRAM, not block RAM.
+//     No reset loop (it would need 1,024 flip-flops).
+// =============================================================================
 module regfile (
     input logic clk,
     input logic reg_write,
@@ -12,13 +35,13 @@ module regfile (
     output logic [31:0] rdata2
 );
 
-    logic [31:0] gpr [0:31];
+    logic [31:0] gpr [0:31];    // x0..x31, no reset loop (maps to shadow SRAM)
 
     always_ff @(posedge clk) begin
-        if (reg_write & (rd != 5'd0)) gpr[rd] <= wdata;
+        if (reg_write & (rd != 5'd0)) gpr[rd] <= wdata;    // writes to x0 are ignored
     end
 
-    assign rdata1 = (rs1 != 5'd0) ? gpr[rs1] : 32'd0;
-    assign rdata2 = (rs2 != 5'd0) ? gpr[rs2] : 32'd0;
+    assign rdata1 = (rs1 != 5'd0) ? gpr[rs1] : 32'd0;    // x0 always reads 0 (asynchronous read)
+    assign rdata2 = (rs2 != 5'd0) ? gpr[rs2] : 32'd0;    // x0 always reads 0 (asynchronous read)
     
 endmodule

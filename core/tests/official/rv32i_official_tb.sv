@@ -1,0 +1,114 @@
+`timescale 1ns/1ps
+
+// =============================================================================
+// Module : rv32i_official_tb
+// File   : core/tests/official/rv32i_official_tb.sv
+// -----------------------------------------------------------------------------
+// Runs one official riscv-tests program (rv32ui) on rv32i_core.
+//   vvp -n build/official.vvp +TEST=add          (add +VCD for a waveform)
+//
+// Files: core/tests/official/hex/<name>.imem.hex  -> instruction memory
+//        core/tests/official/hex/<name>.dmem.hex  -> data memory
+//
+// The test ends at its first ECALL (the core treats it as a no-op).
+// At that moment x3 (gp) holds the result:
+//   gp == 1          pass
+//   gp == 2*n + 1    test case n failed (search <test_n> in dump/<name>.dump)
+// =============================================================================
+module rv32i_official_tb;
+    localparam int          MAX_CYCLES = 5000;   // longest test needs ~550
+    localparam logic [31:0] ECALL      = 32'h00000073;
+
+    logic        clk = 0;
+    logic        rst = 1;
+    logic [31:0] instruction;
+    logic [31:0] pc_to_imem;
+    logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
+    logic [3:0]  dmem_byte_en;
+
+    logic [31:0] load_buf [0:1023];               // hex file is read here first
+    string       name, imem_file, dmem_file;
+    int          cycles = 0;
+    logic [31:0] gp;
+
+    always #5 clk = ~clk;
+
+    // ---------- core and memories ----------
+    rv32i_core dut (
+        .clk          (clk),
+        .rst          (rst),
+        .instruction  (instruction),
+        .pc_current   (pc_to_imem),
+        .dmem_addr    (dmem_addr),
+        .dmem_wdata   (dmem_wdata),
+        .dmem_byte_en (dmem_byte_en),
+        .dmem_rdata   (dmem_rdata)
+    );
+
+    // MEM_FILE is only a placeholder: the test program is loaded below
+    instruction_memory #(.MEM_FILE("program/program1.hex")) u_imem (
+        .clk         (clk),
+        .address     (pc_to_imem),
+        .instruction (instruction)
+    );
+
+    data_memory u_dmem (
+        .clk     (clk),
+        .addr    (dmem_addr),
+        .wdata   (dmem_wdata),
+        .byte_en (dmem_byte_en),
+        .rdata   (dmem_rdata)
+    );
+
+    initial begin
+        if (!$value$plusargs("TEST=%s", name)) begin
+            $display("usage: vvp -n build/official.vvp +TEST=<name>");
+            $finish;
+        end
+        imem_file = {"core/tests/official/hex/", name, ".imem.hex"};
+        dmem_file = {"core/tests/official/hex/", name, ".dmem.hex"};
+
+        if ($test$plusargs("VCD")) begin
+            $dumpfile("wform/official.vcd");
+            $dumpvars(0, rv32i_official_tb);
+        end
+
+        // load after instruction_memory's own $readmemh at time 0
+        #1;
+        for (int i = 0; i < 1024; i++) load_buf[i] = 32'h0;
+        $readmemh(imem_file, load_buf);
+        for (int i = 0; i < 1024; i++) u_imem.memory[i] = load_buf[i];
+
+        for (int i = 0; i < 1024; i++) load_buf[i] = 32'h0;
+        $readmemh(dmem_file, load_buf);
+        for (int i = 0; i < 256; i++) begin
+            u_dmem.lane0[i] = load_buf[i][7:0];
+            u_dmem.lane1[i] = load_buf[i][15:8];
+            u_dmem.lane2[i] = load_buf[i][23:16];
+            u_dmem.lane3[i] = load_buf[i][31:24];
+        end
+
+        // reset for 2 cycles
+        repeat (2) @(posedge clk);
+        #2 rst = 0;
+
+        // run until ECALL or timeout
+        forever begin
+            @(posedge clk);
+            if (instruction === ECALL) begin
+                gp = dut.u_regfile.gpr[3];
+                if (gp === 32'd1)
+                    $display("PASS     %s  (%0d cycles)", name, cycles);
+                else
+                    $display("FAIL     %s  test case %0d  (gp = %h, ECALL at PC %h)",
+                             name, gp >> 1, gp, pc_to_imem);
+                $finish;
+            end
+            cycles++;
+            if (cycles == MAX_CYCLES) begin
+                $display("TIMEOUT  %s  PC = %h  gp = %h", name, pc_to_imem, dut.u_regfile.gpr[3]);
+                $finish;
+            end
+        end
+    end
+endmodule

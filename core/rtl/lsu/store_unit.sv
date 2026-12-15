@@ -1,5 +1,27 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : store_unit
+// File   : core/rtl/lsu/store_unit.sv
+// -----------------------------------------------------------------------------
+// Turns SB/SH/SW into a 32-bit write: data in every lane it could go to,
+// byte_en selects the lanes that are actually written.
+//
+// Ports
+//   mem_write   in   1   store instruction
+//   funct3      in   3   000 SB, 001 SH, 010 SW
+//   addr_lo     in   2   addr[1:0], byte offset in the word
+//   store_data  in  32   rs2
+//   wdata       out 32   data to memory
+//   byte_en     out  4   lane enables (bit n = bits [8n+7:8n])
+//
+//   funct3  wdata                 byte_en
+//   SB      {4{store_data[7:0]}}   0001 << addr_lo
+//   SH      {2{store_data[15:0]}}  addr_lo[1] ? 1100 : 0011
+//   SW      store_data            1111
+//   (no store or other funct3: byte_en = 0000)
+// Little-endian. Replicating the data replaces a lane shifter.
+// =============================================================================
 module store_unit (
     input logic mem_write,
     input logic [2:0] funct3,
@@ -17,8 +39,8 @@ module store_unit (
         if (mem_write) begin
             case(funct3)
                 3'b000: begin                                   // Store Byte
-                    wdata = {4{store_data[7:0]}};
-                    byte_en = 4'b0001 << addr_lo;
+                    wdata = {4{store_data[7:0]}};    // byte copied to all lanes; byte_en picks one
+                    byte_en = 4'b0001 << addr_lo;    // one lane, chosen by the byte offset
                 end
                 3'b001: begin
                     wdata = {2{store_data[15:0]}};              //Store Halfword

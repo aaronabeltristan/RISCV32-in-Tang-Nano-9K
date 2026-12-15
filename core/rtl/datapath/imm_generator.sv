@@ -1,5 +1,24 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : imm_generator
+// File   : core/rtl/datapath/imm_generator.sv
+// -----------------------------------------------------------------------------
+// Reassembles the immediate bits scattered in the instruction and
+// sign-extends them to 32 bits. The sign bit is always instr[31].
+//
+// Ports
+//   instr    in  32   instruction
+//   imm_src  in   3   format, from controller
+//   imm_ext  out 32   32-bit immediate
+//
+// Formats
+//   000 I  imm[11:0]              -2048 .. 2047      ALU imm, loads, JALR
+//   001 S  imm[11:0]              -2048 .. 2047      stores
+//   010 B  imm[12:1], bit 0 = 0   -4096 .. 4094      branches
+//   011 J  imm[20:1], bit 0 = 0   +/- 1 MiB          JAL
+//   100 U  imm[31:12], low 12 = 0 upper 20 bits      LUI, AUIPC
+// =============================================================================
 module imm_generator (
     input logic [31:0] instr,
     input logic [2:0] imm_src,
