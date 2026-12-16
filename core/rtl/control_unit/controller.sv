@@ -35,6 +35,7 @@ module controller (
     output logic [1:0] a_sel,       // A: see A_* below
     output logic [1:0] alu_kind,    // to alu_decoder
     output logic       mem_write,   // store
+    output logic       mem_read,    // load (read strobe)
     output logic [1:0] result_src,  // write-back source: see RES_* below
     output logic       branch,      // to branch_logic
     output logic       jal,         // to branch_logic
@@ -68,6 +69,7 @@ module controller (
         a_sel      = A_ZERO;
         alu_kind   = K_ADD;
         mem_write  = 1'b0;
+        mem_read   = 1'b0;
         result_src = RES_ALU;
         branch     = 1'b0;
         jal        = 1'b0;
@@ -89,6 +91,7 @@ module controller (
             end
             OP_LOAD: begin                  // rd = mem[rs1 + imm]
                 reg_write  = 1'b1;
+                mem_read   = 1'b1;
                 a_sel      = A_RDATA1;
                 alu_src    = B_IMM;
                 imm_src    = IMM_I;

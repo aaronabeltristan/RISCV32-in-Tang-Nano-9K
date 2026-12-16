@@ -22,7 +22,8 @@ module rv32i_official_tb;
     logic        clk = 0;
     logic        rst = 1;
     logic [31:0] instruction;
-    logic [31:0] pc_to_imem;
+    logic [31:0] pc_current;                    // PC of the instruction being executed
+    logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
     logic [3:0]  dmem_byte_en;
 
@@ -38,17 +39,19 @@ module rv32i_official_tb;
         .clk          (clk),
         .rst          (rst),
         .instruction  (instruction),
-        .pc_current   (pc_to_imem),
+        .pc_current   (pc_current),
+        .instruction_addr (instruction_addr),
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
+        .dmem_read    (),
         .dmem_rdata   (dmem_rdata)
     );
 
     // MEM_FILE is only a placeholder: the test program is loaded below
     instruction_memory #(.MEM_FILE("program/program1.hex")) u_imem (
         .clk         (clk),
-        .address     (pc_to_imem),
+        .address     (instruction_addr),
         .instruction (instruction)
     );
 
@@ -95,18 +98,24 @@ module rv32i_official_tb;
         // run until ECALL or timeout
         forever begin
             @(posedge clk);
+            // rising-edge fetch: the instruction must be the word at the current PC
+            if (instruction !== u_imem.memory[pc_current[11:2]]) begin
+                $display("FETCH    %s  PC = %h  instr = %h, memory holds %h",
+                         name, pc_current, instruction, u_imem.memory[pc_current[11:2]]);
+                $finish;
+            end
             if (instruction === ECALL) begin
                 gp = dut.u_regfile.gpr[3];
                 if (gp === 32'd1)
                     $display("PASS     %s  (%0d cycles)", name, cycles);
                 else
                     $display("FAIL     %s  test case %0d  (gp = %h, ECALL at PC %h)",
-                             name, gp >> 1, gp, pc_to_imem);
+                             name, gp >> 1, gp, pc_current);
                 $finish;
             end
             cycles++;
             if (cycles == MAX_CYCLES) begin
-                $display("TIMEOUT  %s  PC = %h  gp = %h", name, pc_to_imem, dut.u_regfile.gpr[3]);
+                $display("TIMEOUT  %s  PC = %h  gp = %h", name, pc_current, dut.u_regfile.gpr[3]);
                 $finish;
             end
         end

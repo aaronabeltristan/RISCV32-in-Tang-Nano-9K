@@ -30,7 +30,8 @@ module rv32i_core_tb;
     logic        clk = 0;
     logic        rst = 1;
     logic [31:0] instruction;
-    logic [31:0] pc_to_imem;
+    logic [31:0] pc_current;                    // PC of the instruction being executed
+    logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
 
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
     logic [3:0]  dmem_byte_en;
@@ -45,16 +46,18 @@ module rv32i_core_tb;
         .clk          (clk),
         .rst          (rst),
         .instruction  (instruction),
-        .pc_current   (pc_to_imem),
+        .pc_current   (pc_current),
+        .instruction_addr (instruction_addr),
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
+        .dmem_read    (),
         .dmem_rdata   (dmem_rdata)
     );
 
     instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
         .clk         (clk),
-        .address     (pc_to_imem),
+        .address     (instruction_addr),
         .instruction (instruction)
     );
 
@@ -84,8 +87,20 @@ module rv32i_core_tb;
     // ---------- trace: what is about to be written at each rising edge ----------
     always @(posedge clk) if (!rst)
         $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
-                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.result,
+                 $time, pc_current, instruction, dut.reg_write, instruction[11:7], dut.result,
                  dut.pc_src, dmem_byte_en);
+
+    // ---------- fetch alignment ----------
+    // With the rising-edge fetch the memory reads instruction_addr (next PC) on the same
+    // edge that loads the PC, so every cycle the instruction must be the word at
+    // the current PC. A mismatch means the fetch is wired wrong (for example the
+    // reset mux to address 0). Counted as an error, not in the check total.
+    always @(posedge clk) if (!rst)
+        if (instruction !== u_imem.memory[pc_current[11:2]]) begin
+            errors++;
+            $display("ERROR fetch: PC=%h  instr=%h, memory holds %h",
+                     pc_current, instruction, u_imem.memory[pc_current[11:2]]);
+        end
 
     // ---------- helpers ----------
     task automatic check_reg(input int r, input logic [31:0] expected);
@@ -177,9 +192,9 @@ module rv32i_core_tb;
         check_reg(14, 32'h00000007);    // jalr landed on 0xAD & ~1 = 0xAC
 
         checks++;                       // program ends in "jal x0, end" at 0xB0
-        if (pc_to_imem !== 32'h000000B0) begin
+        if (pc_current !== 32'h000000B0) begin
             errors++;
-            $display("ERROR PC = %h, expected 000000b0 (end loop)", pc_to_imem);
+            $display("ERROR PC = %h, expected 000000b0 (end loop)", pc_current);
         end
     endtask
 
@@ -212,4 +227,4 @@ module rv32i_core_tb;
         else             $display("FAIL: %0d errors in %0d checks", errors, checks);
         $finish;
     end
-endmodule
+endmodule   

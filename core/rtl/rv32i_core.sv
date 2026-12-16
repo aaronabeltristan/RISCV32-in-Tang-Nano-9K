@@ -9,14 +9,16 @@
 // and data memory connect through the two interfaces below.
 //
 // Ports
-//   clk           in   1   clock
-//   rst           in   1   synchronous reset, active high (PC -> 0)
-//   instruction   in  32   instruction at pc_current (from instruction memory)
-//   pc_current    out 32   current PC (instruction memory address)
-//   dmem_addr     out 32   data memory byte address (ALU result)
-//   dmem_wdata    out 32   store data, already placed in its byte lanes
-//   dmem_byte_en  out  4   byte-lane write enables (0000 = no store)
-//   dmem_rdata    in  32   data memory read word (asynchronous)
+//   clk               in   1   clock
+//   rst               in   1   synchronous reset, active high (PC -> 0)
+//   instruction       in  32   instruction at pc_current (from instruction memory)
+//   pc_current        out 32   current PC (debug)
+//   instruction_addr  out 32   next PC, instruction memory address (0 during reset)
+//   dmem_addr         out 32   data memory byte address (ALU result)
+//   dmem_wdata        out 32   store data, already placed in its byte lanes
+//   dmem_byte_en      out  4   byte-lane write enables (0000 = no store)
+//   dmem_read         out  1   read strobe: 1 during a load (0 during reset)
+//   dmem_rdata        in  32   data memory read word (asynchronous)
 //
 // Datapath per instruction class
 //   class     A       B        ALU            result     next PC
@@ -38,10 +40,12 @@
 //
 // Notes
 //   - During reset the instruction at address 0 is still decoded, so
-//     reg_write and mem_write are gated with ~rst.
+//     reg_write, mem_write and mem_read are gated with ~rst.
 //   - FENCE, ECALL, EBREAK and other SYSTEM instructions do nothing (PC + 4).
-//   - The instruction arrives at the falling edge (see instruction_memory),
-//     so the whole datapath must settle in half a clock period.
+//   - Rising-edge fetch: instruction memory reads instruction_addr (the next
+//     PC) on the same edge that loads the PC, so the instruction for the new
+//     PC is ready right after the edge and the datapath has the full cycle.
+//     instruction_addr is 0 during reset so word 0 is ready when reset ends.
 // =============================================================================
 module rv32i_core (
     input  logic        clk,
@@ -50,19 +54,15 @@ module rv32i_core (
     // instruction memory interface
     input  logic [31:0] instruction,
     output logic [31:0] pc_current,
+    output logic [31:0] instruction_addr,
 
     // data memory interface
     output logic [31:0] dmem_addr,
     output logic [31:0] dmem_wdata,
     output logic [3:0]  dmem_byte_en,
+    output logic        dmem_read,
     input  logic [31:0] dmem_rdata
 );
-
-    // ---------- instruction fields ----------
-    logic [4:0] rs1, rs2, rd;
-    assign rs1 = instruction[19:15];
-    assign rs2 = instruction[24:20];
-    assign rd  = instruction[11:7];
 
     // ---------- control signals ----------
     logic       reg_write;
@@ -71,6 +71,7 @@ module rv32i_core (
     logic [1:0] a_sel;
     logic [3:0] alu_op;
     logic       mem_write;
+    logic       mem_read;
     logic [1:0] result_src;
     logic [1:0] pc_src;         // next-PC select, from branch_logic
 
@@ -96,6 +97,7 @@ module rv32i_core (
         .a_sel       (a_sel),
         .alu_op      (alu_op),
         .mem_write   (mem_write),
+        .mem_read    (mem_read),
         .result_src  (result_src),
         .pc_src      (pc_src)
     );
@@ -103,7 +105,7 @@ module rv32i_core (
     pc_adder u_pc_plusimm (    // branch / JAL target
         .A(pc_current),
         .B(imm32),
-        .out(pc_plusimm) 
+        .out(pc_plusimm)
     );
 
     pc_adder u_pc_plus4 (    // next sequential PC, return address
@@ -127,6 +129,10 @@ module rv32i_core (
         .y   (pc_mux_out)
     );
 
+    // instruction memory address: the next PC, 0 during reset so that word 0
+    // is ready when reset ends (the PC register also holds 0 during reset)
+    assign instruction_addr = rst ? 32'd0 : pc_mux_out;
+
     program_counter u_pc (
         .clk     (clk),
         .rst     (rst),
@@ -143,9 +149,9 @@ module rv32i_core (
     regfile u_regfile (
         .clk       (clk),
         .reg_write (reg_write & ~rst),
-        .rs1       (rs1),
-        .rs2       (rs2),
-        .rd        (rd),
+        .rs1       (instruction[19:15]),    // rs1
+        .rs2       (instruction[24:20]),    // rs2
+        .rd        (instruction[11:7]),     // rd
         .wdata     (result),
         .rdata1    (rdata1),
         .rdata2    (rdata2)
@@ -187,6 +193,9 @@ module rv32i_core (
         .mem_wdata   (dmem_wdata),
         .mem_byte_en (dmem_byte_en)
     );
+
+    // read strobe: 1 during a load; no reads during reset
+    assign dmem_read = mem_read & ~rst;
 
     // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
     mux3 u_result_mux (

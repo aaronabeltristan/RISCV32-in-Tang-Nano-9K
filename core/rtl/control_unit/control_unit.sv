@@ -35,6 +35,7 @@ module control_unit (
     output logic [1:0]  a_sel,
     output logic [3:0]  alu_op,
     output logic        mem_write,
+    output logic        mem_read,
     output logic [1:0]  result_src,
     output logic [1:0]  pc_src
 );
@@ -60,6 +61,7 @@ module control_unit (
         .a_sel      (a_sel),
         .alu_kind   (alu_kind),
         .mem_write  (mem_write),
+        .mem_read   (mem_read),
         .result_src (result_src),
         .branch     (branch),
         .jal        (jal),
