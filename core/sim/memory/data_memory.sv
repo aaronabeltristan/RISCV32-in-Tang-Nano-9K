@@ -14,12 +14,11 @@
 //   addr     in  32   byte address; uses addr[AW+1:2] (addr[9:2])
 //   wdata    in  32   write data, already lane-placed by store_unit
 //   byte_en  in   4   lane write enables
-//   rdata    out 32   word at addr (asynchronous)
+//   rdata    out 32   word at addr, registered on the rising edge
 //
 // Write: rising edge, only the lanes whose byte_en bit is set.
-// Read:  asynchronous, so loads finish in the same cycle. This maps to
-//        shadow SRAM, not block RAM, which limits the size: 1K words would
-//        need 32 Kbit, more than the 17,280 SSRAM bits of the GW1NR-9.
+// Read:  synchronous (block RAM). The address comes from EX; the word is
+//        ready after the edge, in MEM.
 // Four 8-bit arrays give each lane its own write enable.
 // No reset loop: contents are not cleared (v1 lesson). Aliases every 1 KB.
 // =============================================================================
@@ -48,6 +47,10 @@ module data_memory #(parameter int WORDS = 256) (
         if (byte_en[3]) lane3[index] <= wdata[31:24];
     end
 
-    assign rdata = {lane3[index], lane2[index], lane1[index], lane0[index]};
+    // synchronous read (block RAM): the address arrives from EX, the word is
+    // ready after the rising edge, in MEM
+    always_ff @(posedge clk) begin
+        rdata <= {lane3[index], lane2[index], lane1[index], lane0[index]};
+    end
 
 endmodule

@@ -38,7 +38,7 @@ module rv32i_official_tb;
     rv32i_core dut (
         .clk          (clk),
         .rst          (rst),
-        .instruction  (instruction),
+        .if_instruction (instruction),
         .pc_current   (pc_current),
         .instruction_addr (instruction_addr),
         .dmem_addr    (dmem_addr),
@@ -104,13 +104,16 @@ module rv32i_official_tb;
                          name, pc_current, instruction, u_imem.memory[pc_current[11:2]]);
                 $finish;
             end
-            if (instruction === ECALL) begin
+            // ECALL is checked when it reaches EX (the stage where it executes):
+            // everything before it has written its result by then
+            // ECALL in MEM: every older instruction has written its register
+            if (dut.mem_instruction === ECALL) begin
                 gp = dut.u_regfile.gpr[3];
                 if (gp === 32'd1)
                     $display("PASS     %s  (%0d cycles)", name, cycles);
                 else
-                    $display("FAIL     %s  test case %0d  (gp = %h, ECALL at PC %h)",
-                             name, gp >> 1, gp, pc_current);
+                    $display("FAIL     %s  test case %0d  (gp = %h)",
+                             name, gp >> 1, gp);
                 $finish;
             end
             cycles++;

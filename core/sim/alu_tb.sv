@@ -7,6 +7,7 @@
 module alu_tb;
     logic [31:0] A, B;
     logic [3:0]  alu_op;
+    logic [9:0]  alu_ctl;       // alu_op decoded by alu_ctrl (in the core this happens in ID)
     logic [31:0] out;
     logic        zero;
 
@@ -18,6 +19,7 @@ module alu_tb;
                            XOR = 4'b0100, SLT = 4'b0101, SLTU = 4'b0110,
                            SLL = 4'b0111, SRL = 4'b1000, SRA = 4'b1001;
 
+    alu_ctrl u_ctl (.alu_op(alu_op), .alu_ctl(alu_ctl));
     alu dut (.*);
 
     // ---------- reference model ----------

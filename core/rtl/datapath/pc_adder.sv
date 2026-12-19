@@ -4,17 +4,19 @@
 // Module : pc_adder
 // File   : core/rtl/datapath/pc_adder.sv
 // -----------------------------------------------------------------------------
-// Plain 32-bit adder for next-PC values.
+// Plain 32-bit adder (on the carry chain).
 //
 // Ports
 //   A    in  32   first operand
 //   B    in  32   second operand
-//   out  out 32   A + B
+//   out  out 32   A + B (carry out discarded)
 //
 // Instances in rv32i_core
-//   u_pc_plus4    pc_current + 4    next sequential PC, JAL/JALR return address
-//   u_pc_plusimm  pc_current + imm  branch and JAL target (the ALU is busy
-//                                   comparing during a branch)
+//   u_if_pc_plus4     PC + 4        IF: next sequential PC
+//   u_ex_pc_plusimm   ex_pc + imm   EX: branch and JAL target
+//   u_ex_pc_plus4     ex_pc + 4     EX: JAL / JALR link value
+//   u_ex_addr_adder   rs1 + imm     EX: load / store address and JALR target,
+//                                   kept off the ALU result path
 // =============================================================================
 module pc_adder (
     input logic [31:0] A,

@@ -11,14 +11,14 @@
 //
 // Ports
 //   clk          in   1   clock
-//   address      in  32   byte address (the NEXT PC, instruction_addr); uses address[11:2]
+//   address      in  32   byte address (instruction_addr); uses address[11:2]
 //   instruction  out 32   word at address, registered on the rising edge
 //
 // Rising-edge fetch: block RAM reads only on a clock edge. The core drives
-// address with the next PC (the PC mux output, 0 during reset), so on each
-// rising edge the PC register and this memory capture the same address. The
-// instruction for the new PC is ready a clock-to-output delay after the edge,
-// and the datapath has the full cycle.
+// address with the next PC (the PC mux output; the current PC during a
+// load-use stall; 0 during reset), so on each rising edge the PC register and
+// this memory capture the same address and the instruction for the new PC is
+// ready a clock-to-output delay after the edge.
 //
 // History: the first version read on the falling edge with address = PC.
 // The instruction appeared half a cycle after the PC changed, leaving the

@@ -5,11 +5,12 @@
 // File   : core/rtl/datapath/regfile.sv
 // -----------------------------------------------------------------------------
 // 32 x 32-bit general-purpose registers x0..x31.
-// Two asynchronous read ports, one write port written on the rising edge.
+// Two asynchronous read ports (ID), one write port written on the rising
+// edge (from MEM).
 //
 // Ports
 //   clk        in   1   clock
-//   reg_write  in   1   write enable (gated with ~rst in the core)
+//   reg_write  in   1   write enable (mem_rf_write, gated with ~rst in the core)
 //   rs1, rs2   in   5   read addresses
 //   rd         in   5   write address
 //   wdata      in  32   write data
@@ -18,9 +19,12 @@
 //
 // Notes
 //   - x0: writes are blocked and reads return 0.
-//   - Reading the register being written returns the old value; this is
-//     fine in a single-cycle core.
-//   - Asynchronous read maps to Gowin shadow SRAM, not block RAM.
+//   - Reading the register being written in the same cycle returns the old
+//     value; the core forwards the MEM result in that case.
+//   - syn_ramstyle = "distributed_ram" keeps the array in shadow SRAM with a
+//     true asynchronous read. Without it GowinSynthesis put it in block RAM
+//     (synchronous read) and folded part of pr_id_ex into it: slower EX paths,
+//     and a conversion that simulation of the RTL cannot check.
 //     No reset loop (it would need 1,024 flip-flops).
 // =============================================================================
 module regfile (
@@ -35,7 +39,7 @@ module regfile (
     output logic [31:0] rdata2
 );
 
-    logic [31:0] gpr [0:31];    // x0..x31, no reset loop (maps to shadow SRAM)
+    logic [31:0] gpr [0:31] /* synthesis syn_ramstyle = "distributed_ram" */;
 
     always_ff @(posedge clk) begin
         if (reg_write & (rd != 5'd0)) gpr[rd] <= wdata;    // writes to x0 are ignored

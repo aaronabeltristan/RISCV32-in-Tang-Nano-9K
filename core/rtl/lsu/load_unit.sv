@@ -15,6 +15,7 @@
 //
 // LB/LH sign-extend (0xFD -> 0xFFFFFFFD), LBU/LHU zero-extend
 // (0xFD -> 0x000000FD). Halfwords use addr_lo[1] only (aligned).
+// Used in MEM on the word that arrives one cycle after the request.
 // Computed every cycle; it reaches rd only when result_src = load.
 // =============================================================================
 module load_unit (

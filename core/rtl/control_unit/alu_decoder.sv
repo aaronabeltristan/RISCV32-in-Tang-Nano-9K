@@ -18,6 +18,8 @@
 //   00 BEQ/BNE   -> SUB  (zero = equal)
 //   10 BLT/BGE   -> SLT
 //   11 BLTU/BGEU -> SLTU
+// (The ALU result of a branch is no longer used: branch_comparator in EX
+// makes the decision. The mapping is kept so alu_op stays defined.)
 //
 // SUB vs ADD needs op_5: ADDI has no funct7, bit 30 belongs to its
 // immediate (addi x1, x0, -1 has bit 30 = 1). SRA vs SRL uses bit 30

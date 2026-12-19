@@ -8,6 +8,11 @@
 //                           instruction, every load and store size)
 //   TEST = 3  control flow: program/program3.hex  (loop, all branches taken and
 //                           not taken, JAL/JALR call and return, LUI, AUIPC)
+//   TEST = 7  core integrity: program/program7.hex (self-checking: every ALU
+//                           op, LUI/AUIPC, all branches, JAL/JALR, every load
+//                           and store size, forwarding from EX and MEM, load-use
+//                           stalls, wrong-path flushes, link read at a jump target,
+//                           immediate bits that look like registers). See program/program7.S.
 //
 // The core, instruction_memory and data_memory are connected here
 // (the core has no memory inside).
@@ -18,19 +23,20 @@
 //            rv32i_core_tb -> imem[n] -> word   (instruction memory word n)
 //            rv32i_core_tb -> dmem[n] -> word   (data memory word n)
 module rv32i_core_tb;
-    localparam int TEST       = 3;              // 1 = basic, 2 = ALU + memory, 3 = control flow
-
-    // all program file names have the same length (20 characters)
-    localparam     PROGRAM    = (TEST == 1) ? "program/program1.hex" :
-                                (TEST == 2) ? "program/program2.hex" : "program/program3.hex";
-    localparam int RUN_CYCLES = (TEST == 1) ? 10 : (TEST == 2) ? 40 : 60;
+    localparam int TEST       = 7;
+    localparam PROGRAM  = (TEST == 1) ? "program/program1.hex" :
+                                 (TEST == 2) ? "program/program2.hex" :
+                                 (TEST == 3) ? "program/program3.hex" :
+                                 (TEST == 6) ? "program/program6.hex" : "program/program7.hex";
+    localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 110 :
+                                (TEST == 6) ? 30 : 600;    // TEST 7 needs ~512
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
 
     logic        clk = 0;
     logic        rst = 1;
     logic [31:0] instruction;
-    logic [31:0] pc_current;                    // PC of the instruction being executed
+    logic [31:0] pc_current;                    // PC of the instruction being fetched (IF)
     logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
 
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
@@ -43,16 +49,16 @@ module rv32i_core_tb;
 
     // ---------- core and memories ----------
     rv32i_core dut (
-        .clk          (clk),
-        .rst          (rst),
-        .instruction  (instruction),
-        .pc_current   (pc_current),
+        .clk              (clk),
+        .rst              (rst),
+        .if_instruction   (instruction),
+        .pc_current       (pc_current),
         .instruction_addr (instruction_addr),
-        .dmem_addr    (dmem_addr),
-        .dmem_wdata   (dmem_wdata),
-        .dmem_byte_en (dmem_byte_en),
-        .dmem_read    (),
-        .dmem_rdata   (dmem_rdata)
+        .dmem_addr        (dmem_addr),
+        .dmem_wdata       (dmem_wdata),
+        .dmem_byte_en     (dmem_byte_en),
+        .dmem_read        (),
+        .dmem_rdata       (dmem_rdata)
     );
 
     instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
@@ -84,21 +90,21 @@ module rv32i_core_tb;
         end
     endgenerate
 
-    // ---------- trace: what is about to be written at each rising edge ----------
+    // ---------- trace: EX redirect / store and MEM register write at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
-                 $time, pc_current, instruction, dut.reg_write, instruction[11:7], dut.result,
-                 dut.pc_src, dmem_byte_en);
+        $display("t=%0t  IF_PC=%h  EX_PC=%h  EX_instr=%h  pc_src=%b  byte_en=%b  stall=%b  |  MEM_instr=%h  reg_write=%b  rd=x%0d  result=%h",
+                 $time, pc_current, dut.ex_pc, dut.ex_instruction,
+                 dut.ex_pc_src, dmem_byte_en, dut.stall_pc,
+                 dut.mem_instruction, dut.mem_rf_write, dut.mem_rd, dut.mem_result);
 
     // ---------- fetch alignment ----------
-    // With the rising-edge fetch the memory reads instruction_addr (next PC) on the same
-    // edge that loads the PC, so every cycle the instruction must be the word at
-    // the current PC. A mismatch means the fetch is wired wrong (for example the
-    // reset mux to address 0). Counted as an error, not in the check total.
+    // Checks that if_instruction matches the word at pc_current (IF stage).
+    // Note: on a 2-stage core with redirects/flushes, this may need a guard
+    // if instruction_addr is driven from ID-stage pc_src.
     always @(posedge clk) if (!rst)
         if (instruction !== u_imem.memory[pc_current[11:2]]) begin
             errors++;
-            $display("ERROR fetch: PC=%h  instr=%h, memory holds %h",
+            $display("ERROR fetch: IF_PC=%h  if_instr=%h, memory holds %h",
                      pc_current, instruction, u_imem.memory[pc_current[11:2]]);
         end
 
@@ -192,9 +198,55 @@ module rv32i_core_tb;
         check_reg(14, 32'h00000007);    // jalr landed on 0xAD & ~1 = 0xAC
 
         checks++;                       // program ends in "jal x0, end" at 0xB0
-        if (pc_current !== 32'h000000B0) begin
+        // pipelined: the IF PC cycles through the end loop (0xB0 and the two
+        // flushed fetches after it), so any of 0xB0..0xB8 means "in the end loop"
+        if (pc_current < 32'h000000B0 || pc_current > 32'h000000B8) begin
             errors++;
             $display("ERROR PC = %h, expected 000000b0 (end loop)", pc_current);
+        end
+    endtask
+
+    // ---------------- test 6 (Simple Branch Logic for IF_ID pipeline) -------------
+    task automatic check_branch_logic();
+        check_reg(1, 32'd1);
+        check_reg(2, 32'd1);
+        check_reg(3, 32'd1);
+
+        checks++;
+        if (dut.u_regfile.gpr[10] === 32'd1) begin
+            errors++;
+            $display("ERROR x10 leaked (shadow instruction executed)");
+        end
+
+        checks++;
+        if (dut.u_regfile.gpr[11] === 32'd1) begin
+            errors++;
+            $display("ERROR x11 leaked (shadow instruction executed)");
+        end
+
+        $display("INFO program6: x10=%h x11=%h PC=%h",
+                    dut.u_regfile.gpr[10], dut.u_regfile.gpr[11], pc_current);
+    endtask
+
+    // ---------- test 7: core integrity (program7.hex) ----------
+    // The program checks itself; it ends in pass_loop with x30 = 1, or in
+    // fail_loop with x29 = number of the failing check (see program7.S).
+    task automatic checks_integrity();
+        checks++;
+        if (dut.u_regfile.gpr[30] !== 32'd1 || dut.u_regfile.gpr[29] !== 32'd0) begin
+            errors++;
+            if (dut.u_regfile.gpr[29] !== 32'd0)
+                $display("ERROR program7 failed at check %0d (see program7.S)", dut.u_regfile.gpr[29]);
+            else
+                $display("ERROR program7 did not finish (last check started: %0d)", dut.u_regfile.gpr[31]);
+        end
+        check_reg(31, 32'd85);          // last check reached
+        check_reg(28, 32'd0);           // no wrong-path instruction ran
+
+        checks++;                       // signature written on pass (byte address 0x3FC)
+        if (dmem_word(255) !== 32'h600DC0DE) begin
+            errors++;
+            $display("ERROR mem[0x3FC] = %h, expected 600dc0de", dmem_word(255));
         end
     endtask
 
@@ -211,9 +263,12 @@ module rv32i_core_tb;
         #1;
 
         case (TEST)
-            1:       checks_basic();
-            2:       checks_alu_mem();
-            default: checks_control_flow();
+            1:  checks_basic();
+            2:  checks_alu_mem();
+            3:  checks_control_flow();
+            6:  check_branch_logic();
+            7:  checks_integrity();
+           default:;
         endcase
 
         // all tests: x0 must never be written
@@ -227,4 +282,4 @@ module rv32i_core_tb;
         else             $display("FAIL: %0d errors in %0d checks", errors, checks);
         $finish;
     end
-endmodule   
+endmodule

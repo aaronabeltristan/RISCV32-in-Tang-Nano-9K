@@ -4,55 +4,68 @@
 // Module : rv32i_core
 // File   : core/rtl/rv32i_core.sv
 // -----------------------------------------------------------------------------
-// Single-cycle RV32I processor. Every instruction completes in one clock.
-// Contains the control unit and the datapath but no memories: instruction
-// and data memory connect through the two interfaces below.
+// 4-stage pipelined RV32I processor: IF | pr_if_id | ID | pr_id_ex | EX |
+// pr_ex_mem | MEM. Contains the control unit, the datapath and the hazard
+// unit but no memories: instruction and data memory connect through the two
+// interfaces below.
 //
 // Ports
 //   clk               in   1   clock
-//   rst               in   1   synchronous reset, active high (PC -> 0)
-//   instruction       in  32   instruction at pc_current (from instruction memory)
-//   pc_current        out 32   current PC (debug)
-//   instruction_addr  out 32   next PC, instruction memory address (0 during reset)
-//   dmem_addr         out 32   data memory byte address (ALU result)
-//   dmem_wdata        out 32   store data, already placed in its byte lanes
-//   dmem_byte_en      out  4   byte-lane write enables (0000 = no store)
-//   dmem_read         out  1   read strobe: 1 during a load (0 during reset)
-//   dmem_rdata        in  32   data memory read word (asynchronous)
+//   rst               in   1   synchronous reset, active high
+//                              (PC -> 0, pipeline registers -> bubble)
+//   if_instruction    in  32   instruction at pc_current (from instruction memory)
+//   pc_current        out 32   PC of the instruction in IF (debug)
+//   instruction_addr  out 32   next fetch address: PC mux output, the current PC during a
+//                              load-use stall, 0 during reset
+//   dmem_addr         out 32   data byte address, rs1 + imm from the address adder (EX)
+//   dmem_wdata        out 32   store data, already placed in its byte lanes (EX)
+//   dmem_byte_en      out  4   byte-lane write enables, 0000 = no store (EX)
+//   dmem_read         out  1   read strobe: 1 for a load in EX (0 during reset)
+//   dmem_rdata        in  32   read word, one cycle after the request (used in MEM)
 //
-// Datapath per instruction class
-//   class     A       B        ALU            result     next PC
-//   R-type    rdata1  rdata2   funct3/funct7  ALU        PC + 4
-//   I-ALU     rdata1  imm (I)  funct3/funct7  ALU        PC + 4
-//   load      rdata1  imm (I)  ADD            load data  PC + 4
-//   store     rdata1  imm (S)  ADD            -          PC + 4
-//   branch    rdata1  rdata2   SUB/SLT/SLTU   -          taken ? PC + imm : PC + 4
-//   JAL       -       -        -              PC + 4     PC + imm (J)
-//   JALR      rdata1  imm (I)  ADD            PC + 4     (rs1 + imm) & ~1
-//   LUI       0       imm (U)  ADD            ALU        PC + 4
-//   AUIPC     PC      imm (U)  ADD            ALU        PC + 4
+// Stages
+//   IF   PC register, PC + 4, PC mux (PC + 4 / branch or JAL target / JALR target),
+//        fetch-address mux for the stall; the instruction memory reads on the edge
+//   ID   control_unit decodes every control once (alu_ctl, mem_*, result_src,
+//        branch/jal/jalr); immediate; register file read; forwarding from EX
+//        and MEM; ALU operand select (A: 0 / rs1 / PC, B: rs2 / imm)
+//   EX   ALU on operands straight from pr_id_ex; address adder rs1 + imm
+//        (data address and JALR target); branch_comparator + branch_logic ->
+//        pc_src; PC + imm, PC + 4; store_unit; the data request leaves here
+//   MEM  read data arrives; load_unit; result mux (ALU / load / PC + 4);
+//        register file write
 //
-// Mux encodings (must match control_unit)
-//   a_sel       00 = 0, 01 = rdata1, 10 = PC, 11 = unused
-//   alu_src     0 = rdata2, 1 = imm
+// Hazards (hazard_unit)
+//   forwarding  ID takes the newer value: EX ALU result before MEM result before
+//               the register file; x0 is never forwarded. In ID the late
+//               sources are added last (ex_alu_res passes one 2:1 mux).
+//   load-use    load in EX, its rd read in ID: stall PC and pr_if_id one cycle,
+//               bubble into pr_id_ex; the value then comes from MEM
+//   redirect    pc_src != 00 in EX: flush pr_if_id and pr_id_ex (2-cycle penalty)
+//
+// Encodings (must match control_unit)
+//   a_sel       00 = 0, 01 = rs1, 10 = PC        (used in ID)
+//   alu_src     0 = rs2, 1 = imm                 (used in ID)
+//   alu_ctl     see alu_ctrl.sv
 //   result_src  00 = ALU, 01 = load data, 10 = PC + 4
 //   pc_src      00 = PC + 4, 01 = PC + imm, 10 = (rs1 + imm) & ~1
 //
 // Notes
-//   - During reset the instruction at address 0 is still decoded, so
-//     reg_write, mem_write and mem_read are gated with ~rst.
-//   - FENCE, ECALL, EBREAK and other SYSTEM instructions do nothing (PC + 4).
-//   - Rising-edge fetch: instruction memory reads instruction_addr (the next
-//     PC) on the same edge that loads the PC, so the instruction for the new
-//     PC is ready right after the edge and the datapath has the full cycle.
-//     instruction_addr is 0 during reset so word 0 is ready when reset ends.
+//   - Pipeline registers reset to a bubble, so nothing is written or stored
+//     during reset; reg_write, mem_write and mem_read are also gated with ~rst.
+//   - FENCE, ECALL, EBREAK and other SYSTEM instructions do nothing.
+//   - EX forwards the ALU result only: a load in EX stalls instead, and when
+//     JAL / JALR is in EX the instruction in ID is always flushed, so its link
+//     value only ever reaches later instructions from MEM or the register file.
+//   - Rising-edge fetch: the instruction memory reads instruction_addr on the
+//     same edge that loads the PC, so the instruction is ready after the edge.
 // =============================================================================
 module rv32i_core (
     input  logic        clk,
     input  logic        rst,
 
     // instruction memory interface
-    input  logic [31:0] instruction,
+    input  logic [31:0] if_instruction,
     output logic [31:0] pc_current,
     output logic [31:0] instruction_addr,
 
@@ -64,146 +77,416 @@ module rv32i_core (
     input  logic [31:0] dmem_rdata
 );
 
-    // ---------- control signals ----------
-    logic       reg_write;
-    logic [2:0] imm_src;
-    logic       alu_src;
-    logic [1:0] a_sel;
-    logic [3:0] alu_op;
-    logic       mem_write;
-    logic       mem_read;
-    logic [1:0] result_src;
-    logic [1:0] pc_src;         // next-PC select, from branch_logic
+    // Pipeline: IF | pr_if_id | ID | pr_id_ex | EX | pr_ex_mem | MEM
+    //   IF   PC, PC + 4, PC mux, instruction memory (outside the core)
+    //   ID   decode (all controls), register file read, forwarding from EX and MEM,
+    //        ALU operand select (EX's ALU starts straight from pr_id_ex)
+    //   EX   ALU, branch compare and decision, store unit; the data memory request leaves here
+    //   MEM  data memory answer, load unit, result mux, register write
+    // ID decodes the instruction once; the controls travel with the data
+    // through the pipeline registers. The 32-bit instruction also travels along
+    // (EX and MEM use rd and funct3 from it).
+    // A taken branch or jump is resolved in EX and flushes pr_if_id and
+    // pr_id_ex (2-cycle penalty). A load followed by an instruction that reads
+    // its rd stalls one cycle (load-use). Forwarding, stall and flush decisions
+    // come from hazard_unit.
 
-    // ---------- datapath signals ----------
-    logic [31:0] pc_mux_out;
-    logic [31:0] jalr_out;
-    logic [31:0] pc_plus4;
-    logic [31:0] pc_plusimm;
-    logic [31:0] rdata1, rdata2;
-    logic [31:0] imm32;
-    logic [31:0] src_a_mux_out, src_b_mux_out;
-    logic [31:0] alu_res;
-    logic        zero;
-    logic [31:0] load_data;
-    logic [31:0] result;
+    // ---------- IF ----------
+    logic [31:0] if_pc;
+    logic [31:0] if_pc_plus4;
+    logic [31:0] if_pc_mux_out;
+    logic [31:0] if_fetch_addr;      // PC mux output, or the current PC during a stall
 
-    control_unit u_control_unit (
-        .instruction (instruction),
-        .zero        (zero),
-        .reg_write   (reg_write),
-        .imm_src     (imm_src),
-        .alu_src     (alu_src),
-        .a_sel       (a_sel),
-        .alu_op      (alu_op),
-        .mem_write   (mem_write),
-        .mem_read    (mem_read),
-        .result_src  (result_src),
-        .pc_src      (pc_src)
+    // ---------- ID ----------
+    logic [31:0] id_instruction;
+    logic [31:0] id_pc;
+    logic [2:0]  id_imm_src;
+    logic        id_reg_write;
+    logic        id_alu_src;
+    logic [1:0]  id_a_sel;
+    logic [9:0]  id_alu_ctl;
+    logic        id_mem_write;
+    logic        id_mem_read;
+    logic [1:0]  id_result_src;
+    logic        id_branch;
+    logic        id_jal;
+    logic        id_jalr;
+    logic [31:0] id_imm32;
+    logic [31:0] id_rf_rdata1;       // register file outputs
+    logic [31:0] id_rf_rdata2;
+    logic [31:0] id_rdata1;          // after forwarding from EX / MEM (for EX: address, compare, store data)
+    logic [31:0] id_rdata2;
+    logic [31:0] id_fwd1_mid;        // register file or MEM result (the early part of the forwarding mux)
+    logic [31:0] id_fwd2_mid;
+    logic [31:0] id_alu_a_pre;       // ALU operand from the early sources (register file, PC, 0 / imm)
+    logic [31:0] id_alu_b_pre;
+    logic [31:0] id_alu_a_mid;       // ... or MEM result
+    logic [31:0] id_alu_b_mid;
+    logic [31:0] id_alu_a;           // ... or EX result: the final ALU operands
+    logic [31:0] id_alu_b;
+    logic        id_a_fwd_ex;        // combined selects (all early: register numbers and decode)
+    logic        id_a_fwd_mem;
+    logic        id_b_fwd_ex;
+    logic        id_b_fwd_mem;
+    logic [4:0]  id_rs1;
+    logic [4:0]  id_rs2;
+
+    // ---------- EX ----------
+    logic [31:0] ex_instruction;
+    logic [31:0] ex_pc;
+    logic [31:0] ex_rdata1;
+    logic [31:0] ex_rdata2;
+    logic [31:0] ex_imm32;
+    logic [4:0]  ex_rd;
+    logic        ex_reg_write;
+    logic [9:0]  ex_alu_ctl;
+    logic        ex_mem_write;
+    logic        ex_mem_read;
+    logic [1:0]  ex_result_src;
+    logic        ex_branch;
+    logic        ex_jal;
+    logic        ex_jalr;
+    logic [1:0]  ex_pc_src;          // next-PC select, from branch_logic
+    logic [31:0] ex_alu_a;           // ALU operands, straight from pr_id_ex
+    logic [31:0] ex_alu_b;
+    logic [31:0] ex_alu_res;
+    logic        ex_br_eq;           // branch_comparator flags
+    logic        ex_br_lt;
+    logic        ex_br_ltu;
+    logic [31:0] ex_jalr_out;
+    logic [31:0] ex_pc_plus4;
+    logic [31:0] ex_pc_plusimm;
+    logic [31:0] ex_addr;            // rs1 + imm: load / store address and JALR target
+
+    // ---------- MEM ----------
+    logic [31:0] mem_instruction;
+    logic [31:0] mem_alu_res;
+    logic [31:0] mem_pc_plus4;
+    logic        mem_reg_write;
+    logic [1:0]  mem_result_src;
+    logic [4:0]  mem_rd;
+    logic [31:0] mem_load_data;
+    logic [31:0] mem_result;
+    logic        mem_rf_write;       // register write enable (MEM writes the register file)
+
+    // ---------- hazard unit ----------
+    logic [1:0]  id_fwd_a;           // 00 = register file, 01 = EX result, 10 = MEM result
+    logic [1:0]  id_fwd_b;
+    logic        stall_pc;
+    logic        stall_if_id;
+    logic        stall_id_ex;
+    logic        stall_ex_mem;
+    logic        flush_if_id;
+    logic        flush_id_ex;
+    logic        flush_ex_mem;
+
+    // =====================================================================
+    // IF
+    // =====================================================================
+    assign if_pc = pc_current;
+
+    pc_adder u_if_pc_plus4 (
+        .A   (if_pc),
+        .B   (32'd4),
+        .out (if_pc_plus4)
     );
 
-    pc_adder u_pc_plusimm (    // branch / JAL target
-        .A(pc_current),
-        .B(imm32),
-        .out(pc_plusimm)
-    );
-
-    pc_adder u_pc_plus4 (    // next sequential PC, return address
-        .A(pc_current),
-        .B(32'd4),
-        .out(pc_plus4)
-    );
-
-    // JALR target: (rs1 + imm) with bit 0 cleared (spec)
-    jalr_mask u_jalr_mask (
-        .addr   (alu_res),
-        .target (jalr_out)
-    );
-
-    // PC mux: 00 = PC + 4, 01 = PC + imm, 10 = JALR target (matches branch_logic PC_*)
+    // PC mux: 00 = IF PC + 4, 01 = EX PC + imm, 10 = EX JALR target (matches branch_logic PC_*)
     mux3 u_pc_mux (
-        .d0  (pc_plus4),
-        .d1  (pc_plusimm),
-        .d2  (jalr_out),
-        .sel (pc_src),
-        .y   (pc_mux_out)
+        .d0  (if_pc_plus4),
+        .d1  (ex_pc_plusimm),
+        .d2  (ex_jalr_out),
+        .sel (ex_pc_src),
+        .y   (if_pc_mux_out)
+    );
+
+    // fetch address: during a load-use stall the PC holds, so the instruction
+    // memory reads the current PC again and keeps presenting the same word
+    mux2 u_fetch_addr_mux (
+        .d0  (if_pc_mux_out),
+        .d1  (if_pc),
+        .sel (stall_pc),
+        .y   (if_fetch_addr)
     );
 
     // instruction memory address: the next PC, 0 during reset so that word 0
     // is ready when reset ends (the PC register also holds 0 during reset)
-    assign instruction_addr = rst ? 32'd0 : pc_mux_out;
+    assign instruction_addr = rst ? 32'd0 : if_fetch_addr;
 
     program_counter u_pc (
         .clk     (clk),
         .rst     (rst),
-        .pc_next (pc_mux_out),            // from the PC mux
+        .stall   (stall_pc),
+        .pc_next (if_pc_mux_out),
         .pc_curr (pc_current)
     );
 
-    imm_generator u_imm_gen (
-        .instr   (instruction),
-        .imm_src (imm_src),
-        .imm_ext (imm32)
+    pr_if_id u_pr_if_id (
+        .clk            (clk),
+        .rst            (rst),
+        .pipeline_flush (flush_if_id),
+        .pipeline_stall (stall_if_id),
+        .if_instruction (if_instruction),
+        .if_pc          (if_pc),
+        .id_instruction (id_instruction),
+        .id_pc          (id_pc)
     );
 
+    // =====================================================================
+    // ID
+    // =====================================================================
+    control_unit u_control (
+        .instruction (id_instruction),
+        .reg_write   (id_reg_write),
+        .imm_src     (id_imm_src),
+        .alu_src     (id_alu_src),
+        .a_sel       (id_a_sel),
+        .alu_ctl     (id_alu_ctl),
+        .mem_write   (id_mem_write),
+        .mem_read    (id_mem_read),
+        .result_src  (id_result_src),
+        .branch      (id_branch),
+        .jal         (id_jal),
+        .jalr        (id_jalr)
+    );
+
+    imm_generator u_imm_gen (
+        .instr   (id_instruction),
+        .imm_ext (id_imm32),
+        .imm_src (id_imm_src)
+    );
+
+    assign id_rs1 = id_instruction[19:15];
+    assign id_rs2 = id_instruction[24:20];
+
+    // read in ID, written by MEM at the end of its cycle
     regfile u_regfile (
         .clk       (clk),
-        .reg_write (reg_write & ~rst),
-        .rs1       (instruction[19:15]),    // rs1
-        .rs2       (instruction[24:20]),    // rs2
-        .rd        (instruction[11:7]),     // rd
-        .wdata     (result),
-        .rdata1    (rdata1),
-        .rdata2    (rdata2)
+        .reg_write (mem_rf_write),
+        .rs1       (id_rs1),
+        .rs2       (id_rs2),
+        .rd        (mem_rd),
+        .wdata     (mem_result),
+        .rdata1    (id_rf_rdata1),
+        .rdata2    (id_rf_rdata2)
     );
 
-    // A mux: 00 = 0, 01 = rdata1, 10 = PC (matches controller A_*)
-    mux3 u_src_a_mux (
+    // Forwarding and ALU operand select, ordered by arrival time.
+    // The selects and the register file, PC and imm are early in the cycle;
+    // mem_result is late (after the load unit) and ex_alu_res is the latest
+    // (after the whole ALU). So the early sources are combined first and the
+    // late ones are added last: ex_alu_res passes through one 2:1 mux only.
+    // hazard_unit: id_fwd_* 00 = register file, 01 = EX ALU result, 10 = MEM result.
+    // EX forwards the ALU result only: a load in EX stalls (hazard_unit), and when JAL / JALR
+    // is in EX the instruction in ID is always flushed, so its PC + 4 is never needed here.
+
+    // rs1 / rs2 values for EX (address adder, branch comparator, store data)
+    mux2 u_id_fwd1_mem (.d0(id_rf_rdata1), .d1(mem_result), .sel(id_fwd_a == 2'b10), .y(id_fwd1_mid));
+    mux2 u_id_fwd1_ex  (.d0(id_fwd1_mid),  .d1(ex_alu_res), .sel(id_fwd_a == 2'b01), .y(id_rdata1));
+    mux2 u_id_fwd2_mem (.d0(id_rf_rdata2), .d1(mem_result), .sel(id_fwd_b == 2'b10), .y(id_fwd2_mid));
+    mux2 u_id_fwd2_ex  (.d0(id_fwd2_mid),  .d1(ex_alu_res), .sel(id_fwd_b == 2'b01), .y(id_rdata2));
+
+    // ALU operand A: a_sel 00 = 0, 01 = rs1 (forwarded), 10 = PC (matches controller A_*)
+    assign id_a_fwd_mem = (id_a_sel == 2'b01) && (id_fwd_a == 2'b10);
+    assign id_a_fwd_ex  = (id_a_sel == 2'b01) && (id_fwd_a == 2'b01);
+
+    mux3 u_id_alu_a_pre (
         .d0  (32'd0),
-        .d1  (rdata1),
-        .d2  (pc_current),
-        .sel (a_sel),
-        .y   (src_a_mux_out)
+        .d1  (id_rf_rdata1),
+        .d2  (id_pc),
+        .sel (id_a_sel),
+        .y   (id_alu_a_pre)
+    );
+    mux2 u_id_alu_a_mem (.d0(id_alu_a_pre), .d1(mem_result), .sel(id_a_fwd_mem), .y(id_alu_a_mid));
+    mux2 u_id_alu_a_ex  (.d0(id_alu_a_mid), .d1(ex_alu_res), .sel(id_a_fwd_ex),  .y(id_alu_a));
+
+    // ALU operand B: alu_src 0 = rs2 (forwarded), 1 = imm (matches controller B_*)
+    assign id_b_fwd_mem = !id_alu_src && (id_fwd_b == 2'b10);
+    assign id_b_fwd_ex  = !id_alu_src && (id_fwd_b == 2'b01);
+
+    mux2 u_id_alu_b_pre (.d0(id_rf_rdata2), .d1(id_imm32),   .sel(id_alu_src),   .y(id_alu_b_pre));
+    mux2 u_id_alu_b_mem (.d0(id_alu_b_pre), .d1(mem_result), .sel(id_b_fwd_mem), .y(id_alu_b_mid));
+    mux2 u_id_alu_b_ex  (.d0(id_alu_b_mid), .d1(ex_alu_res), .sel(id_b_fwd_ex),  .y(id_alu_b));
+
+    pr_id_ex u_pr_id_ex (
+        .clk            (clk),
+        .rst            (rst),
+        .pipeline_flush (flush_id_ex),
+        .pipeline_stall (stall_id_ex),
+        .id_instruction (id_instruction),
+        .id_pc          (id_pc),
+        .id_rdata1      (id_rdata1),
+        .id_rdata2      (id_rdata2),
+        .id_imm32       (id_imm32),
+        .id_alu_a       (id_alu_a),
+        .id_alu_b       (id_alu_b),
+        .ex_instruction (ex_instruction),
+        .ex_pc          (ex_pc),
+        .ex_rdata1      (ex_rdata1),
+        .ex_rdata2      (ex_rdata2),
+        .ex_imm32       (ex_imm32),
+        .ex_alu_a       (ex_alu_a),
+        .ex_alu_b       (ex_alu_b),
+        .id_reg_write   (id_reg_write),
+        .id_alu_ctl     (id_alu_ctl),
+        .id_mem_write   (id_mem_write),
+        .id_mem_read    (id_mem_read),
+        .id_result_src  (id_result_src),
+        .id_branch      (id_branch),
+        .id_jal         (id_jal),
+        .id_jalr        (id_jalr),
+        .ex_reg_write   (ex_reg_write),
+        .ex_alu_ctl     (ex_alu_ctl),
+        .ex_mem_write   (ex_mem_write),
+        .ex_mem_read    (ex_mem_read),
+        .ex_result_src  (ex_result_src),
+        .ex_branch      (ex_branch),
+        .ex_jal         (ex_jal),
+        .ex_jalr        (ex_jalr)
     );
 
-    // B mux: 0 = rdata2, 1 = imm (matches controller B_*)
-    mux2 u_src_b_mux (
-        .d0  (rdata2),
-        .d1  (imm32),
-        .sel (alu_src),
-        .y   (src_b_mux_out)
-    );
+    // =====================================================================
+    // EX
+    // =====================================================================
+    assign ex_rd = ex_instruction[11:7];
 
+    // ALU operands come straight from pr_id_ex (selected in ID)
     alu u_alu (
-        .A      (src_a_mux_out),
-        .B      (src_b_mux_out),
-        .alu_op (alu_op),
-        .out    (alu_res),
-        .zero   (zero)
+        .A      (ex_alu_a),
+        .B      (ex_alu_b),
+        .alu_ctl(ex_alu_ctl),
+        .out    (ex_alu_res),
+        .zero   ()                 // unused: branches use branch_comparator
     );
 
-    lsu u_lsu (
-        .mem_write   (mem_write & ~rst),    // no stores during reset
-        .funct3      (instruction[14:12]),
-        .addr        (alu_res),
-        .store_data  (rdata2),
-        .load_data   (load_data),
-        .mem_rdata   (dmem_rdata),
-        .mem_addr    (dmem_addr),
-        .mem_wdata   (dmem_wdata),
-        .mem_byte_en (dmem_byte_en)
+    // branch compare on rs1 / rs2 directly, in parallel with the ALU
+    branch_comparator u_branch_comparator (
+        .a   (ex_rdata1),
+        .b   (ex_rdata2),
+        .eq  (ex_br_eq),
+        .lt  (ex_br_lt),
+        .ltu (ex_br_ltu)
+    );
+
+    // branch decision: the controls come from pr_id_ex, the flags from branch_comparator
+    branch_logic u_branch_logic (
+        .branch (ex_branch),
+        .jal    (ex_jal),
+        .jalr   (ex_jalr),
+        .eq     (ex_br_eq),
+        .lt     (ex_br_lt),
+        .ltu    (ex_br_ltu),
+        .funct3 (ex_instruction[14:12]),
+        .pc_src (ex_pc_src)
+    );
+
+    pc_adder u_ex_pc_plusimm (     // branch / JAL target
+        .A   (ex_pc),
+        .B   (ex_imm32),
+        .out (ex_pc_plusimm)
+    );
+
+    pc_adder u_ex_pc_plus4 (       // JAL / JALR return address
+        .A   (ex_pc),
+        .B   (32'd4),
+        .out (ex_pc_plus4)
+    );
+
+    // address adder: rs1 + imm, in parallel with the ALU. Loads, stores and JALR
+    // only need this sum, so their paths skip the operand muxes and the ALU
+    // result mux. (For these instructions the ALU computes the same sum, which
+    // still goes to pr_ex_mem.)
+    pc_adder u_ex_addr_adder (
+        .A   (ex_rdata1),
+        .B   (ex_imm32),
+        .out (ex_addr)
+    );
+
+    // JALR target: (rs1 + imm) with bit 0 cleared (spec)
+    jalr_mask u_jalr_mask (
+        .addr   (ex_addr),
+        .target (ex_jalr_out)
+    );
+
+
+    // data memory request: address, store data and strobes leave from EX; the
+    // memory captures them at the rising edge (writes happen there, read data
+    // comes back in MEM)
+    assign dmem_addr = ex_addr;
+
+    store_unit u_store_unit (
+        .mem_write  (ex_mem_write & ~rst),   // no stores during reset
+        .funct3     (ex_instruction[14:12]),
+        .addr_lo    (ex_addr[1:0]),
+        .store_data (ex_rdata2),
+        .wdata      (dmem_wdata),
+        .byte_en    (dmem_byte_en)
     );
 
     // read strobe: 1 during a load; no reads during reset
-    assign dmem_read = mem_read & ~rst;
+    assign dmem_read = ex_mem_read & ~rst;
+
+    pr_ex_mem u_pr_ex_mem (
+        .clk             (clk),
+        .rst             (rst),
+        .pipeline_flush  (flush_ex_mem),
+        .pipeline_stall  (stall_ex_mem),
+        .ex_instruction  (ex_instruction),
+        .ex_alu_res      (ex_alu_res),
+        .ex_pc_plus4     (ex_pc_plus4),
+        .mem_instruction (mem_instruction),
+        .mem_alu_res     (mem_alu_res),
+        .mem_pc_plus4    (mem_pc_plus4),
+        .ex_reg_write    (ex_reg_write),
+        .ex_result_src   (ex_result_src),
+        .mem_reg_write   (mem_reg_write),
+        .mem_result_src  (mem_result_src)
+    );
+
+    // =====================================================================
+    // MEM
+    // =====================================================================
+    assign mem_rd       = mem_instruction[11:7];
+    assign mem_rf_write = mem_reg_write & ~rst;
+
+    load_unit u_load_unit (
+        .funct3    (mem_instruction[14:12]),
+        .addr_lo   (mem_alu_res[1:0]),
+        .rdata     (dmem_rdata),
+        .load_data (mem_load_data)
+    );
 
     // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
     mux3 u_result_mux (
-        .d0  (alu_res),
-        .d1  (load_data),
-        .d2  (pc_plus4),
-        .sel (result_src),
-        .y   (result)
+        .d0  (mem_alu_res),
+        .d1  (mem_load_data),
+        .d2  (mem_pc_plus4),
+        .sel (mem_result_src),
+        .y   (mem_result)
+    );
+
+    // =====================================================================
+    // Hazards: forwarding into ID, load-use stall, flushes after a taken
+    // branch / jump
+    // =====================================================================
+    hazard_unit u_hazard_unit (
+        .id_rs1        (id_rs1),
+        .id_rs2        (id_rs2),
+        .ex_rd         (ex_rd),
+        .ex_reg_write  (ex_reg_write),
+        .ex_mem_read   (ex_mem_read),
+        .ex_pc_src     (ex_pc_src),
+        .mem_rd        (mem_rd),
+        .mem_reg_write (mem_rf_write),
+        .id_fwd_a      (id_fwd_a),
+        .id_fwd_b      (id_fwd_b),
+        .stall_pc      (stall_pc),
+        .stall_if_id   (stall_if_id),
+        .stall_id_ex   (stall_id_ex),
+        .stall_ex_mem  (stall_ex_mem),
+        .flush_if_id   (flush_if_id),
+        .flush_id_ex   (flush_id_ex),
+        .flush_ex_mem  (flush_ex_mem)
     );
 
 endmodule

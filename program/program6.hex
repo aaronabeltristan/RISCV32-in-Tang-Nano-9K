@@ -1,0 +1,8 @@
+// Simple Branch Code
+00100093   // 0x00: addi x1, x0, 1         ; branch compare operand A = 1
+00100113   // 0x04: addi x2, x0, 1         ; branch compare operand B = 1
+00208663   // 0x08: beq  x1, x2, +12     ; taken -> target is 0x14 (0x08 + 0x0C)
+00100513   // 0x0C: addi x10, x0, 1        ; SHADOW #1 (must stay 0 if flushed; =1 if no flush)
+00100593   // 0x10: addi x11, x0, 1        ; SHADOW #2 (often leaks in 2-stage/redirect lag)
+00100193   // 0x14: addi x3, x0, 1         ; TARGET: proves branch landed at 0x14
+0000006f   // 0x18: jal  x0, 0           ; halt loop (spin at 0x18)

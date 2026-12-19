@@ -21,6 +21,7 @@
 //   SW      store_data            1111
 //   (no store or other funct3: byte_en = 0000)
 // Little-endian. Replicating the data replaces a lane shifter.
+// Used in EX: addr_lo comes from the address adder (rs1 + imm).
 // =============================================================================
 module store_unit (
     input logic mem_write,
