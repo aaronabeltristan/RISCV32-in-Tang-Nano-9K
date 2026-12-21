@@ -2,7 +2,7 @@
 
 // =============================================================================
 // Module : store_unit
-// File   : core/rtl/lsu/store_unit.sv
+// File   : core/rtl/execution_units/lsu/store_unit.sv
 // -----------------------------------------------------------------------------
 // Turns SB/SH/SW into a 32-bit write: data in every lane it could go to,
 // byte_en selects the lanes that are actually written.
@@ -21,7 +21,7 @@
 //   SW      store_data            1111
 //   (no store or other funct3: byte_en = 0000)
 // Little-endian. Replicating the data replaces a lane shifter.
-// Used in EX: addr_lo comes from the address adder (rs1 + imm).
+// Used in EX: addr_lo comes from the lsu address adder (rs1 + imm).
 // =============================================================================
 module store_unit (
     input logic mem_write,

@@ -34,8 +34,9 @@ module rv32_core_tb;
                                  (TEST == 3) ? "program/program3.hex" :
                                  (TEST == 6) ? "program/program6.hex" :
                                  (TEST == 8) ? "program/program8.hex" : "program/program7.hex";
-    localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 110 :
-                                (TEST == 6) ? 30 : (TEST == 8) ? 4000 : 600;   // TEST 7 needs ~512
+    localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 130 :
+                                (TEST == 6) ? 40 : (TEST == 8) ? 4000 : 600;   // TEST 7 needs ~512
+    localparam bit RST_PULSE  = 1;              // 1-cycle reset while a redirect is in MEM (see below)
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
 
@@ -44,6 +45,7 @@ module rv32_core_tb;
     logic [31:0] instruction;
     logic [31:0] pc_current;                    // PC of the instruction being fetched (IF)
     logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
+    logic        instruction_en;                // instruction memory read enable (0 = stall)
 
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
     logic [3:0]  dmem_byte_en;
@@ -60,6 +62,7 @@ module rv32_core_tb;
         .if_instruction   (instruction),
         .pc_current       (pc_current),
         .instruction_addr (instruction_addr),
+        .instruction_en   (instruction_en),
         .dmem_addr        (dmem_addr),
         .dmem_wdata       (dmem_wdata),
         .dmem_byte_en     (dmem_byte_en),
@@ -69,6 +72,7 @@ module rv32_core_tb;
 
     instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
         .clk         (clk),
+        .en          (instruction_en),
         .address     (instruction_addr),
         .instruction (instruction)
     );
@@ -98,10 +102,20 @@ module rv32_core_tb;
 
     // ---------- trace: EX redirect / store and MEM register write at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  IF_PC=%h  EX_PC=%h  EX_instr=%h  pc_src=%b  byte_en=%b  stall=%b  |  MEM_instr=%h  reg_write=%b  rd=x%0d  result=%h",
+        $display("t=%0t  IF_PC=%h  EX_PC=%h  EX_instr=%h  MEM_taken=%b  byte_en=%b  stall=%b  |  MEM_instr=%h  reg_write=%b  rd=x%0d  result=%h",
                  $time, pc_current, dut.ex_pc, dut.ex_instruction,
-                 dut.ex_pc_src, dmem_byte_en, dut.stall_pc,
+                 dut.mem_taken, dmem_byte_en, dut.stall_pc,
                  dut.mem_instruction, dut.mem_rf_write, dut.mem_rd, dut.mem_result);
+
+
+    // ---------- invariants of the redirect from MEM ----------
+    // While a redirect is in MEM the instruction in EX is wrong-path: it must
+    // not reach memory, and no stall may be raised (the redirect wins).
+    always @(posedge clk) if (!rst)
+        if (dut.mem_taken && (dut.dmem_byte_en != 4'b0000 || dut.dmem_read || dut.stall_pc)) begin
+            errors++;
+            $display("ERROR wrong-path request or stall during a redirect at t=%0t", $time);
+        end
 
     // ---------- fetch alignment ----------
     // Checks that if_instruction matches the word at pc_current (IF stage).
@@ -204,9 +218,9 @@ module rv32_core_tb;
         check_reg(14, 32'h00000007);    // jalr landed on 0xAD & ~1 = 0xAC
 
         checks++;                       // program ends in "jal x0, end" at 0xB0
-        // pipelined: the IF PC cycles through the end loop (0xB0 and the two
-        // flushed fetches after it), so any of 0xB0..0xB8 means "in the end loop"
-        if (pc_current < 32'h000000B0 || pc_current > 32'h000000B8) begin
+        // pipelined: the IF PC cycles through the end loop (0xB0 and the three
+        // flushed fetches after it), so any of 0xB0..0xBC means "in the end loop"
+        if (pc_current < 32'h000000B0 || pc_current > 32'h000000BC) begin
             errors++;
             $display("ERROR PC = %h, expected 000000b0 (end loop)", pc_current);
         end
@@ -285,6 +299,32 @@ module rv32_core_tb;
         // reset for 2 cycles, released away from the clock edges
         repeat (2) @(posedge clk);
         #2 rst = 0;
+
+        // 1-cycle reset while a taken branch / jump is in MEM: on that reset
+        // edge mem_taken is still 1, and the fetch must still read RESET_ADDR
+        // (same edge that resets the PC). Then the program runs again from
+        // the start (register file and data memory are not reset).
+        if (RST_PULSE) begin : rst_pulse
+            int n;
+            n = 0;
+            do begin
+                @(posedge clk); #1;
+                n++;
+            end while (dut.mem_taken !== 1'b1 && n < 1000);
+            if (dut.mem_taken !== 1'b1) begin
+                $display("NOTE 1-cycle reset test skipped: no redirect in MEM within 1000 cycles");
+            end else begin
+                rst = 1;                        // one reset edge, mem_taken = 1 at that edge
+                @(posedge clk); #1;
+                checks++;
+                if (pc_current !== 32'd0 || instruction !== u_imem.memory[0]) begin
+                    errors++;
+                    $display("ERROR 1-cycle reset during a redirect: PC = %h, instr = %h, expected PC 0, instr %h",
+                             pc_current, instruction, u_imem.memory[0]);
+                end
+                #1 rst = 0;
+            end
+        end
 
         repeat (RUN_CYCLES) @(posedge clk);
         #1;

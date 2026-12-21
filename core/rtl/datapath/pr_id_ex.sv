@@ -4,30 +4,43 @@
 // Module : pr_id_ex
 // File   : core/rtl/datapath/pr_id_ex.sv
 // -----------------------------------------------------------------------------
-// Pipeline register between ID and EX: the data for EX and every control
-// decoded in ID.
+// Pipeline register between ID and EX: the data for EX, the micro-op (unit
+// and operation of each unit) and the write-back controls decoded in ID.
 //
 // Ports (each id_<x> input has an ex_<x> output)
 //   clk              in   1   clock
 //   rst              in   1   synchronous reset, active high
 //   pipeline_flush   in   1   1 = load a bubble (redirect or load-use)
-//   pipeline_stall   in   1   1 = hold (tied 0 for now)
-//   instruction      32   rd = [11:7] and funct3 = [14:12] are used in EX / MEM
+//   pipeline_stall   in   1   1 = hold (while a divide holds EX)
+//   instruction      32   rd = [11:7] is used in EX / MEM / WB; the rest is kept
+//                         for the simulation view (unread bits are removed
+//                         by synthesis)
 //   pc               32   for PC + imm and PC + 4
-//   rdata1, rdata2   32   forwarded rs1 / rs2 values: address adder, branch
-//                         comparator, store data
-//   imm32            32   immediate: address adder, PC + imm
-//   alu_a, alu_b     32   final ALU operands, selected in ID
-//   reg_write         1   write rd (in MEM)
-//   alu_ctl          10   decoded ALU control, see alu_ctrl.sv
-//   mem_write         1   store
-//   mem_read          1   load
+//   imm32            32   immediate: lsu / blu adders, PC + imm
+//   a                32   operand a: rs1 (register file, after the WB bypass),
+//                         or PC (AUIPC), or 0 (LUI)
+//   b                32   operand b: rs2 (register file, after the WB bypass),
+//                         or imm (I-type, LUI, AUIPC)
+//   fwd_a, fwd_b      2   forwarding select for a / b, used by F1 / F2 in EX:
+//                         00 = the field, 01 = pr_ex_mem alu_res, 10 =
+//                         pr_ex_mem mdu_res, 11 = pr_mem_wb result
+//   alu_op           10   decoded ALU control, see alu_ctrl.sv
+//   lsu_op            4   {store, unsigned, size[1:0]}
+//   mdu_op            3   mdu operation (funct3)
+//   unit              5   one-hot execution unit: bit 0 alu, 1 blu, 2 lsu,
+//                         3 mdu, 4 reserved
+//   blu_op            8   one-hot branch / jump operation (see uop_decoder)
+//   reg_write         1   write rd (in WB)
 //   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU
-//   branch, jal, jalr 1   for branch_logic
 //
-// Rising edge: rst or flush -> bubble: instruction NOP, data 0 and every
-// control 0 (no register write, no memory access, no branch); else if not
-// stall -> load.
+// Rising edge: rst -> everything reset (instruction NOP, data 0, controls 0).
+// flush -> bubble: only the fields that cause an effect are cleared (unit,
+// which gates the lsu strobes and starts the mdu; blu_op, which drives taken
+// directly; reg_write; result_src) plus the opcode bits of the instruction
+// (opcode 0000000 decodes to nothing and is never mistaken for ECALL); the
+// data fields and alu_op / lsu_op / mdu_op / fwd_* keep loading, their values
+// are not used by a bubble. This keeps the flush (redirect or load-use) on
+// 23 flip-flops instead of all of them. Else if not stall -> load.
 // =============================================================================
 module pr_id_ex (
     input  logic        clk,
@@ -38,75 +51,88 @@ module pr_id_ex (
     // data
     input  logic [31:0] id_instruction,
     input  logic [31:0] id_pc,
-    input  logic [31:0] id_rdata1,
-    input  logic [31:0] id_rdata2,
     input  logic [31:0] id_imm32,
-    input  logic [31:0] id_alu_a,       // final ALU operands, selected in ID
-    input  logic [31:0] id_alu_b,
+    input  logic [31:0] id_a,           // operands chosen in ID (forwarded in EX)
+    input  logic [31:0] id_b,
+    input  logic [1:0]  id_fwd_a,       // forwarding selects, computed in ID
+    input  logic [1:0]  id_fwd_b,
+    input  logic [9:0]  id_alu_op,      // unit operations (used only with their unit bit)
+    input  logic [3:0]  id_lsu_op,
+    input  logic [2:0]  id_mdu_op,
     output logic [31:0] ex_instruction,
     output logic [31:0] ex_pc,
-    output logic [31:0] ex_rdata1,
-    output logic [31:0] ex_rdata2,
     output logic [31:0] ex_imm32,
-    output logic [31:0] ex_alu_a,
-    output logic [31:0] ex_alu_b,
+    output logic [31:0] ex_a,
+    output logic [31:0] ex_b,
+    output logic [1:0]  ex_fwd_a,
+    output logic [1:0]  ex_fwd_b,
+    output logic [9:0]  ex_alu_op,
+    output logic [3:0]  ex_lsu_op,
+    output logic [2:0]  ex_mdu_op,
 
-    // controls (decoded in ID)
+    // effect controls (decoded in ID; cleared by a bubble)
+    input  logic [4:0]  id_unit,
+    input  logic [7:0]  id_blu_op,
     input  logic        id_reg_write,
-    input  logic [9:0]  id_alu_ctl,
-    input  logic        id_mem_write,
-    input  logic        id_mem_read,
     input  logic [1:0]  id_result_src,
-    input  logic        id_branch,
-    input  logic        id_jal,
-    input  logic        id_jalr,
+    output logic [4:0]  ex_unit,
+    output logic [7:0]  ex_blu_op,
     output logic        ex_reg_write,
-    output logic [9:0]  ex_alu_ctl,
-    output logic        ex_mem_write,
-    output logic        ex_mem_read,
-    output logic [1:0]  ex_result_src,
-    output logic        ex_branch,
-    output logic        ex_jal,
-    output logic        ex_jalr
+    output logic [1:0]  ex_result_src
 );
     localparam logic [31:0] NOP = 32'h0000_0013; // addi x0, x0, 0
 
-    // a bubble clears every control: no register write, no memory access,
-    // no branch or jump. The instruction becomes a NOP (EX still reads rd and
-    // funct3 from it, and the testbenches watch it).
+    // Data fields: reset, then load whenever not stalled. They do not look at
+    // the flush (a bubble's data is never used), so the flush does not reach
+    // their reset or enable pins.
     always_ff @(posedge clk) begin
-        if (rst || pipeline_flush) begin
-            ex_instruction <= NOP;
-            ex_pc          <= 32'd0;
-            ex_rdata1      <= 32'd0;
-            ex_rdata2      <= 32'd0;
-            ex_imm32       <= 32'd0;
-            ex_alu_a       <= 32'd0;
-            ex_alu_b       <= 32'd0;
-            ex_reg_write   <= 1'b0;
-            ex_alu_ctl     <= 10'd0;
-            ex_mem_write   <= 1'b0;
-            ex_mem_read    <= 1'b0;
-            ex_result_src  <= 2'b00;
-            ex_branch      <= 1'b0;
-            ex_jal         <= 1'b0;
-            ex_jalr        <= 1'b0;
+        if (rst) begin
+            ex_instruction[31:7] <= NOP[31:7];
+            ex_pc                <= 32'd0;
+            ex_imm32             <= 32'd0;
+            ex_a                 <= 32'd0;
+            ex_b                 <= 32'd0;
+            ex_fwd_a             <= 2'b00;
+            ex_fwd_b             <= 2'b00;
+            ex_alu_op            <= 10'd0;
+            ex_lsu_op            <= 4'd0;
+            ex_mdu_op            <= 3'd0;
         end else if (!pipeline_stall) begin
-            ex_instruction <= id_instruction;
-            ex_pc          <= id_pc;
-            ex_rdata1      <= id_rdata1;
-            ex_rdata2      <= id_rdata2;
-            ex_imm32       <= id_imm32;
-            ex_alu_a       <= id_alu_a;
-            ex_alu_b       <= id_alu_b;
-            ex_reg_write   <= id_reg_write;
-            ex_alu_ctl     <= id_alu_ctl;
-            ex_mem_write   <= id_mem_write;
-            ex_mem_read    <= id_mem_read;
-            ex_result_src  <= id_result_src;
-            ex_branch      <= id_branch;
-            ex_jal         <= id_jal;
-            ex_jalr        <= id_jalr;
+            ex_instruction[31:7] <= id_instruction[31:7];
+            ex_pc                <= id_pc;
+            ex_imm32             <= id_imm32;
+            ex_a                 <= id_a;
+            ex_b                 <= id_b;
+            ex_fwd_a             <= id_fwd_a;
+            ex_fwd_b             <= id_fwd_b;
+            ex_alu_op            <= id_alu_op;
+            ex_lsu_op            <= id_lsu_op;
+            ex_mdu_op            <= id_mdu_op;
+        end
+    end
+
+    // Effect fields: a bubble (rst or flush) clears them: no unit (no memory
+    // access, no mdu start), no branch or jump, no register write; the opcode
+    // becomes 0000000 (decodes to nothing, never ECALL).
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            ex_instruction[6:0]  <= NOP[6:0];
+            ex_unit              <= 5'd0;
+            ex_blu_op            <= 8'd0;
+            ex_reg_write         <= 1'b0;
+            ex_result_src        <= 2'b00;
+        end else if (pipeline_flush) begin
+            ex_instruction[6:0]  <= 7'd0;
+            ex_unit              <= 5'd0;
+            ex_blu_op            <= 8'd0;
+            ex_reg_write         <= 1'b0;
+            ex_result_src        <= 2'b00;
+        end else if (!pipeline_stall) begin
+            ex_instruction[6:0]  <= id_instruction[6:0];
+            ex_unit              <= id_unit;
+            ex_blu_op            <= id_blu_op;
+            ex_reg_write         <= id_reg_write;
+            ex_result_src        <= id_result_src;
         end
     end
 endmodule

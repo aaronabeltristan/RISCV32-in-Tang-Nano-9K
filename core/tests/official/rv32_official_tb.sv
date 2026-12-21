@@ -24,15 +24,37 @@ module rv32_official_tb;
     logic [31:0] instruction;
     logic [31:0] pc_current;                    // PC of the instruction being executed
     logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
+    logic        instruction_en;                // instruction memory read enable (0 = stall)
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
     logic [3:0]  dmem_byte_en;
 
     logic [31:0] load_buf [0:1023];               // hex file is read here first
     string       name, imem_file, dmem_file;
     int          cycles = 0;
+    int          instret = 0;                   // instructions retired (see below)
+    int          edges_after_rst = 0;
     logic [31:0] gp;
 
     always #5 clk = ~clk;
+
+    // ---------- retired-instruction count ----------
+    // One per clock edge at which the instruction in EX moves on to MEM.
+    // Not counted:
+    //   - bubbles: a flushed pr_id_ex entry has opcode 0 (redirect, load-use)
+    //   - flush_ex_mem = 1: a divide still running (it is counted once, in its
+    //     done cycle) or the wrong-path instruction during a redirect
+    //   - the first two edges after reset: they move the reset NOPs of
+    //     pr_id_ex and pr_if_id (addi x0, x0, 0), not program instructions
+    //   - anything after the ECALL: counting stops once the ECALL is in MEM
+    // The ECALL itself is counted. Signals are read at the edge, before the
+    // pipeline registers update.
+    always @(posedge clk) begin
+        if (!rst && dut.mem_instruction !== ECALL) begin
+            if (edges_after_rst >= 2 && !dut.flush_ex_mem && dut.ex_instruction[6:0] != 7'b0)
+                instret++;
+            edges_after_rst++;
+        end
+    end
 
     // ---------- core and memories ----------
     rv32_core dut (
@@ -41,6 +63,7 @@ module rv32_official_tb;
         .if_instruction (instruction),
         .pc_current   (pc_current),
         .instruction_addr (instruction_addr),
+        .instruction_en   (instruction_en),
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
@@ -51,6 +74,7 @@ module rv32_official_tb;
     // MEM_FILE is only a placeholder: the test program is loaded below
     instruction_memory #(.MEM_FILE("program/program1.hex")) u_imem (
         .clk         (clk),
+        .en          (instruction_en),
         .address     (instruction_addr),
         .instruction (instruction)
     );
@@ -104,13 +128,13 @@ module rv32_official_tb;
                          name, pc_current, instruction, u_imem.memory[pc_current[11:2]]);
                 $finish;
             end
-            // ECALL is checked when it reaches EX (the stage where it executes):
-            // everything before it has written its result by then
-            // ECALL in MEM: every older instruction has written its register
+            // stop when the ECALL is in MEM. The instruction right ahead of it
+            // is then in WB (not yet written); the tests write gp at least three
+            // instructions before the ECALL, so gp is final here
             if (dut.mem_instruction === ECALL) begin
                 gp = dut.u_regfile.gpr[3];
                 if (gp === 32'd1)
-                    $display("PASS     %s  (%0d cycles)", name, cycles);
+                    $display("PASS     %s  (%0d cycles, %0d instr)", name, cycles, instret);
                 else
                     $display("FAIL     %s  test case %0d  (gp = %h)",
                              name, gp >> 1, gp);

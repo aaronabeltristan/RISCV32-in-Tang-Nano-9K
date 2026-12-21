@@ -6,11 +6,11 @@
 // -----------------------------------------------------------------------------
 // 32 x 32-bit general-purpose registers x0..x31.
 // Two asynchronous read ports (ID), one write port written on the rising
-// edge (from MEM).
+// edge (from WB).
 //
 // Ports
 //   clk        in   1   clock
-//   reg_write  in   1   write enable (mem_rf_write, gated with ~rst in the core)
+//   reg_write  in   1   write enable (wb_rf_write from pr_mem_wb)
 //   rs1, rs2   in   5   read addresses
 //   rd         in   5   write address
 //   wdata      in  32   write data
@@ -20,11 +20,10 @@
 // Notes
 //   - x0: writes are blocked and reads return 0.
 //   - Reading the register being written in the same cycle returns the old
-//     value; the core forwards the MEM result in that case.
-//   - syn_ramstyle = "distributed_ram" keeps the array in shadow SRAM with a
-//     true asynchronous read. Without it GowinSynthesis put it in block RAM
-//     (synchronous read) and folded part of pr_id_ex into it: slower EX paths,
-//     and a conversion that simulation of the RTL cannot check.
+//     value; the WB bypass in rv32_core supplies the new value in that case.
+//   - syn_ramstyle = "distributed_ram" keeps the array in LUT RAM with an
+//     asynchronous read. Without it the array was mapped to block RAM, whose
+//     read is synchronous, which does not match this RTL.
 //     No reset loop (it would need 1,024 flip-flops).
 // =============================================================================
 module regfile (

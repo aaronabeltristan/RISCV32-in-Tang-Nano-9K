@@ -2,11 +2,11 @@
 
 // =============================================================================
 // Module : mdu
-// File   : core/rtl/datapath/mdu.sv
+// File   : core/rtl/execution_units/mdu/mdu.sv
 // -----------------------------------------------------------------------------
 // Multiply / divide unit of the M extension, next to the ALU. Starts in EX
-// from the forwarded rs1 / rs2 (pr_id_ex); the 32-bit result is captured in
-// one register at the end of EX and read in MEM.
+// from the forwarded rs1 / rs2 (after F1 / F2); its 32-bit result is captured
+// in pr_ex_mem (mdu_res) at the end of EX, read in MEM and forwarded from there.
 //
 //   funct3  instruction  rs1       rs2       result
 //   000     MUL          either    either    product[31:0]
@@ -20,24 +20,24 @@
 //
 // Multiply (funct3[2] = 0): both operands are extended to 33 bits (sign bit
 // for a signed operand, 0 for an unsigned one), so one 33 x 33 signed
-// multiplier serves all four; GowinSynthesis maps it to one DSP block. The
-// half is picked in EX and the 32-bit result is captured at the end of EX.
+// multiplier serves all four (one DSP block on the FPGA). The half is picked
+// in EX and the 32-bit result is captured in pr_ex_mem.
 // One cycle in EX, like any ALU instruction.
 //
 // Divide (funct3[2] = 1), stays in EX while it runs (busy = 1 holds IF, ID
 // and EX, see hazard_unit):
-//   setup cycle  a signed operand is negated if it is negative; the
-//                magnitudes and the result sign are captured in mag1_q /
-//                mag2_q / neg_q
+//   setup cycle  a signed operand is negated if it is negative (two's
+//                complement: invert, add 1); the magnitudes and the result
+//                sign are captured in mag1_q / mag2_q / neg_q
 //   start cycle  the divider starts from those registers (radix-4, 2
 //                quotient bits per cycle)
 //   done cycle   the divider reports done: the selected quotient or remainder
-//                is sign-fixed, captured at the end of EX like a product, and
+//                is sign-fixed, captured in pr_ex_mem like a product, and
 //                the divide moves on to MEM
 //
-//   cycles in EX   3 when rs2 = 0 or |rs1| < |rs2|, otherwise 3 + count,
-//                  count = (32 - leading zeros of |rs1|, rounded down to
-//                  even) / 2, so 19 at most
+//   cycles in EX   3 when rs2 = 0 or |rs1| < |rs2|; otherwise 7, 11, 15 or
+//                  19 (3 + divider count of 4, 8, 12 or 16, set by the
+//                  highest non-zero byte of |rs1|); 19 at most
 //
 // Sign of the result: the quotient is negated when the signs differ (not for
 // a divide by zero); the remainder takes the sign of rs1.
@@ -57,12 +57,14 @@
 //   rs2     in  32   operand B (forwarded rs2, from pr_id_ex)               EX
 //   funct3  in   3   funct3 of the instruction in EX                        EX
 //   busy    out  1   a divide in EX is not finished: hold IF, ID and EX     EX
-//   result  out 32   result of the instruction now in MEM (a register)      MEM
+//   result  out 32   result of the instruction in EX (to pr_ex_mem)         EX
 //
-// While the divide is in EX, pr_id_ex holds it, so valid, funct3, rs1 and rs2
-// stay the same for the whole division.
-// A dependent instruction right after a multiply or divide waits one more
-// cycle (late result, hazard_unit), as after a load.
+// While the divide is in EX, pr_id_ex holds it, so valid and funct3 stay the
+// same. rs1 and rs2 may change during the hold (they are forwarded, and the
+// producers move on), so the divide reads them only in its setup cycle and
+// works from mag1_q / mag2_q / neg_q afterwards.
+// The result is forwarded from pr_ex_mem: a dependent instruction right after
+// a multiply or divide does not wait.
 // =============================================================================
 module mdu (
     input  logic        clk,
@@ -113,6 +115,12 @@ module mdu (
     assign rs1_neg    = div_signed & rs1[31];
     assign rs2_neg    = div_signed & rs2[31];
 
+    // Magnitude: (x ^ {32{neg}}) + neg gives x when neg = 0 and ~x + 1 = -x
+    // when neg = 1 (two's complement: invert every bit, then add 1).
+    logic [31:0] mag1, mag2;
+    assign mag1 = (rs1 ^ {32{rs1_neg}}) + {31'd0, rs1_neg};
+    assign mag2 = (rs2 ^ {32{rs2_neg}}) + {31'd0, rs2_neg};
+
     // setup cycle: magnitudes and result sign into registers next to the divider
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -126,8 +134,8 @@ module mdu (
 
     always_ff @(posedge clk) begin
         if (is_div && !setup_q) begin
-            mag1_q <= rs1_neg ? (32'd0 - rs1) : rs1;
-            mag2_q <= rs2_neg ? (32'd0 - rs2) : rs2;
+            mag1_q <= mag1;
+            mag2_q <= mag2;
             neg_q  <= funct3[1] ? rs1_neg
                                 : ((rs1_neg ^ rs2_neg) & (rs2 != 32'd0));
             rem_q  <= funct3[1];
@@ -156,15 +164,9 @@ module mdu (
     assign div_res = neg_q ? (32'd0 - div_sel) : div_sel;
 
     // =====================================================================
-    // End of EX: one result register (every cycle, like pr_ex_mem; only the
-    // cycle in which the instruction leaves EX matters)
+    // Result for pr_ex_mem (mdu_res): only the cycle in which the instruction
+    // leaves EX matters
     // =====================================================================
-    always_ff @(posedge clk) begin
-        if (rst) begin
-            result <= 32'd0;
-        end else begin
-            result <= funct3[2] ? div_res : mul_res;
-        end
-    end
+    assign result = funct3[2] ? div_res : mul_res;
 
 endmodule

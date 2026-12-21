@@ -2,7 +2,7 @@
 
 // =============================================================================
 // Module : load_unit
-// File   : core/rtl/lsu/load_unit.sv
+// File   : core/rtl/execution_units/lsu/load_unit.sv
 // -----------------------------------------------------------------------------
 // Picks the byte or halfword a load asked for from the memory word and
 // extends it to 32 bits.

@@ -11,25 +11,22 @@
 //
 // Ports
 //   clk          in   1   clock
+//   en           in   1   read enable: 0 = keep the current word (fetch stall)
 //   address      in  32   byte address (instruction_addr); uses address[11:2]
 //   instruction  out 32   word at address, registered on the rising edge
 //
 // Rising-edge fetch: block RAM reads only on a clock edge. The core drives
-// address with the next PC (the PC mux output; the current PC during a
-// load-use stall; 0 during reset), so on each rising edge the PC register and
-// this memory capture the same address and the instruction for the new PC is
-// ready a clock-to-output delay after the edge.
-//
-// History: the first version read on the falling edge with address = PC.
-// The instruction appeared half a cycle after the PC changed, leaving the
-// datapath only the second half of the cycle. After place & route that
-// limited Fmax to 8.74 MHz, below the 12 MHz target, so the fetch moved to
-// the rising edge with the next PC as the address.
+// address with the next PC (the PC mux output; RESET_ADDR during reset), so on
+// each rising edge the PC register and this memory capture the same address
+// and the instruction for the new PC is ready a clock-to-output delay after
+// the edge. During a stall the core drops en: the PC holds and the output
+// register keeps the word of the current PC (block RAM clock enable).
 //
 // Addresses alias every 4 KB. No reset loop (keeps block RAM inference).
 // =============================================================================
 module instruction_memory #(parameter MEM_FILE="program/program1.hex") (
     input logic clk,
+    input logic en,
     input logic [31:0] address,
     output logic [31:0] instruction
 );
@@ -40,7 +37,7 @@ module instruction_memory #(parameter MEM_FILE="program/program1.hex") (
     assign usable_address = address[11:2];    // word index; [1:0] and [31:12] ignored
 
     always_ff @(posedge clk) begin    // rising edge: see header
-        instruction <= memory[usable_address];
+        if (en) instruction <= memory[usable_address];
     end
 
     initial begin

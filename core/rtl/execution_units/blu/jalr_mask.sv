@@ -2,12 +2,12 @@
 
 // =============================================================================
 // Module : jalr_mask
-// File   : core/rtl/datapath/jalr_mask.sv
+// File   : core/rtl/execution_units/blu/jalr_mask.sv
 // -----------------------------------------------------------------------------
 // JALR target: clears bit 0 of rs1 + imm, as the RISC-V spec requires.
 //
 // Ports
-//   addr    in  32   rs1 + imm (address adder in EX)
+//   addr    in  32   rs1 + imm (blu JALR adder)
 //   target  out 32   {addr[31:1], 0}
 //
 // No hardware: bits 31:1 are wires and bit 0 is a constant 0.

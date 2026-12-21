@@ -2,11 +2,11 @@
 
 // =============================================================================
 // Module : alu
-// File   : core/rtl/datapath/alu.sv
+// File   : core/rtl/execution_units/alu/alu.sv
 // -----------------------------------------------------------------------------
 // Arithmetic, logic, shift and compare operations of RV32I, plus LUI / AUIPC
-// (0 + imm, PC + imm). Runs in EX on operands that come straight from
-// pr_id_ex.
+// (0 + imm, PC + imm). Runs in EX on the forwarded operands (F1 / F2
+// outputs).
 //
 // Ports
 //   A        in  32   operand A (0, rs1 or PC; selected in ID)
@@ -17,8 +17,8 @@
 //
 // All groups are computed in parallel and alu_ctl[4:0] (one-hot) picks one
 // with an AND-OR:
-//   arith  A + (B ^ {32{SUB}}) + SUB  one carry chain for add and sub
-//   logic  AND / OR / XOR             one LUT per bit
+//   arith  A + (B ^ {32{SUB}}) + SUB  one adder for add and sub
+//   logic  AND / OR / XOR
 //   cmp    slt / sltu                 33-bit subtraction (borrow + sign rule)
 //   sll    A << B[4:0]
 //   sr     one 33-bit arithmetic shifter; bit 32 = A[31] for SRA, 0 for SRL
@@ -39,10 +39,10 @@ module alu (
     logic [31:0] arith, logic_r, cmp, sll, sr;
     logic [32:0] sr33;
 
-    // add / sub on one carry chain: A - B = A + ~B + 1 (and addresses, lui, auipc)
+    // add / sub on one adder: A - B = A + ~B + 1 (also lui, auipc)
     assign arith = A + (B ^ {32{alu_ctl[5]}}) + {31'd0, alu_ctl[5]};
 
-    always_comb begin                                          // and, or, xor: one LUT per bit
+    always_comb begin                                          // and, or, xor
         case (alu_ctl[7:6])
             2'b00:   logic_r = A & B;
             2'b01:   logic_r = A | B;

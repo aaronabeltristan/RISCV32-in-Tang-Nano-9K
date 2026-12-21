@@ -12,7 +12,7 @@
 // Ports
 //   clk      in   1   clock
 //   rst      in   1   synchronous reset, active high
-//   stall    in   1   1 = hold the PC (load-use stall)
+//   stall    in   1   1 = hold the PC (load-use stall or divide hold)
 //   pc_next  in  32   next PC, from the PC mux in rv32_core
 //   pc_curr  out 32   current PC
 //
@@ -23,7 +23,7 @@
 module program_counter #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     input logic clk,
     input logic rst,
-    input logic stall,                // 1 = hold the current PC (load-use stall)
+    input logic stall,                // 1 = hold the current PC (load-use stall or divide hold)
     input logic [31:0] pc_next,
     output logic [31:0] pc_curr
 );

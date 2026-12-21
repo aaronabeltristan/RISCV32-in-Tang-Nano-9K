@@ -11,17 +11,23 @@
 // Ports (each ex_<x> input has a mem_<x> output)
 //   clk              in   1   clock
 //   rst              in   1   synchronous reset, active high
-//   pipeline_flush   in   1   1 = load a bubble (tied 0 for now)
+//   pipeline_flush   in   1   1 = load a bubble (divide holds EX, or redirect:
+//                             the instruction in EX is wrong-path)
 //   pipeline_stall   in   1   1 = hold (tied 0 for now)
-//   instruction      32   rd = [11:7] for the write, funct3 = [14:12] for load_unit
-//   alu_res          32   ALU result; [1:0] is the load byte offset
+//   instruction      32   rd = [11:7] for the write; the rest is kept for the
+//                         simulation view (unread bits are removed by synthesis)
+//   alu_res          32   ALU result
 //   pc_plus4         32   JAL / JALR link value
+//   mdu_res          32   multiply / divide result (forwarded to EX from here)
+//   lsu_op            3   {unsigned, size[1:0]} of a load, for load_unit
+//   addr_lo           2   byte offset of the load address (lsu adder)
+//   target           32   redirect target (blu)
+//   taken             1   redirect (blu): the PC mux takes target in MEM
 //   reg_write         1   write rd
-//   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU (the MDU keeps
-//                         its own product register, captured at the same edge)
+//   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU
 //
-// Rising edge: rst or flush -> NOP, data 0, reg_write 0; else if not stall
-// -> load.
+// Rising edge: rst or flush -> NOP, data 0, reg_write 0, taken 0; else if
+// not stall -> load.
 // =============================================================================
 module pr_ex_mem (
     input  logic        clk,
@@ -33,35 +39,54 @@ module pr_ex_mem (
     input  logic [31:0] ex_instruction,
     input  logic [31:0] ex_alu_res,
     input  logic [31:0] ex_pc_plus4,
+    input  logic [31:0] ex_mdu_res,
+    input  logic [2:0]  ex_lsu_op,
+    input  logic [1:0]  ex_addr_lo,
+    input  logic [31:0] ex_target,
     output logic [31:0] mem_instruction,
     output logic [31:0] mem_alu_res,
     output logic [31:0] mem_pc_plus4,
+    output logic [31:0] mem_mdu_res,
+    output logic [2:0]  mem_lsu_op,
+    output logic [1:0]  mem_addr_lo,
+    output logic [31:0] mem_target,
 
     // controls
     input  logic        ex_reg_write,
     input  logic [1:0]  ex_result_src,
+    input  logic        ex_taken,
     output logic        mem_reg_write,
-    output logic [1:0]  mem_result_src
+    output logic [1:0]  mem_result_src,
+    output logic        mem_taken
 );
     localparam logic [31:0] NOP = 32'h0000_0013; // addi x0, x0, 0
 
-    // MEM uses rd and funct3 from the instruction, alu_res for the ALU result
-    // and the load byte offset, pc_plus4 for JAL / JALR. The memory request
-    // itself leaves from EX, so address and store data are not carried here.
-    // A bubble clears the register write.
+    // MEM uses rd from the instruction, alu_res for the ALU result, lsu_op and
+    // addr_lo for load_unit, pc_plus4 for JAL / JALR, taken and target for
+    // the PC mux. A bubble clears the register write and the redirect.
     always_ff @(posedge clk) begin
         if (rst || pipeline_flush) begin
             mem_instruction <= NOP;
             mem_alu_res     <= 32'd0;
             mem_pc_plus4    <= 32'd0;
+            mem_mdu_res     <= 32'd0;
+            mem_lsu_op      <= 3'd0;
+            mem_addr_lo     <= 2'd0;
+            mem_target      <= 32'd0;
             mem_reg_write   <= 1'b0;
             mem_result_src  <= 2'b00;
+            mem_taken       <= 1'b0;
         end else if (!pipeline_stall) begin
             mem_instruction <= ex_instruction;
             mem_alu_res     <= ex_alu_res;
             mem_pc_plus4    <= ex_pc_plus4;
+            mem_mdu_res     <= ex_mdu_res;
+            mem_lsu_op      <= ex_lsu_op;
+            mem_addr_lo     <= ex_addr_lo;
+            mem_target      <= ex_target;
             mem_reg_write   <= ex_reg_write;
             mem_result_src  <= ex_result_src;
+            mem_taken       <= ex_taken;
         end
     end
 endmodule
