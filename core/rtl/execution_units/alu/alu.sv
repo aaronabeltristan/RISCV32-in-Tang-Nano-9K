@@ -4,9 +4,10 @@
 // Module : alu
 // File   : core/rtl/execution_units/alu/alu.sv
 // -----------------------------------------------------------------------------
-// Arithmetic, logic, shift and compare operations of RV32I, plus LUI / AUIPC
+// Arithmetic, logic and compare operations of RV32I, plus LUI / AUIPC
 // (0 + imm, PC + imm). Runs in EX on the forwarded operands (F1 / F2
-// outputs).
+// outputs). Shifts are not done here: the shifter (shifter.sv) runs in MEM on
+// operands captured in pr_ex_mem; for a shift the ALU result is 0 and unused.
 //
 // Ports
 //   A        in  32   operand A (0, rs1 or PC; selected in ID)
@@ -15,13 +16,12 @@
 //   out      out 32   result
 //   zero     out  1   out == 0 (unused: branches use branch_comparator)
 //
-// All groups are computed in parallel and alu_ctl[4:0] (one-hot) picks one
-// with an AND-OR:
+// All groups are computed in parallel and alu_ctl[2:0] (one-hot) picks one
+// with a case on the set bit (none set, e.g. a shift: result 0). alu_ctl[3],
+// [4] and [9] (sll, sr, sra) are read by rv32_core for the MEM shifter:
 //   arith  A + (B ^ {32{SUB}}) + SUB  one adder for add and sub
 //   logic  AND / OR / XOR
 //   cmp    slt / sltu                 33-bit subtraction (borrow + sign rule)
-//   sll    A << B[4:0]
-//   sr     one 33-bit arithmetic shifter; bit 32 = A[31] for SRA, 0 for SRL
 // RISC-V has no carry/overflow/negative flags; compares give 0 or 1.
 // =============================================================================
 module alu (
@@ -32,12 +32,8 @@ module alu (
     output logic zero
 );
 
-    logic [4:0] shamt;
-    assign shamt = B[4:0];    // only the low 5 bits shift a 32-bit value
-
     // Every group is computed in parallel; the one-hot select picks one.
-    logic [31:0] arith, logic_r, cmp, sll, sr;
-    logic [32:0] sr33;
+    logic [31:0] arith, logic_r, cmp;
 
     // add / sub on one adder: A - B = A + ~B + 1 (also lui, auipc)
     assign arith = A + (B ^ {32{alu_ctl[5]}}) + {31'd0, alu_ctl[5]};
@@ -59,18 +55,15 @@ module alu (
     assign lt   = (A[31] != B[31]) ? A[31] : diff[32];
     assign cmp  = {31'd0, alu_ctl[8] ? ltu : lt};
 
-    assign sll = A << shamt;                                   // sll, slli
-    // srl/srli and sra/srai with one shifter: bit 32 is the fill bit (0, or A[31] for sra)
-    assign sr33 = $signed({alu_ctl[9] & A[31], A}) >>> shamt;
-    assign sr   = sr33[31:0];
+    always_comb begin
+        case (1'b1)
+            alu_ctl[0]: out = arith;
+            alu_ctl[1]: out = logic_r;
+            alu_ctl[2]: out = cmp;
+            default:    out = 32'd0;
+        endcase
+    end
 
-    // result select: one-hot AND-OR (unused alu_op: all selects 0, result 0)
-    assign out = ({32{alu_ctl[0]}} & arith)
-               | ({32{alu_ctl[1]}} & logic_r)
-               | ({32{alu_ctl[2]}} & cmp)
-               | ({32{alu_ctl[3]}} & sll)
-               | ({32{alu_ctl[4]}} & sr);
-
-    assign zero = (out == 32'd0);    // unused by the core (branches use branch_comparator)
+    assign zero = (out == 32'd0);
 
 endmodule

@@ -10,9 +10,10 @@
 // Every dividend in DVD is divided by every divisor in DVR with all four
 // funct3 values, then RANDOM_N random pairs. Checks:
 //   result      against a reference model of the RISC-V M rules
-//   cycles      cycles in EX = 3 when rs2 = 0 or |rs1| < |rs2|, otherwise
-//               3 + count, count = 16 / 12 / 8 / 4 from the top non-zero byte
-//               of |rs1|  (so 7, 11, 15 or 19)
+//   cycles      cycles in EX = 4 when rs2 = 0 or |rs1| < |rs2|, otherwise
+//               4 + count, count = 32 / 24 / 16 / 8 from the top non-zero byte
+//               of |rs1|  (so 36, 28, 20 or 12): setup, negate and start
+//               cycles, then the divider
 // Run: .\run_sim.ps1 mdu_div_tb
 // =============================================================================
 module mdu_div_tb;
@@ -88,11 +89,11 @@ module mdu_div_tb;
         logic [31:0] ma, mb;
         ma = (!f3[0] && a[31]) ? -a : a;
         mb = (!f3[0] && b[31]) ? -b : b;
-        if (b == 0 || ma < mb)   return 3;
-        if (ma[31:24] != 0)      return 19;
-        if (ma[23:16] != 0)      return 15;
-        if (ma[15:8]  != 0)      return 11;
-        return 7;
+        if (b == 0 || ma < mb)   return 4;
+        if (ma[31:24] != 0)      return 36;
+        if (ma[23:16] != 0)      return 28;
+        if (ma[15:8]  != 0)      return 20;
+        return 12;
     endfunction
 
     // ---------- one divide, back to back ----------

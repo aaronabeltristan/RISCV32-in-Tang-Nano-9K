@@ -48,11 +48,11 @@
 //               adder), PC + 4
 //          lsu  data address (own rs1 + imm adder), store_unit (data b); the
 //               data request leaves here
-//          mdu  a multiply takes one cycle, a divide stays here until the
-//               divider is done (3, or 7 / 11 / 15 / 19 cycles); its result
+//          mdu  a multiply takes two cycles, a divide stays here until the
+//               divider is done (4, or 12 / 20 / 28 / 36 cycles); its result
 //               goes into pr_ex_mem
-//   MEM  read data arrives; lsu load_unit; result mux (ALU / load / PC + 4 /
-//        MDU) into pr_mem_wb; a redirect (taken, target from pr_ex_mem)
+//   MEM  read data arrives; lsu load_unit; shifter (shift instructions);
+//        result mux (ALU or shift / load / PC + 4 / MDU) into pr_mem_wb; a redirect (taken, target from pr_ex_mem)
 //        drives the PC mux
 //   WB   register file write from pr_mem_wb; the same value reaches ID through
 //        the bypass mux (register file write-through)
@@ -62,8 +62,9 @@
 //               mdu_res), pr_mem_wb (2 ahead); 3 ahead through the WB bypass in
 //               ID. The nearer producer wins; x0 is never forwarded. Selects
 //               are computed in ID and registered in pr_id_ex.
-//   late result load in EX, its rd read in ID: stall PC and pr_if_id one
-//               cycle, bubble into pr_id_ex; the data then comes from pr_mem_wb.
+//   late result load or shift in EX, its rd read in ID: stall PC and
+//               pr_if_id one cycle, bubble into pr_id_ex; the result then
+//               comes from pr_mem_wb.
 //               Multiply and divide results are forwarded without a stall
 //   divide      while the divider runs (mdu busy): hold PC, pr_if_id and
 //               pr_id_ex, bubbles into pr_ex_mem
@@ -122,7 +123,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     //        forwarding selects
     //   EX   forwarding F1 / F2, execution units alu / blu / lsu / mdu;
     //        the data memory request leaves here
-    //   MEM  data memory answer, load unit, result mux
+    //   MEM  data memory answer, load unit, shifter, result mux
     //   WB   register file write (pr_mem_wb), bypass to ID
     // ID decodes the instruction once into a micro-op (unit + operation of each
     // unit) and the write-back controls; they travel with the data through the
@@ -130,7 +131,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // use rd from it; the rest is for the simulation view).
     // A taken branch or jump is decided in EX and acts from MEM (registered
     // in pr_ex_mem): it flushes pr_if_id, pr_id_ex and pr_ex_mem (3-cycle
-    // penalty). A load followed by an instruction that reads
+    // penalty). A load or shift followed by an instruction that reads
     // its rd stalls one cycle (late result); a divide holds IF, ID and EX while
     // it runs. Forwarding, stall and flush
     // decisions come from hazard_unit.
@@ -192,8 +193,9 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [31:0] ex_alu_res;
     logic [31:0] ex_pc_plus4;        // blu: link value
     logic [31:0] ex_target;          // blu: redirect target
-    logic        ex_late;            // load in EX: its data cannot be forwarded next cycle
-    logic        ex_busy;            // divide in EX not finished: hold IF, ID, EX
+    logic        ex_late;            // load or shift in EX: its result cannot be forwarded next cycle
+    logic        ex_is_shift;        // shift in EX: computed in MEM by the shifter
+    logic        ex_busy;            // multiply / divide in EX not finished: hold IF, ID, EX
     logic [31:0] ex_mdu_res;         // mdu result (to pr_ex_mem)
 
     // ---------- MEM ----------
@@ -205,6 +207,12 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [4:0]  mem_rd;
     logic [31:0] mem_load_data;
     logic [31:0] mem_mdu_res;        // pr_ex_mem: MDU result
+    logic [31:0] mem_sh_a;           // pr_ex_mem: shift value (F1 output)
+    logic [4:0]  mem_sh_amt;         // pr_ex_mem: shift amount (F2 output [4:0])
+    logic [1:0]  mem_sh_op;          // pr_ex_mem: {sll, sra}
+    logic        mem_is_shift;       // pr_ex_mem: shift instruction
+    logic [31:0] mem_sh_res;         // shifter result
+    logic [31:0] mem_alu_sh;         // ALU result, or the shifter result for a shift
     logic [2:0]  mem_lsu_op;         // pr_ex_mem: {unsigned, size} of a load
     logic [1:0]  mem_addr_lo;        // pr_ex_mem: load byte offset (lsu adder)
     logic        mem_taken;          // pr_ex_mem: redirect (drives the PC mux)
@@ -471,8 +479,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     );
 
     // multiply / divide unit next to the ALU: starts in EX from the forwarded
-    // operands, result into pr_ex_mem (mdu_res). A multiply takes one EX cycle;
-    // a divide holds EX (ex_busy) until the divider is done.
+    // operands, result into pr_ex_mem (mdu_res). A multiply holds EX (ex_busy)
+    // for its setup cycle; a divide holds EX until the divider is done.
 
     mdu u_mdu (
         .clk    (clk),
@@ -485,10 +493,16 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .result (ex_mdu_res)
     );
 
-    // a load has its data only in MEM and in pr_mem_wb a cycle later: an
-    // instruction right behind that reads it stalls one cycle (hazard_unit).
-    // ALU and MDU results are forwarded from pr_ex_mem without a stall.
-    assign ex_late = ex_unit[U_LSU] & ~ex_lsu_op[3];   // load (lsu_op[3] = store)
+    // a shift is computed in MEM (shifter, from the operands below), so its
+    // result is not in pr_ex_mem alu_res
+    assign ex_is_shift = ex_unit[U_ALU] & (ex_alu_op[3] | ex_alu_op[4]);   // sll / srl / sra
+
+    // a load or shift has its result only in MEM and in pr_mem_wb a cycle
+    // later: an instruction right behind that reads it stalls one cycle
+    // (hazard_unit). Other ALU and MDU results are forwarded from pr_ex_mem
+    // without a stall.
+    assign ex_late = (ex_unit[U_LSU] & ~ex_lsu_op[3])   // load (lsu_op[3] = store)
+                   | ex_is_shift;
 
     pr_ex_mem u_pr_ex_mem (
         .clk             (clk),
@@ -502,6 +516,10 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .ex_lsu_op       (ex_lsu_op[2:0]),
         .ex_addr_lo      (ex_addr_lo),
         .ex_target       (ex_target),
+        .ex_sh_a         (ex_a_fwd),
+        .ex_sh_amt       (ex_b_fwd[4:0]),
+        .ex_sh_op        ({ex_alu_op[3], ex_alu_op[9]}),
+        .ex_is_shift     (ex_is_shift),
         .mem_instruction (mem_instruction),
         .mem_alu_res     (mem_alu_res),
         .mem_pc_plus4    (mem_pc_plus4),
@@ -509,6 +527,10 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .mem_lsu_op      (mem_lsu_op),
         .mem_addr_lo     (mem_addr_lo),
         .mem_target      (mem_target),
+        .mem_sh_a        (mem_sh_a),
+        .mem_sh_amt      (mem_sh_amt),
+        .mem_sh_op       (mem_sh_op),
+        .mem_is_shift    (mem_is_shift),
         .ex_reg_write    (ex_reg_write),
         .ex_result_src   (ex_result_src),
         .ex_taken        (ex_taken),
@@ -525,10 +547,21 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
 
     // load data: lsu MEM half (instance in EX above)
 
-    // result mux: 00 = ALU, 01 = load data, 10 = PC + 4, 11 = MDU
+    // shifter: shift instructions (operands captured in pr_ex_mem)
+    shifter u_shifter (
+        .a      (mem_sh_a),
+        .shamt  (mem_sh_amt),
+        .op_sll (mem_sh_op[1]),
+        .op_sra (mem_sh_op[0]),
+        .y      (mem_sh_res)
+    );
+
+    assign mem_alu_sh = mem_is_shift ? mem_sh_res : mem_alu_res;
+
+    // result mux: 00 = ALU (or shift), 01 = load data, 10 = PC + 4, 11 = MDU
     // (matches controller RES_*)
     mux4 u_result_mux (
-        .d0  (mem_alu_res),
+        .d0  (mem_alu_sh),
         .d1  (mem_load_data),
         .d2  (mem_pc_plus4),
         .d3  (mem_mdu_res),

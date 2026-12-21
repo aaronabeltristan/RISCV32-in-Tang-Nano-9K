@@ -1,15 +1,21 @@
 `timescale 1ns/1ps
-// Self-checking testbench for alu.
+// Self-checking testbench for alu and shifter. In the core the shifter runs
+// in MEM and replaces the ALU result for a shift (rv32_core: mem_alu_sh); this
+// testbench combines the two the same way and checks the combined result.
 // Part 1: directed edge cases (signed vs unsigned, shifts, wraparound, branch compares).
 // Part 2: every operation with random operands, checked against a reference model
 //         written with 64-bit arithmetic and bit loops (a different style from the RTL).
-// The zero flag is checked on every case.
+// The zero flag is checked on every non-shift case (for a shift the ALU result
+// is 0 by design and zero is unused by the core).
 module alu_tb;
     logic [31:0] A, B;
     logic [3:0]  alu_op;
     logic [9:0]  alu_ctl;       // alu_op decoded by alu_ctrl (in the core this happens in ID)
     logic [31:0] out;
     logic        zero;
+    logic [31:0] sh_y;          // shifter result
+    logic [31:0] res;           // ALU result, or the shifter result for a shift
+    logic        is_shift;
 
     int errors = 0;
     int checks = 0;
@@ -21,6 +27,10 @@ module alu_tb;
 
     alu_ctrl u_ctl (.alu_op(alu_op), .alu_ctl(alu_ctl));
     alu dut (.*);
+    shifter u_sh (.a(A), .shamt(B[4:0]), .op_sll(alu_ctl[3]), .op_sra(alu_ctl[9]), .y(sh_y));
+
+    assign is_shift = alu_ctl[3] | alu_ctl[4];
+    assign res      = is_shift ? sh_y : out;
 
     // ---------- reference model ----------
     function automatic logic [31:0] ref_alu(input logic [31:0] a, input logic [31:0] b,
@@ -53,12 +63,12 @@ module alu_tb;
     task automatic check(input logic [3:0] op, input logic [31:0] a, input logic [31:0] b,
                          input logic [31:0] expected, input string name);
         A = a; B = b; alu_op = op; #1;
-        checks += 2;
-        if (out !== expected) begin
+        checks += is_shift ? 1 : 2;
+        if (res !== expected) begin
             errors++;
-            $display("ERROR %-28s A=%h B=%h: out=%h, expected %h", name, a, b, out, expected);
+            $display("ERROR %-28s A=%h B=%h: out=%h, expected %h", name, a, b, res, expected);
         end
-        if (zero !== (expected == 32'd0)) begin
+        if (!is_shift && zero !== (expected == 32'd0)) begin
             errors++;
             $display("ERROR %-28s A=%h B=%h: zero=%b, expected %b", name, a, b, zero, expected == 32'd0);
         end

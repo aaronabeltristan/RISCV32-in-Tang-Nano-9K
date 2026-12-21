@@ -21,6 +21,7 @@ core/rtl/execution_units/blu/blu.sv
 core/rtl/datapath/imm_generator.sv
 core/rtl/datapath/regfile.sv
 core/rtl/execution_units/alu/alu.sv
+core/rtl/execution_units/alu/shifter.sv
 core/rtl/execution_units/mdu/mdu.sv
 core/rtl/execution_units/mdu/divider.sv
 core/rtl/execution_units/blu/branch_comparator.sv

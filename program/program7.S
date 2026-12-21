@@ -7,7 +7,7 @@
 # or "j fail".
 #
 # Result
-#   pass: x30 = 1, x29 = 0, x31 = 85 (last check), x28 = 0,
+#   pass: x30 = 1, x29 = 0, x31 = 109 (last check), x28 = 0,
 #         data word 0x3FC = 0x600DC0DE, loops at pass_loop
 #   fail: x29 = number of the failing check, x30 = 0, loops at fail_loop
 #
@@ -28,7 +28,13 @@
 #   79-83  immediate bits that look like a register (addi, lui, auipc, lw):
 #          no false forwarding into imm / PC / 0; a false load-use stall
 #          only costs a cycle
-#   84-85  wrong-path counter, x0
+#   84-107 shifts (computed in MEM, late result): SLL / SRL / SRA edge values
+#          (amount 0, 31, register amounts 32 and -1, negative SRA / SRL);
+#          result read next as rs1, rs2, both, store data, store address,
+#          load address, branch, JALR base; 2 and 3 ahead; shift into shift;
+#          into x0; wrong-path shifts behind a taken branch; shift -> load
+#          address -> load use; load -> shift
+#   108-109 wrong-path counter, x0
 #
 # Registers: x4 data base 0x200, x8 = 0x8000_0000, x9 = 1, x10 = -1,
 # x1-x3, x5-x7 scratch. Data memory 0x200-0x21F and 0x3FC (RAM, 256 words).
@@ -515,10 +521,142 @@ t78: add  x2, x1, x0
     li    x3, 0x12345678
     bne   x5, x3, fail
 
-# ---------- 84-85: final checks ----------
-    li    x31, 84
+# ---------- 84-107: shifts (computed in MEM: a late result, like a load) ----------
+# Edge values first, then every way the next instructions read a shift result.
+# Expected values come from li (lui / addi), not from a shift.
+    li    x31, 84             # sll by register 0, result read at once
+    li    x5, 0x12345678
+    sll   x1, x5, x0
+    bne   x1, x5, fail
+    li    x31, 85             # slli by 31
+    li    x5, 1
+    slli  x1, x5, 31
+    li    x3, 0x80000000
+    bne   x1, x3, fail
+    li    x31, 86             # srli by 31
+    li    x5, 0x80000000
+    srli  x1, x5, 31
+    li    x3, 1
+    bne   x1, x3, fail
+    li    x31, 87             # srai by 31, negative: all ones
+    srai  x1, x5, 31
+    li    x3, -1
+    bne   x1, x3, fail
+    li    x31, 88             # srai negative by 4: fills 1
+    li    x5, 0x80000010
+    srai  x1, x5, 4
+    li    x3, 0xF8000001
+    bne   x1, x3, fail
+    li    x31, 89             # srli negative by 4: fills 0
+    srli  x1, x5, 4
+    li    x3, 0x08000001
+    bne   x1, x3, fail
+    li    x31, 90             # sra by register 0: unchanged
+    sra   x1, x5, x0
+    bne   x1, x5, fail
+    li    x31, 91             # register amount 32: only bits [4:0] (= 0) count
+    li    x6, 32
+    srl   x1, x5, x6
+    bne   x1, x5, fail
+    li    x31, 92             # register amount -1: bits [4:0] = 31
+    li    x6, -1
+    sra   x1, x5, x6
+    li    x3, -1
+    bne   x1, x3, fail
+    li    x31, 93             # result read next as rs1 (3 << 4 = 48)
+    li    x5, 3
+    li    x3, 48
+    slli  x1, x5, 4
+    addi  x2, x1, 0
+    bne   x2, x3, fail
+    li    x31, 94             # result read next as rs2
+    slli  x1, x5, 4
+    add   x2, x0, x1
+    bne   x2, x3, fail
+    li    x31, 95             # result read next as both operands
+    slli  x1, x5, 4
+    add   x2, x1, x1
+    li    x6, 96
+    bne   x2, x6, fail
+    li    x31, 96             # result read next as store data
+    slli  x1, x5, 4
+    sw    x1, 8(x4)
+    lw    x2, 8(x4)
+    bne   x2, x3, fail
+    li    x31, 97             # result read next as store address (0x40 << 3 = 0x200)
+    li    x5, 0x40
+    li    x6, 0x55
+    slli  x1, x5, 3
+    sw    x6, 12(x1)
+    lw    x2, 12(x4)
+    bne   x2, x6, fail
+    li    x31, 98             # result read next as load address
+    slli  x1, x5, 3
+    lw    x2, 12(x1)
+    bne   x2, x6, fail
+    li    x31, 99             # result read next by a branch (taken when correct)
+    li    x5, 3
+    slli  x1, x5, 4
+    beq   x1, x3, t99         # x3 = 48
+    j     fail
+    j     fail
+    j     fail
+t99:
+    li    x31, 100            # result read next as the JALR base (shift by 0)
+    la    x5, t100
+    srli  x1, x5, 0
+    jalr  x0, 0(x1)
+    addi  x28, x28, 1
+    addi  x28, x28, 1
+    j     fail
+t100:
+    li    x31, 101            # result 2 ahead (from pr_mem_wb)
+    li    x5, 3
+    slli  x1, x5, 4
+    addi  x7, x0, 0
+    add   x2, x1, x0
+    bne   x2, x3, fail
+    li    x31, 102            # result 3 ahead (WB bypass)
+    slli  x1, x5, 4
+    addi  x7, x0, 0
+    addi  x7, x0, 0
+    add   x2, x1, x0
+    bne   x2, x3, fail
+    li    x31, 103            # shift into shift, back to back: 3 << 1 << 1 << 1 = 24
+    slli  x1, x5, 1
+    slli  x1, x1, 1
+    slli  x1, x1, 1
+    li    x6, 24
+    bne   x1, x6, fail
+    li    x31, 104            # shift into x0: x0 stays 0
+    slli  x0, x5, 4
+    add   x2, x0, x0
+    bne   x2, x0, fail
+    li    x31, 105            # wrong-path shifts behind a taken branch must not write
+    li    x12, 7
+    beq   x0, x0, t105
+    slli  x12, x12, 4
+    slli  x12, x12, 4
+    slli  x12, x12, 4
+t105: li  x3, 7
+    bne   x12, x3, fail
+    li    x31, 106            # shift -> load address -> use of the load (two stalls)
+    li    x5, 0x40
+    slli  x1, x5, 3           # 0x200
+    lw    x2, 0(x1)           # word 0x200 = 0x12345678
+    add   x6, x2, x0
+    li    x3, 0x12345678
+    bne   x6, x3, fail
+    li    x31, 107            # load, then a shift of the loaded value at once
+    lw    x2, 0(x4)
+    srli  x1, x2, 4
+    li    x3, 0x01234567
+    bne   x1, x3, fail
+
+# ---------- 108-109: final checks ----------
+    li    x31, 108
     bne   x28, x0, fail       # no wrong-path instruction ran
-    li    x31, 85
+    li    x31, 109
     bne   x0, x0, fail
 
 pass:

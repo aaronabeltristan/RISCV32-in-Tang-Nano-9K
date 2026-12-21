@@ -32,6 +32,9 @@ module rv32_official_tb;
     string       name, imem_file, dmem_file;
     int          cycles = 0;
     int          instret = 0;                   // instructions retired (see below)
+    int          n_redirect = 0;                // redirects taken from MEM (3 cycles each)
+    int          n_load_use = 0;                // load-use bubbles (1 cycle each)
+    int          n_hold = 0;                    // multiply / divide hold cycles
     int          edges_after_rst = 0;
     logic [31:0] gp;
 
@@ -48,10 +51,22 @@ module rv32_official_tb;
     //   - anything after the ECALL: counting stops once the ECALL is in MEM
     // The ECALL itself is counted. Signals are read at the edge, before the
     // pipeline registers update.
+    // Lost cycles, counted over the same edges:
+    //   n_redirect  mem_taken = 1: IF, ID and EX are flushed (3 cycles)
+    //   n_load_use  a load-use bubble enters pr_id_ex (no redirect, no hold)
+    //   n_hold      ex_busy = 1 without a redirect (multiply / divide hold)
     always @(posedge clk) begin
         if (!rst && dut.mem_instruction !== ECALL) begin
             if (edges_after_rst >= 2 && !dut.flush_ex_mem && dut.ex_instruction[6:0] != 7'b0)
                 instret++;
+            if (edges_after_rst >= 2) begin
+                if (dut.mem_taken)
+                    n_redirect++;
+                else if (dut.ex_busy)
+                    n_hold++;
+                else if (dut.u_hazard_unit.load_use)
+                    n_load_use++;
+            end
             edges_after_rst++;
         end
     end
@@ -134,7 +149,8 @@ module rv32_official_tb;
             if (dut.mem_instruction === ECALL) begin
                 gp = dut.u_regfile.gpr[3];
                 if (gp === 32'd1)
-                    $display("PASS     %s  (%0d cycles, %0d instr)", name, cycles, instret);
+                    $display("PASS     %s  (%0d cycles, %0d instr, %0d redirect, %0d load-use, %0d hold)",
+                             name, cycles, instret, n_redirect, n_load_use, n_hold);
                 else
                     $display("FAIL     %s  test case %0d  (gp = %h)",
                              name, gp >> 1, gp);

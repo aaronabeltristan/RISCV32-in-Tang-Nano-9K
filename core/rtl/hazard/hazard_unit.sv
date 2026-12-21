@@ -14,8 +14,9 @@
 //   ex_rd            in   5   register written by the instruction in EX
 //   ex_reg_write     in   1   EX writes ex_rd
 //   ex_late          in   1   EX result cannot be forwarded next cycle: a load
-//                             (its data is in pr_mem_wb only one cycle later)
-//   ex_busy          in   1   a divide in EX is not finished (mdu busy)
+//                             or a shift (the result is in pr_mem_wb only one
+//                             cycle later)
+//   ex_busy          in   1   a multiply or divide in EX is not finished (mdu busy)
 //   mem_rd           in   5   register written by the instruction in MEM
 //   mem_reg_write    in   1   MEM writes mem_rd
 //   mem_taken        in   1   redirect in MEM (blu taken, registered in pr_ex_mem)
@@ -36,16 +37,17 @@
 // Forwarding (computed in ID, used in EX one cycle later): the nearer producer
 // wins (it is newer); x0 is never forwarded. A producer 3 ahead (in WB) is
 // covered by the WB bypass on the register file outputs in rv32_core.
-// Late result (load-use): a load in EX whose rd (not x0)
+// Late result (load-use): a load or shift in EX whose rd (not x0)
 // equals id_rs1 or id_rs2 (rs2 is compared even when unused: an extra stall
 // only costs a cycle).
 // Divide hold: while ex_busy, IF, ID and EX hold and MEM gets bubbles. In the
-// cycle the divider is done, ex_busy drops and the divide moves on like a
-// multiply (its result is forwarded from pr_ex_mem, no extra stall).
+// cycle the divider is done, ex_busy drops and the divide moves on (its
+// result is forwarded from pr_ex_mem, no extra stall). A multiply holds the
+// same way for one cycle (its setup cycle).
 // Redirect: taken branch, JAL or JALR, decided in EX and registered in
 // pr_ex_mem; it acts from MEM. The three younger instructions (IF, ID, EX)
 // are wrong-path and are flushed. The wrong-path instruction in EX can be a
-// load (late-result stall) or a divide: the redirect wins, so no stall is
+// load or shift (late-result stall) or a divide: the redirect wins, so no stall is
 // raised while it is in MEM (rv32_core also blocks that instruction's
 // memory request and divide start, so ex_busy stays 0).
 // =============================================================================
@@ -54,7 +56,7 @@ module hazard_unit (
     input  logic [4:0] id_rs1,
     input  logic [4:0] id_rs2,
     // EX: register the instruction in EX writes, whether its result is late
-    // (load) and whether a divide is still running
+    // (load or shift) and whether a divide is still running
     input  logic [4:0] ex_rd,
     input  logic       ex_reg_write,
     input  logic       ex_late,
@@ -81,7 +83,7 @@ module hazard_unit (
     // instruction in ID reads. They are registered in pr_id_ex and used in EX,
     // where the instruction now in EX has moved to MEM (pr_ex_mem) and the one
     // now in MEM to WB (pr_mem_wb). The nearer producer is newer and wins.
-    // x0 is never forwarded. A load 1 ahead cannot be forwarded in time: the
+    // x0 is never forwarded. A load or shift 1 ahead cannot be forwarded in time: the
     // late-result stall below covers that case.
     always_comb begin
         if (ex_reg_write && (ex_rd != 5'd0) && (ex_rd == id_rs1))         id_fwd_a = 2'b01;
@@ -93,15 +95,14 @@ module hazard_unit (
         else                                                              id_fwd_b = 2'b00;
     end
 
-    // Late-result (load-use) hazard: a load in EX has its data only in MEM
+    // Late-result (load-use) hazard: a load or shift in EX has its result only in MEM
     // (registered in pr_mem_wb a cycle later). If the instruction in ID reads
     // that register, hold PC and pr_if_id for one cycle and send a bubble into
-    // pr_id_ex; next cycle the load is in MEM, 2 ahead, and its data is
+    // pr_id_ex; next cycle it is in MEM, 2 ahead, and its result is
     // forwarded from pr_mem_wb. (rs2 is compared even
     // for instructions that do not read it: an extra stall only costs one cycle.)
     logic load_use;
-    assign load_use = ex_late && (ex_rd != 5'd0) &&
-                      ((ex_rd == id_rs1) || (ex_rd == id_rs2));
+    assign load_use = ex_late && (ex_rd != 5'd0) && ((ex_rd == id_rs1) || (ex_rd == id_rs2));
 
     // Control hazard: a taken branch or jump is decided in EX, registered in
     // pr_ex_mem, and acts one cycle later from MEM; the three instructions
@@ -114,7 +115,8 @@ module hazard_unit (
     // pr_if_id and pr_id_ex hold; pr_ex_mem gets a bubble every held cycle so
     // MEM does not write the divide more than once. The load_use bubble is
     // also gated with !ex_busy so it can never replace a held divide in
-    // pr_id_ex (load_use needs a load in EX, so both are not 1 together).
+    // pr_id_ex (load_use needs a load or shift in EX, ex_busy a multiply
+    // or divide, so both are not 1 together).
     // A redirect wins over both: the stalling instruction is wrong-path.
     logic hold;
     assign hold         = (load_use || ex_busy) && !redirect;

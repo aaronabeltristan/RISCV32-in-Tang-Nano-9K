@@ -35,7 +35,7 @@ module rv32_core_tb;
                                  (TEST == 6) ? "program/program6.hex" :
                                  (TEST == 8) ? "program/program8.hex" : "program/program7.hex";
     localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 130 :
-                                (TEST == 6) ? 40 : (TEST == 8) ? 4000 : 600;   // TEST 7 needs ~512
+                                (TEST == 6) ? 40 : (TEST == 8) ? 4000 : 1000;  // TEST 7 needs ~700 (estimate)
     localparam bit RST_PULSE  = 1;              // 1-cycle reset while a redirect is in MEM (see below)
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
@@ -260,7 +260,7 @@ module rv32_core_tb;
             else
                 $display("ERROR program7 did not finish (last check started: %0d)", dut.u_regfile.gpr[31]);
         end
-        check_reg(31, 32'd85);          // last check reached
+        check_reg(31, 32'd109);         // last check reached
         check_reg(28, 32'd0);           // no wrong-path instruction ran
 
         checks++;                       // signature written on pass (byte address 0x3FC)

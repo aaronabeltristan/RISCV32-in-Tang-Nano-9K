@@ -4,8 +4,8 @@
 // Module : divider
 // File   : core/rtl/execution_units/mdu/divider.sv
 // -----------------------------------------------------------------------------
-// Unsigned 32-bit radix-4 restoring divider with a byte-aligned skip of the
-// dividend's leading zero bytes. Two quotient bits per cycle. Used by the mdu
+// Unsigned 32-bit radix-2 restoring divider with a byte-aligned skip of the
+// dividend's leading zero bytes. One quotient bit per cycle. Used by the mdu
 // for DIV / DIVU / REM / REMU; the mdu passes the magnitudes and fixes the
 // signs.
 //
@@ -14,35 +14,30 @@
 //                       RISC-V defines for DIVU / REMU by zero), done next cycle
 //   dividend < divisor  quotient = 0, remainder = dividend, done next cycle
 //   otherwise           skip the dividend's leading zero bytes (0, 8, 16 or
-//                       24 bits; a multiple of 8 keeps the bit pairs aligned):
-//                       count = (32 - skip) / 2 = 16, 12, 8 or 4 iterations,
-//                       then CALC. 3 * divisor is computed here once and kept
-//                       in dvr3_q.
+//                       24 bits): count = 32 - skip = 32, 24, 16 or 8
+//                       iterations, then CALC.
 //
 // Byte skip: the highest non-zero byte of the dividend picks the shift and
 // the iteration count:
 //   dividend[31:24]  [23:16]  [15:8]   skip_sel  skip  dvd_norm            count
-//   not 0            -        -        0         0     dividend            16
-//   0                not 0    -        1         8     dividend << 8       12
-//   0                0        not 0    2         16    dividend << 16      8
-//   0                0        0        3         24    dividend << 24      4
-// A dividend that is not 0 is never shifted past its leading 1. Up to 6
-// leading zero bits inside the kept top byte are iterated over as 00 digits
-// (at most 3 extra cycles compared with skipping exact bit pairs).
+//   not 0            -        -        0         0     dividend            32
+//   0                not 0    -        1         8     dividend << 8       24
+//   0                0        not 0    2         16    dividend << 16      16
+//   0                0        0        3         24    dividend << 24      8
+// A dividend that is not 0 is never shifted past its leading 1. Up to 7
+// leading zero bits inside the kept top byte are iterated over as 0 bits
+// (at most 7 extra cycles compared with skipping exact bits).
 //
-// CALC, one cycle per quotient digit (2 bits):
-//   next_r = {r, next 2 dividend bits}
-//   d3 = next_r - 3 * divisor   borrow 0  ->  digit 11, r = d3
-//   d2 = next_r - 2 * divisor   borrow 0  ->  digit 10, r = d2
-//   d1 = next_r - divisor       borrow 0  ->  digit 01, r = d1
-//   (all borrow)                          ->  digit 00, r = next_r
-// The three subtractions run side by side, one bit wider than next_r; the top
-// bit of each difference is its borrow. The largest multiple that fits wins.
-// The digit is shifted into q, the dividend register shifts left by 2.
+// CALC, one cycle per quotient bit:
+//   next_r = {r, next dividend bit}
+//   d1 = next_r - divisor       borrow 0  ->  bit 1, r = d1
+//                               borrow 1  ->  bit 0, r = next_r
+// One subtraction, one bit wider than next_r; its top bit is the borrow.
+// The bit is shifted into q, the dividend register shifts left by 1.
 //
 // Latency: 1 cycle for the two early cases, 1 + count cycles otherwise:
-// 5, 9, 13 or 17 (dividend top byte in [7:0], [15:8], [23:16], [31:24]),
-// 17 at most.
+// 9, 17, 25 or 33 (dividend top byte in [7:0], [15:8], [23:16], [31:24]),
+// 33 at most.
 //
 // Ports
 //   clk        in   1   clock
@@ -75,10 +70,9 @@ module divider (
 
     logic        state;
     logic [5:0]  count;                 // iterations left
-    logic [31:0] dvd_q;                 // dividend, shifted left 2 per iteration
+    logic [31:0] dvd_q;                 // dividend, shifted left 1 per iteration
     logic [31:0] dvr_q;                 // divisor
-    logic [33:0] dvr3_q;                // 3 * divisor
-    logic [31:0] q;                     // quotient, one digit shifted in per iteration
+    logic [31:0] q;                     // quotient, one bit shifted in per iteration
     logic [31:0] r;                     // partial remainder (always < divisor)
 
     assign quotient  = q;
@@ -89,7 +83,7 @@ module divider (
     logic        nz3, nz2, nz1;         // dividend byte 3 / 2 / 1 is not 0
     logic [1:0]  skip_sel;              // leading zero bytes to skip (0-3)
     logic [31:0] dvd_norm;              // dividend << (8 * skip_sel)
-    logic [5:0]  init_count;            // (32 - 8 * skip_sel) / 2
+    logic [5:0]  init_count;            // 32 - 8 * skip_sel
 
     assign nz3 = |dividend[31:24];
     assign nz2 = |dividend[23:16];
@@ -105,19 +99,17 @@ module divider (
                       : (skip_sel == 2'd2) ? {dividend[15:0], 16'd0}
                       :                      {dividend[7:0], 24'd0};
 
-    assign init_count = (skip_sel == 2'd0) ? 6'd16
-                      : (skip_sel == 2'd1) ? 6'd12
-                      : (skip_sel == 2'd2) ? 6'd8
-                      :                      6'd4;
+    assign init_count = (skip_sel == 2'd0) ? 6'd32
+                      : (skip_sel == 2'd1) ? 6'd24
+                      : (skip_sel == 2'd2) ? 6'd16
+                      :                      6'd8;
 
-    // ---------- CALC: three subtractions with borrow ----------
-    logic [33:0] next_r;                // {r, next 2 dividend bits}
-    logic [34:0] d1, d2, d3;            // [34] = borrow
+    // ---------- CALC: one subtraction with borrow ----------
+    logic [32:0] next_r;                // {r, next dividend bit}
+    logic [33:0] d1;                    // [33] = borrow
 
-    assign next_r = {r, dvd_q[31:30]};
-    assign d1 = {1'b0, next_r} - {3'b000, dvr_q};
-    assign d2 = {1'b0, next_r} - {2'b00, dvr_q, 1'b0};
-    assign d3 = {1'b0, next_r} - {1'b0, dvr3_q};
+    assign next_r = {r, dvd_q[31]};
+    assign d1 = {1'b0, next_r} - {2'b00, dvr_q};
 
     // ---------- control ----------
     always_ff @(posedge clk) begin
@@ -133,7 +125,7 @@ module divider (
                         if ((divisor == 32'd0) || (dividend < divisor)) begin
                             done  <= 1'b1;              // early cases
                         end else begin
-                            count <= init_count;                  // 16, 12, 8 or 4
+                            count <= init_count;                  // 32, 24, 16 or 8
                             state <= CALC;
                         end
                     end
@@ -164,7 +156,6 @@ module divider (
                     end else begin
                         dvd_q  <= dvd_norm;
                         dvr_q  <= divisor;
-                        dvr3_q <= {1'b0, divisor, 1'b0} + {2'b00, divisor};
                         q      <= 32'd0;
                         r      <= 32'd0;
                     end
@@ -172,20 +163,14 @@ module divider (
             end
 
             CALC: begin
-                if (!d3[34]) begin
-                    r <= d3[31:0];
-                    q <= {q[29:0], 2'b11};
-                end else if (!d2[34]) begin
-                    r <= d2[31:0];
-                    q <= {q[29:0], 2'b10};
-                end else if (!d1[34]) begin
+                if (!d1[33]) begin
                     r <= d1[31:0];
-                    q <= {q[29:0], 2'b01};
+                    q <= {q[30:0], 1'b1};
                 end else begin
                     r <= next_r[31:0];
-                    q <= {q[29:0], 2'b00};
+                    q <= {q[30:0], 1'b0};
                 end
-                dvd_q <= dvd_q << 2;
+                dvd_q <= dvd_q << 1;
             end
         endcase
     end

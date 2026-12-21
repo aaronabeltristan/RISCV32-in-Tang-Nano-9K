@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------------
 // Decodes alu_op (4-bit encoding from alu_decoder) into alu_ctl, a bundle the
 // ALU uses without further decoding. Runs in ID; alu_ctl travels to EX in
-// pr_id_ex, so EX picks the ALU result with a short one-hot AND-OR.
+// pr_id_ex, so EX picks the ALU result with a short one-hot select.
 //
 // Ports
 //   alu_op   in   4   0000 ADD, 0001 SUB, 0010 AND, 0011 OR, 0100 XOR, 0101 SLT,
