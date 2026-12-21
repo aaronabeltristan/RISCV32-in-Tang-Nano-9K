@@ -1,10 +1,11 @@
-# rv32i_assembler.ps1: assembles an RV32I program with the GNU RISC-V toolchain
+# rv32_assembler.ps1: assembles an RV32I program with the GNU RISC-V toolchain
 # into a $readmemh file for instruction_memory (one 32-bit word per line).
-# Usage: .\rv32i_assembler.ps1 program\program7.S
-#        .\rv32i_assembler.ps1 program\program7.S -Output program\test.hex
-#        .\rv32i_assembler.ps1 program\program7.S -Prefix riscv-none-elf-
+# Usage: .\rv32_assembler.ps1 program\program7.S
+#        .\rv32_assembler.ps1 program\program7.S -Output program\test.hex
+#        .\rv32_assembler.ps1 program\program7.S -Prefix riscv-none-elf-
+#        .\rv32_assembler.ps1 program\program8.S -March rv32im
 #
-# Steps: as (rv32i, no relaxation) -> ld (code at 0x0000) -> objcopy (.text
+# Steps: as (-March, default rv32im; no relaxation) -> ld (code at 0x0000) -> objcopy (.text
 # as binary) -> words, each with its address and disassembly as a comment:
 #   800002B7 // 000: _start: lui x5, 0x80000
 # Line endings CRLF, ASCII. Intermediate files go to build/asm/.
@@ -28,6 +29,11 @@ param(
     # Toolchain prefix; empty = try riscv-none-elf-, riscv64-unknown-elf-, riscv32-unknown-elf-
     [string]
     $Prefix = "",
+
+    # ISA for the assembler: rv32im = base + multiply / divide (the core has the
+    # multiplies; DIV / REM are not implemented yet)
+    [string]
+    $March = "rv32im",
 
     # Instruction memory size in words
     [int]
@@ -80,7 +86,7 @@ try {
     $lst = Join-Path $dir "$name.lst"
 
     # Assemble and link: RV32I only, no relaxation (addresses stay as written), code at 0
-    Invoke-Tool "${tc}as" @("-march=rv32i", "-mabi=ilp32", "-mno-relax", "-o", $obj, $src)
+    Invoke-Tool "${tc}as" @("-march=$March", "-mabi=ilp32", "-mno-relax", "-o", $obj, $src)
     Invoke-Tool "${tc}ld" @("-m", "elf32lriscv", "--no-relax", "-Ttext=0", "-e", "_start", "-o", $elf, $obj)
 
     # Only .text can be loaded

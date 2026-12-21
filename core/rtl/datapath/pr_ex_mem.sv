@@ -17,7 +17,8 @@
 //   alu_res          32   ALU result; [1:0] is the load byte offset
 //   pc_plus4         32   JAL / JALR link value
 //   reg_write         1   write rd
-//   result_src        2   00 ALU, 01 load, 10 PC + 4
+//   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU (the MDU keeps
+//                         its own product register, captured at the same edge)
 //
 // Rising edge: rst or flush -> NOP, data 0, reg_write 0; else if not stall
 // -> load.

@@ -1,13 +1,17 @@
 `timescale 1ns/1ps
 
 // =============================================================================
-// Module : rv32i_core
-// File   : core/rtl/rv32i_core.sv
+// Module : rv32_core
+// File   : core/rtl/rv32_core.sv
 // -----------------------------------------------------------------------------
-// 4-stage pipelined RV32I processor: IF | pr_if_id | ID | pr_id_ex | EX |
+// 4-stage pipelined RV32 processor (RV32I + M): IF | pr_if_id | ID | pr_id_ex | EX |
 // pr_ex_mem | MEM. Contains the control unit, the datapath and the hazard
 // unit but no memories: instruction and data memory connect through the two
 // interfaces below.
+//
+// Parameters
+//   RESET_ADDR  reset vector: address of the first instruction (default 0); must
+//               be a multiple of 4, and the program must be linked there (-Ttext)
 //
 // Ports
 //   clk               in   1   clock
@@ -16,7 +20,7 @@
 //   if_instruction    in  32   instruction at pc_current (from instruction memory)
 //   pc_current        out 32   PC of the instruction in IF (debug)
 //   instruction_addr  out 32   next fetch address: PC mux output, the current PC during a
-//                              load-use stall, 0 during reset
+//                              stall, RESET_ADDR during reset
 //   dmem_addr         out 32   data byte address, rs1 + imm from the address adder (EX)
 //   dmem_wdata        out 32   store data, already placed in its byte lanes (EX)
 //   dmem_byte_en      out  4   byte-lane write enables, 0000 = no store (EX)
@@ -27,27 +31,33 @@
 //   IF   PC register, PC + 4, PC mux (PC + 4 / branch or JAL target / JALR target),
 //        fetch-address mux for the stall; the instruction memory reads on the edge
 //   ID   control_unit decodes every control once (alu_ctl, mem_*, result_src,
-//        branch/jal/jalr); immediate; register file read; forwarding from EX
+//        branch/jal/jalr; result_src 11 = MDU for the M extension); immediate;
+//        register file read; forwarding from EX
 //        and MEM; ALU operand select (A: 0 / rs1 / PC, B: rs2 / imm)
 //   EX   ALU on operands straight from pr_id_ex; address adder rs1 + imm
 //        (data address and JALR target); branch_comparator + branch_logic ->
-//        pc_src; PC + imm, PC + 4; store_unit; the data request leaves here
-//   MEM  read data arrives; load_unit; result mux (ALU / load / PC + 4);
-//        register file write
+//        pc_src; PC + imm, PC + 4; store_unit; the data request leaves here;
+//        mdu: a multiply takes one cycle (product captured at the end of
+//        EX); a divide stays here until the divider is done (3-19 cycles)
+//   MEM  read data arrives; load_unit; mdu result; result mux (ALU / load /
+//        PC + 4 / MDU); register file write
 //
 // Hazards (hazard_unit)
 //   forwarding  ID takes the newer value: EX ALU result before MEM result before
 //               the register file; x0 is never forwarded. In ID the late
 //               sources are added last (ex_alu_res passes one 2:1 mux).
-//   load-use    load in EX, its rd read in ID: stall PC and pr_if_id one cycle,
-//               bubble into pr_id_ex; the value then comes from MEM
+//   late result load, multiply or divide in EX, its rd read in ID: stall PC
+//               and pr_if_id one cycle, bubble into pr_id_ex; the value then
+//               comes from MEM
+//   divide      while the divider runs (mdu busy): hold PC, pr_if_id and
+//               pr_id_ex, bubbles into pr_ex_mem
 //   redirect    pc_src != 00 in EX: flush pr_if_id and pr_id_ex (2-cycle penalty)
 //
 // Encodings (must match control_unit)
 //   a_sel       00 = 0, 01 = rs1, 10 = PC        (used in ID)
 //   alu_src     0 = rs2, 1 = imm                 (used in ID)
 //   alu_ctl     see alu_ctrl.sv
-//   result_src  00 = ALU, 01 = load data, 10 = PC + 4
+//   result_src  00 = ALU, 01 = load data, 10 = PC + 4, 11 = MDU
 //   pc_src      00 = PC + 4, 01 = PC + imm, 10 = (rs1 + imm) & ~1
 //
 // Notes
@@ -60,7 +70,7 @@
 //   - Rising-edge fetch: the instruction memory reads instruction_addr on the
 //     same edge that loads the PC, so the instruction is ready after the edge.
 // =============================================================================
-module rv32i_core (
+module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     input  logic        clk,
     input  logic        rst,
 
@@ -87,9 +97,10 @@ module rv32i_core (
     // through the pipeline registers. The 32-bit instruction also travels along
     // (EX and MEM use rd and funct3 from it).
     // A taken branch or jump is resolved in EX and flushes pr_if_id and
-    // pr_id_ex (2-cycle penalty). A load followed by an instruction that reads
-    // its rd stalls one cycle (load-use). Forwarding, stall and flush decisions
-    // come from hazard_unit.
+    // pr_id_ex (2-cycle penalty). A load, multiply or divide followed by an
+    // instruction that reads its rd stalls one cycle (late result); a divide
+    // also holds IF, ID and EX while it runs. Forwarding, stall and flush
+    // decisions come from hazard_unit.
 
     // ---------- IF ----------
     logic [31:0] if_pc;
@@ -157,6 +168,9 @@ module rv32i_core (
     logic [31:0] ex_pc_plus4;
     logic [31:0] ex_pc_plusimm;
     logic [31:0] ex_addr;            // rs1 + imm: load / store address and JALR target
+    logic        ex_late;            // result ready only in MEM: load or MDU
+    logic        ex_mdu;             // M-extension instruction in EX
+    logic        ex_busy;            // divide in EX not finished: hold IF, ID, EX
 
     // ---------- MEM ----------
     logic [31:0] mem_instruction;
@@ -166,6 +180,7 @@ module rv32i_core (
     logic [1:0]  mem_result_src;
     logic [4:0]  mem_rd;
     logic [31:0] mem_load_data;
+    logic [31:0] mem_mdu_res;        // MDU result (multiply / divide started in EX)
     logic [31:0] mem_result;
     logic        mem_rf_write;       // register write enable (MEM writes the register file)
 
@@ -200,7 +215,7 @@ module rv32i_core (
         .y   (if_pc_mux_out)
     );
 
-    // fetch address: during a load-use stall the PC holds, so the instruction
+    // fetch address: during a stall the PC holds, so the instruction
     // memory reads the current PC again and keeps presenting the same word
     mux2 u_fetch_addr_mux (
         .d0  (if_pc_mux_out),
@@ -209,11 +224,11 @@ module rv32i_core (
         .y   (if_fetch_addr)
     );
 
-    // instruction memory address: the next PC, 0 during reset so that word 0
-    // is ready when reset ends (the PC register also holds 0 during reset)
-    assign instruction_addr = rst ? 32'd0 : if_fetch_addr;
+    // instruction memory address: the next PC, RESET_ADDR during reset so that
+    // the first instruction is ready when reset ends (the PC also holds RESET_ADDR)
+    assign instruction_addr = rst ? RESET_ADDR : if_fetch_addr;
 
-    program_counter u_pc (
+    program_counter #(.RESET_ADDR(RESET_ADDR)) u_pc (
         .clk     (clk),
         .rst     (rst),
         .stall   (stall_pc),
@@ -426,6 +441,25 @@ module rv32i_core (
     // read strobe: 1 during a load; no reads during reset
     assign dmem_read = ex_mem_read & ~rst;
 
+    // multiply / divide unit next to the ALU: starts in EX from the forwarded
+    // rs1 / rs2, result read in MEM. A multiply takes one EX cycle; a divide
+    // holds EX (ex_busy) until the divider is done.
+    assign ex_mdu = (ex_result_src == 2'b11);
+
+    mdu u_mdu (
+        .clk    (clk),
+        .rst    (rst),
+        .valid  (ex_mdu),
+        .rs1    (ex_rdata1),
+        .rs2    (ex_rdata2),
+        .funct3 (ex_instruction[14:12]),
+        .busy   (ex_busy),
+        .result (mem_mdu_res)
+    );
+
+    // a load or an MDU instruction has its result only in MEM (hazard_unit)
+    assign ex_late = ex_mem_read | ex_mdu;
+
     pr_ex_mem u_pr_ex_mem (
         .clk             (clk),
         .rst             (rst),
@@ -456,25 +490,28 @@ module rv32i_core (
         .load_data (mem_load_data)
     );
 
-    // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
-    mux3 u_result_mux (
+    // result mux: 00 = ALU, 01 = load data, 10 = PC + 4, 11 = MDU
+    // (matches controller RES_*)
+    mux4 u_result_mux (
         .d0  (mem_alu_res),
         .d1  (mem_load_data),
         .d2  (mem_pc_plus4),
+        .d3  (mem_mdu_res),
         .sel (mem_result_src),
         .y   (mem_result)
     );
 
     // =====================================================================
-    // Hazards: forwarding into ID, load-use stall, flushes after a taken
-    // branch / jump
+    // Hazards: forwarding into ID, late-result stall, divide hold, flushes
+    // after a taken branch / jump
     // =====================================================================
     hazard_unit u_hazard_unit (
         .id_rs1        (id_rs1),
         .id_rs2        (id_rs2),
         .ex_rd         (ex_rd),
         .ex_reg_write  (ex_reg_write),
-        .ex_mem_read   (ex_mem_read),
+        .ex_late       (ex_late),
+        .ex_busy       (ex_busy),
         .ex_pc_src     (ex_pc_src),
         .mem_rd        (mem_rd),
         .mem_reg_write (mem_rf_write),

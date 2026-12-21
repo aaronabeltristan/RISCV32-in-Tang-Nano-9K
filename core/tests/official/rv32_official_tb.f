@@ -1,5 +1,5 @@
-core/tests/official/rv32i_official_tb.sv
-core/rtl/rv32i_core.sv
+core/tests/official/rv32_official_tb.sv
+core/rtl/rv32_core.sv
 core/rtl/control_unit/control_unit.sv
 core/rtl/control_unit/controller.sv
 core/rtl/control_unit/alu_decoder.sv
@@ -13,10 +13,14 @@ core/rtl/datapath/pr_ex_mem.sv
 core/rtl/hazard/hazard_unit.sv
 core/rtl/datapath/mux2.sv
 core/rtl/datapath/mux3.sv
+core/rtl/datapath/mux4.sv
 core/rtl/datapath/jalr_mask.sv
 core/rtl/datapath/imm_generator.sv
 core/rtl/datapath/regfile.sv
 core/rtl/datapath/alu.sv
+core/rtl/datapath/mdu.sv
+core/rtl/datapath/divider.sv
+core/rtl/datapath/msb_search.sv
 core/rtl/datapath/branch_comparator.sv
 core/rtl/lsu/store_unit.sv
 core/rtl/lsu/load_unit.sv

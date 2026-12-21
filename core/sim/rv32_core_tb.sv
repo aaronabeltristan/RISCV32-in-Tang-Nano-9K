@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Testbench for rv32i_core.
+// Testbench for rv32_core.
 //
 // Choose the test with TEST below:
 //   TEST = 1  basic test:   program/program1.hex  (ADD, ADDI, x0 stays 0)
@@ -13,23 +13,29 @@
 //                           and store size, forwarding from EX and MEM, load-use
 //                           stalls, wrong-path flushes, link read at a jump target,
 //                           immediate bits that look like registers). See program/program7.S.
+//   TEST = 8  M extension:  program/program8.hex (self-checking, 129 checks: all
+//                           multiply and divide instructions on edge values, the
+//                           stall after a multiply or divide, the divide hold,
+//                           forwarding into and out of the MDU, wrong-path M ops).
+//                           See program/program8.S (assemble with rv32_assembler.ps1).
 //
 // The core, instruction_memory and data_memory are connected here
 // (the core has no memory inside).
 // Runs the program, prints one trace line per executed instruction,
 // then checks the register file and data memory through hierarchical names.
 // Memory arrays are mirrored into plain wires so they appear in the VCD:
-//   GTKWave: rv32i_core_tb -> regs[n] -> x      (register xn)
-//            rv32i_core_tb -> imem[n] -> word   (instruction memory word n)
-//            rv32i_core_tb -> dmem[n] -> word   (data memory word n)
-module rv32i_core_tb;
-    localparam int TEST       = 7;
+//   GTKWave: rv32_core_tb -> regs[n] -> x      (register xn)
+//            rv32_core_tb -> imem[n] -> word   (instruction memory word n)
+//            rv32_core_tb -> dmem[n] -> word   (data memory word n)
+module rv32_core_tb;
+    localparam int TEST       = 8;
     localparam PROGRAM  = (TEST == 1) ? "program/program1.hex" :
                                  (TEST == 2) ? "program/program2.hex" :
                                  (TEST == 3) ? "program/program3.hex" :
-                                 (TEST == 6) ? "program/program6.hex" : "program/program7.hex";
+                                 (TEST == 6) ? "program/program6.hex" :
+                                 (TEST == 8) ? "program/program8.hex" : "program/program7.hex";
     localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 110 :
-                                (TEST == 6) ? 30 : 600;    // TEST 7 needs ~512
+                                (TEST == 6) ? 30 : (TEST == 8) ? 4000 : 600;   // TEST 7 needs ~512
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
 
@@ -48,7 +54,7 @@ module rv32i_core_tb;
     always #5 clk = ~clk;                       // 10 ns period
 
     // ---------- core and memories ----------
-    rv32i_core dut (
+    rv32_core dut (
         .clk              (clk),
         .rst              (rst),
         .if_instruction   (instruction),
@@ -250,9 +256,30 @@ module rv32i_core_tb;
         end
     endtask
 
+    // ---------- test 8: M extension (program8.hex) ----------
+    // Self-checking like program7: pass_loop with x30 = 1, or fail_loop with
+    // x29 = number of the failing check (see program8.S).
+    task automatic checks_m_extension();
+        checks++;
+        if (dut.u_regfile.gpr[30] !== 32'd1 || dut.u_regfile.gpr[29] !== 32'd0) begin
+            errors++;
+            if (dut.u_regfile.gpr[29] !== 32'd0)
+                $display("ERROR program8 failed at check %0d (see program8.S)", dut.u_regfile.gpr[29]);
+            else
+                $display("ERROR program8 did not finish (last check started: %0d)", dut.u_regfile.gpr[31]);
+        end
+        check_reg(31, 32'd129);         // last check reached
+
+        checks++;                       // signature written on pass (byte address 0x3FC)
+        if (dmem_word(255) !== 32'h600DC0DE) begin
+            errors++;
+            $display("ERROR mem[0x3FC] = %h, expected 600dc0de", dmem_word(255));
+        end
+    endtask
+
     initial begin
-        $dumpfile("wform/rv32i_core_tb.vcd");
-        $dumpvars(0, rv32i_core_tb);
+        $dumpfile("wform/rv32_core_tb.vcd");
+        $dumpvars(0, rv32_core_tb);
         $display("Running test %0d: %s", TEST, PROGRAM);
 
         // reset for 2 cycles, released away from the clock edges
@@ -268,6 +295,7 @@ module rv32i_core_tb;
             3:  checks_control_flow();
             6:  check_branch_logic();
             7:  checks_integrity();
+            8:  checks_m_extension();
            default:;
         endcase
 

@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
 
 // =============================================================================
-// Module : rv32i_official_tb
-// File   : core/tests/official/rv32i_official_tb.sv
+// Module : rv32_official_tb
+// File   : core/tests/official/rv32_official_tb.sv
 // -----------------------------------------------------------------------------
-// Runs one official riscv-tests program (rv32ui) on rv32i_core.
+// Runs one official riscv-tests program (rv32ui) on rv32_core.
 //   vvp -n build/official.vvp +TEST=add          (add +VCD for a waveform)
 //
 // Files: core/tests/official/hex/<name>.imem.hex  -> instruction memory
@@ -15,7 +15,7 @@
 //   gp == 1          pass
 //   gp == 2*n + 1    test case n failed (search <test_n> in dump/<name>.dump)
 // =============================================================================
-module rv32i_official_tb;
+module rv32_official_tb;
     localparam int          MAX_CYCLES = 5000;   // longest test needs ~550
     localparam logic [31:0] ECALL      = 32'h00000073;
 
@@ -35,7 +35,7 @@ module rv32i_official_tb;
     always #5 clk = ~clk;
 
     // ---------- core and memories ----------
-    rv32i_core dut (
+    rv32_core dut (
         .clk          (clk),
         .rst          (rst),
         .if_instruction (instruction),
@@ -73,7 +73,7 @@ module rv32i_official_tb;
 
         if ($test$plusargs("VCD")) begin
             $dumpfile("wform/official.vcd");
-            $dumpvars(0, rv32i_official_tb);
+            $dumpvars(0, rv32_official_tb);
         end
 
         // load after instruction_memory's own $readmemh at time 0

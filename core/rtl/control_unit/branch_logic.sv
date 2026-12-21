@@ -32,7 +32,7 @@ module branch_logic (
     output logic [1:0] pc_src
 );
 
-    // PC mux select (must match the PC mux in rv32i_core)
+    // PC mux select (must match the PC mux in rv32_core)
     localparam logic [1:0] PC_PLUS4  = 2'b00,   // next instruction
                            PC_TARGET = 2'b01,   // PC + imm: taken branch, JAL
                            PC_JALR   = 2'b10;   // (rs1 + imm) & ~1

@@ -4,7 +4,8 @@
 // Module : control_unit
 // File   : core/rtl/control_unit/control_unit.sv
 // -----------------------------------------------------------------------------
-// Decodes one instruction (in ID) into every control the pipeline needs.
+// Decodes one instruction (in ID) into every control the pipeline needs
+// (RV32I and the multiply instructions of the M extension).
 //   controller   opcode -> datapath controls, alu_kind, branch/jal/jalr
 //   alu_decoder  alu_kind + funct3 + funct7[5] + opcode[5] -> alu_op
 //   alu_ctrl     alu_op -> alu_ctl (decoded ALU control)
@@ -20,7 +21,7 @@
 //   alu_ctl      out 10   decoded ALU control (see alu_ctrl.sv)
 //   mem_write    out  1   store
 //   mem_read     out  1   load (read strobe)
-//   result_src   out  2   write-back: 00 ALU, 01 load, 10 PC + 4
+//   result_src   out  2   write-back: 00 ALU, 01 load, 10 PC + 4, 11 MDU (multiply / divide)
 //   branch       out  1   conditional branch (to branch_logic in EX)
 //   jal          out  1   JAL (to branch_logic in EX)
 //   jalr         out  1   JALR (to branch_logic in EX)
@@ -56,6 +57,7 @@ module control_unit (
 
     controller u_controller (
         .opcode     (opcode),
+        .funct7_0   (instruction[25]),
         .reg_write  (reg_write),
         .imm_src    (imm_src),
         .alu_src    (alu_src),

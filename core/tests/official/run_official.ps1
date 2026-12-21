@@ -1,5 +1,5 @@
-# run_official.ps1: runs all official riscv-tests (rv32ui) on rv32i_core.
-# Usage (from the RISCV32I folder):  .\tests\official\run_official.ps1
+# run_official.ps1: runs all official riscv-tests (rv32ui) on rv32_core.
+# Usage (from the project root):  .\tests\official\run_official.ps1
 #        one test with a waveform:   .\tests\official\run_official.ps1 -Test add -Waves
 
 param(
@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force -Path build | Out-Null
 New-Item -ItemType Directory -Force -Path wform | Out-Null
 
 # Compile
-$files = Get-Content core/tests/official/rv32i_official_tb.f | Where-Object { $_.Trim() }
+$files = Get-Content core/tests/official/rv32_official_tb.f | Where-Object { $_.Trim() }
 iverilog -g2012 -o build/official.vvp @files
 if ($LASTEXITCODE -ne 0) {
     Write-Host "COMPILE FAILED" -ForegroundColor Red

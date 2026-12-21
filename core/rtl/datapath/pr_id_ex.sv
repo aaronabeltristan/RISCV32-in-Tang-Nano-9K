@@ -22,7 +22,7 @@
 //   alu_ctl          10   decoded ALU control, see alu_ctrl.sv
 //   mem_write         1   store
 //   mem_read          1   load
-//   result_src        2   00 ALU, 01 load, 10 PC + 4
+//   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU
 //   branch, jal, jalr 1   for branch_logic
 //
 // Rising edge: rst or flush -> bubble: instruction NOP, data 0 and every

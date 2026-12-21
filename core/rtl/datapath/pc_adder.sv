@@ -11,7 +11,7 @@
 //   B    in  32   second operand
 //   out  out 32   A + B (carry out discarded)
 //
-// Instances in rv32i_core
+// Instances in rv32_core
 //   u_if_pc_plus4     PC + 4        IF: next sequential PC
 //   u_ex_pc_plusimm   ex_pc + imm   EX: branch and JAL target
 //   u_ex_pc_plus4     ex_pc + 4     EX: JAL / JALR link value

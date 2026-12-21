@@ -4,13 +4,16 @@
 // Module : controller
 // File   : core/rtl/control_unit/controller.sv
 // -----------------------------------------------------------------------------
-// Main decoder: opcode -> control signals for the whole RV32I base set.
-// The exact ALU operation comes from alu_decoder (via alu_kind),
-// the next-PC choice from branch_logic (via branch / jal / jalr).
+// Main decoder: opcode -> control signals for the RV32I base set and the
+// M extension. The exact ALU operation comes from
+// alu_decoder (via alu_kind), the next-PC choice from branch_logic (via
+// branch / jal / jalr).
 //
 // Control table ("-" = default, not used)
 //   opcode  reg_wr imm  alu_src a_sel   alu_kind mem_wr result  br jal jalr
 //   R       1      -    rdata2  rdata1  funct    0      ALU     0  0   0
+//   R, M:   funct7 = 0000001 (funct7[0] = instruction[25] = 1)
+//    M      1      -    rdata2  rdata1  funct    0      MDU     0  0   0
 //   I-ALU   1      I    imm     rdata1  funct    0      ALU     0  0   0
 //   LOAD    1      I    imm     rdata1  ADD      0      load    0  0   0
 //   STORE   0      S    imm     rdata1  ADD      1      -       0  0   0
@@ -22,6 +25,8 @@
 //   other   0      I    rdata2  zero    ADD      0      ALU     0  0   0
 //
 // Notes
+//   - M extension (MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU): result
+//     from the mdu, in MEM; the mdu picks the operation from funct3.
 //   - All outputs get a default before the case: no latches, and any
 //     unknown opcode (FENCE, ECALL, EBREAK, invalid) does nothing.
 //   - BRANCH and JAL set imm_src for the separate PC + imm adder.
@@ -29,6 +34,7 @@
 // =============================================================================
 module controller (
     input  logic [6:0] opcode,
+    input  logic       funct7_0,    // instruction[25]: 1 = M extension (R-type)
     output logic       reg_write,   // write rd
     output logic [2:0] imm_src,     // immediate format for imm_generator
     output logic       alu_src,     // B: 0 = rdata2, 1 = imm
@@ -59,7 +65,8 @@ module controller (
     localparam logic [1:0] K_ADD = 2'b00, K_BRANCH = 2'b01, K_FUNCT = 2'b10;      // alu_decoder
     localparam logic [2:0] IMM_I = 3'b000, IMM_S = 3'b001, IMM_B = 3'b010,
                            IMM_J = 3'b011, IMM_U = 3'b100;                         // imm_generator
-    localparam logic [1:0] RES_ALU = 2'b00, RES_LOAD = 2'b01, RES_PC4 = 2'b10;    // result mux
+    localparam logic [1:0] RES_ALU = 2'b00, RES_LOAD = 2'b01, RES_PC4 = 2'b10,
+                           RES_MDU = 2'b11;                                       // result mux
 
     always_comb begin
         // defaults: change nothing (no register write, no memory write, PC + 4)
@@ -81,6 +88,7 @@ module controller (
                 a_sel     = A_RDATA1;
                 alu_src   = B_RDATA2;
                 alu_kind  = K_FUNCT;
+                if (funct7_0) result_src = RES_MDU;   // M extension: result from the mdu
             end
             OP_I_ALU: begin                 // rd = rs1 op imm
                 reg_write = 1'b1;

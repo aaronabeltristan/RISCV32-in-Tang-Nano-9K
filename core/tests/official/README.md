@@ -1,7 +1,7 @@
 # Official RISC-V tests (rv32ui)
 
 Programs from riscv-tests (github.com/riscv-software-src/riscv-tests, commit 61d7d48),
-compiled for rv32i_core's Harvard memories.
+compiled for rv32_core's Harvard memories.
 
 | Path | Content |
 |---|---|
@@ -11,11 +11,11 @@ compiled for rv32i_core's Harvard memories.
 | `tests.txt` | The 40 tests that run on this core |
 | `tools/link.ld` | Linker script used: code at 0x0000, data at 0x10000 |
 | `tools/tohex.py` | Splits each ELF into the two hex files |
-| `rv32i_official_tb.sv` | Testbench: loads one test, stops at the first ECALL, checks x3 (gp) |
-| `rv32i_official_tb.f` | File list |
+| `rv32_official_tb.sv` | Testbench: loads one test, stops at the first ECALL, checks x3 (gp) |
+| `rv32_official_tb.f` | File list |
 | `run_official.ps1` | Compiles once, runs every test, prints the summary |
 
-## Run (from the RISCV32I folder)
+## Run (from the project root)
 
 ```
 .\tests\official\run_official.ps1                  # all 40 tests
