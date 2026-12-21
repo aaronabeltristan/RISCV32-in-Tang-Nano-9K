@@ -4,8 +4,8 @@
 // Module : rv32_core
 // File   : core/rtl/rv32_core.sv
 // -----------------------------------------------------------------------------
-// 4-stage pipelined RV32 processor (RV32I + M): IF | pr_if_id | ID | pr_id_ex | EX |
-// pr_ex_mem | MEM. Contains the control unit, the datapath and the hazard
+// 5-stage pipelined RV32 processor (RV32I + M): IF | pr_if_id | ID | pr_id_ex | EX |
+// pr_ex_mem | MEM | pr_mem_wb | WB. Contains the control unit, the datapath and the hazard
 // unit but no memories: instruction and data memory connect through the two
 // interfaces below.
 //
@@ -40,7 +40,9 @@
 //        mdu: a multiply takes one cycle (product captured at the end of
 //        EX); a divide stays here until the divider is done (3-19 cycles)
 //   MEM  read data arrives; load_unit; mdu result; result mux (ALU / load /
-//        PC + 4 / MDU); register file write
+//        PC + 4 / MDU) into pr_mem_wb
+//   WB   register file write from pr_mem_wb; the same value reaches ID through
+//        the bypass mux (register file write-through)
 //
 // Hazards (hazard_unit)
 //   forwarding  ID takes the newer value: EX ALU result before MEM result before
@@ -87,12 +89,13 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     input  logic [31:0] dmem_rdata
 );
 
-    // Pipeline: IF | pr_if_id | ID | pr_id_ex | EX | pr_ex_mem | MEM
+    // Pipeline: IF | pr_if_id | ID | pr_id_ex | EX | pr_ex_mem | MEM | pr_mem_wb | WB
     //   IF   PC, PC + 4, PC mux, instruction memory (outside the core)
     //   ID   decode (all controls), register file read, forwarding from EX and MEM,
     //        ALU operand select (EX's ALU starts straight from pr_id_ex)
     //   EX   ALU, branch compare and decision, store unit; the data memory request leaves here
-    //   MEM  data memory answer, load unit, result mux, register write
+    //   MEM  data memory answer, load unit, result mux
+    //   WB   register file write (pr_mem_wb), bypass to ID
     // ID decodes the instruction once; the controls travel with the data
     // through the pipeline registers. The 32-bit instruction also travels along
     // (EX and MEM use rd and funct3 from it).
@@ -123,7 +126,9 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic        id_jal;
     logic        id_jalr;
     logic [31:0] id_imm32;
-    logic [31:0] id_rf_rdata1;       // register file outputs
+    logic [31:0] id_rf_raw1;         // register file outputs
+    logic [31:0] id_rf_raw2;
+    logic [31:0] id_rf_rdata1;       // after the WB bypass mux
     logic [31:0] id_rf_rdata2;
     logic [31:0] id_rdata1;          // after forwarding from EX / MEM (for EX: address, compare, store data)
     logic [31:0] id_rdata2;
@@ -182,7 +187,13 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [31:0] mem_load_data;
     logic [31:0] mem_mdu_res;        // MDU result (multiply / divide started in EX)
     logic [31:0] mem_result;
-    logic        mem_rf_write;       // register write enable (MEM writes the register file)
+    logic        mem_rf_write;       // MEM instruction writes rd (to pr_mem_wb and forwarding)
+
+    // ---------- WB ----------
+    logic [31:0] wb_result;          // pr_mem_wb: value for rd
+    logic [4:0]  wb_rd;
+    logic        wb_reg_write;
+    logic        wb_rf_write;        // register write enable (WB writes the register file)
 
     // ---------- hazard unit ----------
     logic [1:0]  id_fwd_a;           // 00 = register file, 01 = EX result, 10 = MEM result
@@ -274,20 +285,28 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     assign id_rs1 = id_instruction[19:15];
     assign id_rs2 = id_instruction[24:20];
 
-    // read in ID, written by MEM at the end of its cycle
+    // read in ID, written by WB at the end of its cycle
     regfile u_regfile (
         .clk       (clk),
-        .reg_write (mem_rf_write),
+        .reg_write (wb_rf_write),
         .rs1       (id_rs1),
         .rs2       (id_rs2),
-        .rd        (mem_rd),
-        .wdata     (mem_result),
-        .rdata1    (id_rf_rdata1),
-        .rdata2    (id_rf_rdata2)
+        .rd        (wb_rd),
+        .wdata     (wb_result),
+        .rdata1    (id_rf_raw1),
+        .rdata2    (id_rf_raw2)
     );
 
+    // WB bypass (register file write-through): the instruction in WB writes rd
+    // only at the end of this cycle, so a read of the same register in ID takes
+    // the WB value instead. wb_result comes from a register, so this mux is
+    // early and sits in front of the MEM and EX forwarding below (which are
+    // newer and win). x0 is never bypassed.
+    assign id_rf_rdata1 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs1)) ? wb_result : id_rf_raw1;
+    assign id_rf_rdata2 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs2)) ? wb_result : id_rf_raw2;
+
     // Forwarding and ALU operand select, ordered by arrival time.
-    // The selects and the register file, PC and imm are early in the cycle;
+    // The selects and the register file (after the WB bypass), PC and imm are early in the cycle;
     // mem_result is late (after the load unit) and ex_alu_res is the latest
     // (after the whole ALU). So the early sources are combined first and the
     // late ones are added last: ex_alu_res passes through one 2:1 mux only.
@@ -500,6 +519,24 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .sel (mem_result_src),
         .y   (mem_result)
     );
+
+    pr_mem_wb u_pr_mem_wb (
+        .clk            (clk),
+        .rst            (rst),
+        .pipeline_flush (1'b0),
+        .pipeline_stall (1'b0),
+        .mem_result     (mem_result),
+        .mem_rd         (mem_rd),
+        .wb_result      (wb_result),
+        .wb_rd          (wb_rd),
+        .mem_reg_write  (mem_rf_write),
+        .wb_reg_write   (wb_reg_write)
+    );
+
+    // =====================================================================
+    // WB
+    // =====================================================================
+    assign wb_rf_write = wb_reg_write & ~rst;
 
     // =====================================================================
     // Hazards: forwarding into ID, late-result stall, divide hold, flushes

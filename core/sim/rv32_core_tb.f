@@ -10,6 +10,7 @@ core/rtl/datapath/pc_adder.sv
 core/rtl/datapath/pr_if_id.sv
 core/rtl/datapath/pr_id_ex.sv
 core/rtl/datapath/pr_ex_mem.sv
+core/rtl/datapath/pr_mem_wb.sv
 core/rtl/hazard/hazard_unit.sv
 core/rtl/datapath/mux2.sv
 core/rtl/datapath/mux3.sv
