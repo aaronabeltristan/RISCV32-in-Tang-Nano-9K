@@ -5,22 +5,23 @@
 // File   : core/rtl/execution_units/blu/blu.sv
 // -----------------------------------------------------------------------------
 // Branch unit (EX): branch decision, branch / jump target and the link value.
-// Combinational; works on the instruction in EX. The operation arrives one-hot
-// (blu_op from uop_decoder); it is all 0 for every other instruction and for
-// a bubble, so taken is 0 then.
+// Combinational; works on the instruction in EX. The operation arrives encoded
+// (blu_op from uop_decoder); it is 0 for every other instruction and for a
+// bubble, so taken is 0 then.
 //
-//   branch_comparator  rs1 vs rs2: eq, lt (signed), ltu (unsigned)
-//   branch_logic       one-hot op + flags -> taken (AND-OR, no funct3 decode)
+//   branch_comparator  rs1 != rs2, in two halves
+//   branch_logic       op + flags -> taken (no funct3 decode)
 //   pc_adder x3        pc + imm (branch / JAL target), pc + 4 (link),
 //                      rs1 + imm (JALR target before the bit-0 mask)
 //   jalr_mask          clears bit 0 of rs1 + imm (spec)
-//   target mux         op[7] (JALR) ? JALR target : pc + imm (the select is a
+//   target mux         op[3] (JALR) ? JALR target : pc + imm (the select is a
 //                      decode bit; only taken depends on the compare)
 //
 // Ports
-//   op            in   8   one-hot blu_op: 0 BEQ, 1 BNE, 2 BLT, 3 BGE, 4 BLTU,
-//                          5 BGEU, 6 JAL, 7 JALR (from pr_id_ex)
+//   op            in   4   blu_op (from pr_id_ex): [2:0] see branch_logic, [3] JALR
 //   rs1, rs2      in  32   forwarded operands (F1 / F2 outputs)
+//   lt            in   1   rs1 < rs2, signed or unsigned (from the ALU, which gets
+//                          the same operands)
 //   pc            in  32   PC of the instruction in EX
 //   imm           in  32   immediate (B, J or I format)
 //   taken         out  1   redirect: branch taken, JAL or JALR (registered in
@@ -37,9 +38,10 @@
 //     in IF, ID and EX are always flushed.
 // =============================================================================
 module blu (
-    input  logic [7:0]  op,
+    input  logic [3:0]  op,
     input  logic [31:0] rs1,
     input  logic [31:0] rs2,
+    input  logic        lt,
     input  logic [31:0] pc,
     input  logic [31:0] imm,
 
@@ -48,26 +50,25 @@ module blu (
     output logic [31:0] link
 );
 
-    logic        eq, lt, ltu;      // branch_comparator flags
+    logic        ne_lo, ne_hi;     // branch_comparator flags
     logic [31:0] target_pcimm;     // pc + imm
     logic [31:0] jalr_sum;         // rs1 + imm before the bit-0 mask
     logic [31:0] target_jalr;      // (rs1 + imm) & ~1
 
-    // compare rs1 / rs2 for the branch condition
+    // equality of rs1 / rs2; less-than comes from the ALU
     branch_comparator u_branch_comparator (
-        .a   (rs1),
-        .b   (rs2),
-        .eq  (eq),
-        .lt  (lt),
-        .ltu (ltu)
+        .a     (rs1),
+        .b     (rs2),
+        .ne_lo (ne_lo),
+        .ne_hi (ne_hi)
     );
 
     // branch decision -> taken
     branch_logic u_branch_logic (
-        .op    (op),
-        .eq    (eq),
+        .op    (op[2:0]),
+        .ne_lo (ne_lo),
+        .ne_hi (ne_hi),
         .lt    (lt),
-        .ltu   (ltu),
         .taken (taken)
     );
 
@@ -94,6 +95,6 @@ module blu (
         .target (target_jalr)
     );
 
-    assign target = op[7] ? target_jalr : target_pcimm;   // op[7] = JALR
+    assign target = op[3] ? target_jalr : target_pcimm;   // op[3] = JALR
 
 endmodule

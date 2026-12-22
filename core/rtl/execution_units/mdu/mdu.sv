@@ -131,19 +131,22 @@ module mdu (
     logic        rem_q;                 // REM / REMU: pick the remainder
     logic        div_start, div_done;
     logic [31:0] quotient, remainder;
-    logic [31:0] div_sel, div_res;
+    logic [31:0] mr, div_sel, div_res;
 
     assign is_div     = valid & funct3[2];
     assign div_signed = ~funct3[0];
     assign rs1_neg    = div_signed & rs1[31];
     assign rs2_neg    = div_signed & rs2[31];
 
-    // Magnitude, from the registered operands: (x ^ {32{neg}}) + neg gives x
-    // when neg = 0 and ~x + 1 = -x when neg = 1 (two's complement: invert
-    // every bit, then add 1).
-    logic [31:0] mag1, mag2;
-    assign mag1 = (mag1_q ^ {32{rs1_neg_q}}) + {31'd0, rs1_neg_q};
-    assign mag2 = (mag2_q ^ {32{rs2_neg_q}}) + {31'd0, rs2_neg_q};
+    // Conditional negate with m = all ones (neg = 1) or 0 (neg = 0):
+    // (x ^ m) - m gives x for m = 0 and ~x + 1 = -x for m = -1. Written as a
+    // subtraction of two full operands so that it uses the carry logic.
+    logic [31:0] mag1, mag2;            // magnitudes, from the registered operands
+    logic [31:0] m1, m2;
+    assign m1   = {32{rs1_neg_q}};
+    assign m2   = {32{rs2_neg_q}};
+    assign mag1 = (mag1_q ^ m1) - m1;
+    assign mag2 = (mag2_q ^ m2) - m2;
 
     // setup_q: first EX cycle done (multiply or divide); mag_q: second divide
     // cycle (negate) done
@@ -200,8 +203,9 @@ module mdu (
     );
 
     // sign fix (used in the done cycle)
-    assign div_sel = rem_q ? remainder : quotient;
-    assign div_res = neg_q ? (32'd0 - div_sel) : div_sel;
+    assign mr      = {32{neg_q}};
+    assign div_sel = (rem_q ? remainder : quotient) ^ mr;
+    assign div_res = div_sel - mr;                          // see mag1 / mag2
 
     // =====================================================================
     // Result for pr_ex_mem (mdu_res): only the cycle in which the instruction

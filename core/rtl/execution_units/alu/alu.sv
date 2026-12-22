@@ -14,14 +14,16 @@
 //   B        in  32   operand B (rs2 or immediate; selected in ID)
 //   alu_ctl  in  10   decoded control from alu_ctrl (see alu_ctrl.sv)
 //   out      out 32   result
-//   zero     out  1   out == 0 (unused: branches use branch_comparator)
+//   zero     out  1   out == 0 (unused: branches use the blu)
+//   lt       out  1   A < B, unsigned when alu_ctl[8] = 1, else signed; valid for
+//                     slt / sltu and for the branches (used by the blu)
 //
-// All groups are computed in parallel and alu_ctl[2:0] (one-hot) picks one
-// with a case on the set bit (none set, e.g. a shift: result 0). alu_ctl[3],
+// All groups are computed in parallel; each one is 0 unless it is selected, so
+// the result is their OR (none selected, e.g. a shift: result 0). alu_ctl[3],
 // [4] and [9] (sll, sr, sra) are read by rv32_core for the MEM shifter:
-//   arith  A + (B ^ {32{SUB}}) + SUB  one adder for add and sub
+//   arith  A + B or A - B             one adder / subtractor
 //   logic  AND / OR / XOR
-//   cmp    slt / sltu                 33-bit subtraction (borrow + sign rule)
+//   cmp    slt / sltu                 borrow of one 32-bit subtraction
 // RISC-V has no carry/overflow/negative flags; compares give 0 or 1.
 // =============================================================================
 module alu (
@@ -29,40 +31,35 @@ module alu (
     input logic [31:0] B,
     input logic [9:0] alu_ctl,      // from alu_ctrl (decoded in ID), see alu_ctrl.sv
     output logic [31:0] out,
-    output logic zero
+    output logic zero,
+    output logic lt
 );
 
-    // Every group is computed in parallel; the one-hot select picks one.
-    logic [31:0] arith, logic_r, cmp;
+    logic [31:0] arith, logic_r;
 
-    // add / sub on one adder: A - B = A + ~B + 1 (also lui, auipc)
-    assign arith = A + (B ^ {32{alu_ctl[5]}}) + {31'd0, alu_ctl[5]};
+    assign arith = alu_ctl[5] ? A - B : A + B;                 // add / sub (also lui, auipc)
 
     always_comb begin                                          // and, or, xor
         case (alu_ctl[7:6])
-            2'b00:   logic_r = A & B;
-            2'b01:   logic_r = A | B;
+            2'b00:   logic_r = 32'd0;                          // not a logic operation
+            2'b01:   logic_r = A & B;
+            2'b10:   logic_r = A | B;
             default: logic_r = A ^ B;
         endcase
     end
 
-    // slt / sltu from one 33-bit subtraction: bit 32 is the borrow (A < B
-    // unsigned); for signed, if the signs differ the negative one is smaller
+    // Less-than from the borrow of one subtraction. The borrow is A < B
+    // unsigned. For a signed compare the two sign bits are exchanged: if the
+    // signs differ, the negative operand then is the smaller one; if they are
+    // equal, nothing changes.
+    logic [31:0] cmp_a, cmp_b;
     logic [32:0] diff;
-    logic        ltu, lt;
-    assign diff = {1'b0, A} - {1'b0, B};
-    assign ltu  = diff[32];
-    assign lt   = (A[31] != B[31]) ? A[31] : diff[32];
-    assign cmp  = {31'd0, alu_ctl[8] ? ltu : lt};
+    assign cmp_a = {alu_ctl[8] ? A[31] : B[31], A[30:0]};
+    assign cmp_b = {alu_ctl[8] ? B[31] : A[31], B[30:0]};
+    assign diff  = {1'b0, cmp_a} - {1'b0, cmp_b};
+    assign lt    = diff[32];
 
-    always_comb begin
-        case (1'b1)
-            alu_ctl[0]: out = arith;
-            alu_ctl[1]: out = logic_r;
-            alu_ctl[2]: out = cmp;
-            default:    out = 32'd0;
-        endcase
-    end
+    assign out = (arith & {32{alu_ctl[0]}}) | logic_r | {31'd0, lt & alu_ctl[2]};
 
     assign zero = (out == 32'd0);
 

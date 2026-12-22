@@ -16,24 +16,25 @@
 //   unit         out  5   one-hot execution unit, see U_* below; 00000 = none
 //                         (FENCE, ECALL, EBREAK, invalid)
 //   alu_op       out 10   decoded ALU control (see alu_ctrl.sv)
-//   blu_op       out  8   one-hot branch / jump operation, see B_* below;
-//                         all 0 unless unit = blu
+//   blu_op       out  4   branch / jump operation, see below; 0000 unless
+//                         unit = blu
 //   lsu_op       out  4   {store, unsigned, size[1:0]}: size 00 byte, 01 half,
 //                         10 word; [2:0] = funct3 of the load / store
 //   mdu_op       out  3   funct3 of the M instruction (mdu operation)
 //
-// unit (one-hot)                    blu_op (one-hot)
-//   bit 0  U_ALU  OP, OP-IMM,         bit 0 BEQ    bit 4 BLTU
-//                 LUI, AUIPC          bit 1 BNE    bit 5 BGEU
-//   bit 1  U_BLU  BRANCH, JAL, JALR   bit 2 BLT    bit 6 JAL
-//   bit 2  U_LSU  LOAD, STORE         bit 3 BGE    bit 7 JALR
+// unit (one-hot)                    blu_op (must match branch_logic)
+//   bit 0  U_ALU  OP, OP-IMM,         0000 none        0100 BLT, BLTU
+//                 LUI, AUIPC          0001 JAL         0101 BGE, BGEU
+//   bit 1  U_BLU  BRANCH, JAL, JALR   0010 BEQ         1001 JALR
+//   bit 2  U_LSU  LOAD, STORE         0011 BNE
 //   bit 3  U_MDU  OP with funct7[0] = 1 (M extension)
 //   bit 4  reserved, always 0
 //
 // Notes
-//   - blu_op is one-hot so the blu decides taken with no funct3 decode in EX.
-//     A branch with a reserved funct3 (010, 011) sets no blu_op bit and is
-//     never taken.
+//   - blu_op[2:0] and the compare flags give taken directly in EX. Signed or
+//     unsigned less-than is chosen by the ALU control (alu_op[8]).
+//     A branch with a reserved funct3 (010, 011) gets blu_op 0000 and is never
+//     taken.
 //   - alu_kind keeps the earlier controller encoding for every opcode. The ALU
 //     result is only used for unit = alu; for the other units its value is
 //     ignored (address, compare and link come from the lsu / blu).
@@ -43,7 +44,7 @@ module uop_decoder (
     input  logic [31:0] instruction,
     output logic [4:0]  unit,
     output logic [9:0]  alu_op,
-    output logic [7:0]  blu_op,
+    output logic [3:0]  blu_op,
     output logic [3:0]  lsu_op,
     output logic [2:0]  mdu_op
 );
@@ -62,9 +63,11 @@ module uop_decoder (
     // ---------- unit bits (must match rv32_core) ----------
     localparam int U_ALU = 0, U_BLU = 1, U_LSU = 2, U_MDU = 3;   // bit 4 reserved
 
-    // ---------- blu_op bits (must match branch_logic) ----------
-    localparam int B_EQ = 0, B_NE = 1, B_LT = 2, B_GE = 3,
-                   B_LTU = 4, B_GEU = 5, B_JAL = 6, B_JALR = 7;
+    // ---------- blu_op (must match branch_logic; bit 3 = JALR target) ----------
+    localparam logic [3:0] B_NONE = 4'b0000, B_JAL = 4'b0001,
+                           B_EQ   = 4'b0010, B_NE  = 4'b0011,
+                           B_LT   = 4'b0100, B_GE  = 4'b0101,
+                           B_JALR = 4'b1001;
 
     // ---------- alu_kind (must match alu_decoder) ----------
     localparam logic [1:0] K_ADD = 2'b00, K_BRANCH = 2'b01, K_FUNCT = 2'b10;
@@ -79,7 +82,7 @@ module uop_decoder (
 
     always_comb begin
         unit     = 5'b00000;
-        blu_op   = 8'b0000_0000;
+        blu_op   = B_NONE;
         alu_kind = K_ADD;
 
         case (opcode)
@@ -98,22 +101,22 @@ module uop_decoder (
                 unit[U_BLU] = 1'b1;
                 alu_kind    = K_BRANCH;
                 case (funct3)
-                    3'b000:  blu_op[B_EQ]  = 1'b1;
-                    3'b001:  blu_op[B_NE]  = 1'b1;
-                    3'b100:  blu_op[B_LT]  = 1'b1;
-                    3'b101:  blu_op[B_GE]  = 1'b1;
-                    3'b110:  blu_op[B_LTU] = 1'b1;
-                    3'b111:  blu_op[B_GEU] = 1'b1;
+                    3'b000:  blu_op = B_EQ;
+                    3'b001:  blu_op = B_NE;
+                    3'b100:  blu_op = B_LT;        // BLT
+                    3'b101:  blu_op = B_GE;        // BGE
+                    3'b110:  blu_op = B_LT;        // BLTU
+                    3'b111:  blu_op = B_GE;        // BGEU
                     default: ;                     // reserved: never taken
                 endcase
             end
             OP_JAL: begin
-                unit[U_BLU]   = 1'b1;
-                blu_op[B_JAL] = 1'b1;
+                unit[U_BLU] = 1'b1;
+                blu_op      = B_JAL;
             end
             OP_JALR: begin
-                unit[U_BLU]    = 1'b1;
-                blu_op[B_JALR] = 1'b1;
+                unit[U_BLU] = 1'b1;
+                blu_op      = B_JALR;
             end
             default: ;                             // FENCE, ECALL, EBREAK, invalid
         endcase

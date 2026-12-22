@@ -17,6 +17,11 @@
 //                       24 bits): count = 32 - skip = 32, 24, 16 or 8
 //                       iterations, then CALC.
 //
+// Every start loads all data registers in the same way: dvd_q, dvr_q, count,
+// and r = dividend. Which case it is decides only state and done. The first two
+// cases stay in IDLE, where dvd_q, dvr_q and count are not used and r already
+// is the remainder. first_q makes the first CALC iteration use 0 instead of r.
+//
 // Byte skip: the highest non-zero byte of the dividend picks the shift and
 // the iteration count:
 //   dividend[31:24]  [23:16]  [15:8]   skip_sel  skip  dvd_norm            count
@@ -29,7 +34,7 @@
 // (at most 7 extra cycles compared with skipping exact bits).
 //
 // CALC, one cycle per quotient bit:
-//   next_r = {r, next dividend bit}
+//   next_r = {r, next dividend bit}, with 0 for r in the first iteration
 //   d1 = next_r - divisor       borrow 0  ->  bit 1, r = d1
 //                               borrow 1  ->  bit 0, r = next_r
 // One subtraction, one bit wider than next_r; its top bit is the borrow.
@@ -73,7 +78,8 @@ module divider (
     logic [31:0] dvd_q;                 // dividend, shifted left 1 per iteration
     logic [31:0] dvr_q;                 // divisor
     logic [31:0] q;                     // quotient, one bit shifted in per iteration
-    logic [31:0] r;                     // partial remainder (always < divisor)
+    logic [31:0] r;                     // partial remainder (< divisor after the first iteration)
+    logic        first_q;               // first CALC iteration: r still holds the dividend
 
     assign quotient  = q;
     assign remainder = r;
@@ -105,27 +111,31 @@ module divider (
                       :                      6'd8;
 
     // ---------- CALC: one subtraction with borrow ----------
-    logic [32:0] next_r;                // {r, next dividend bit}
+    logic [31:0] calc_r;                // partial remainder of this iteration
+    logic [32:0] next_r;                // {calc_r, next dividend bit}
     logic [33:0] d1;                    // [33] = borrow
 
-    assign next_r = {r, dvd_q[31]};
+    assign calc_r = first_q ? 32'd0 : r;
+    assign next_r = {calc_r, dvd_q[31]};
     assign d1 = {1'b0, next_r} - {2'b00, dvr_q};
 
     // ---------- control ----------
     always_ff @(posedge clk) begin
         if (rst) begin
-            state <= IDLE;
-            count <= 6'd0;
-            done  <= 1'b0;
+            state   <= IDLE;
+            count   <= 6'd0;
+            done    <= 1'b0;
+            first_q <= 1'b0;
         end else begin
+            first_q <= (state == IDLE) && start;    // 1 only in the cycle after a start
             case (state)
                 IDLE: begin
                     done <= 1'b0;
                     if (start) begin
+                        count <= init_count;            // 32, 24, 16 or 8 (used in CALC only)
                         if ((divisor == 32'd0) || (dividend < divisor)) begin
                             done  <= 1'b1;              // early cases
                         end else begin
-                            count <= init_count;                  // 32, 24, 16 or 8
                             state <= CALC;
                         end
                     end
@@ -147,17 +157,13 @@ module divider (
         case (state)
             IDLE: begin
                 if (start) begin
+                    dvd_q <= dvd_norm;
+                    dvr_q <= divisor;
+                    r     <= dividend;                  // remainder of the early cases; see first_q
                     if (divisor == 32'd0) begin
                         q <= 32'hFFFF_FFFF;             // divide by zero
-                        r <= dividend;
-                    end else if (dividend < divisor) begin
-                        q <= 32'd0;
-                        r <= dividend;
                     end else begin
-                        dvd_q  <= dvd_norm;
-                        dvr_q  <= divisor;
-                        q      <= 32'd0;
-                        r      <= 32'd0;
+                        q <= 32'd0;
                     end
                 end
             end

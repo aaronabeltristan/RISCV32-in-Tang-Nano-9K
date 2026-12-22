@@ -29,7 +29,7 @@
 //   mdu_op            3   mdu operation (funct3)
 //   unit              5   one-hot execution unit: bit 0 alu, 1 blu, 2 lsu,
 //                         3 mdu, 4 reserved
-//   blu_op            8   one-hot branch / jump operation (see uop_decoder)
+//   blu_op            4   branch / jump operation (see uop_decoder)
 //   reg_write         1   write rd (in WB)
 //   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU
 //
@@ -72,11 +72,11 @@ module pr_id_ex (
 
     // effect controls (decoded in ID; cleared by a bubble)
     input  logic [4:0]  id_unit,
-    input  logic [7:0]  id_blu_op,
+    input  logic [3:0]  id_blu_op,
     input  logic        id_reg_write,
     input  logic [1:0]  id_result_src,
     output logic [4:0]  ex_unit,
-    output logic [7:0]  ex_blu_op,
+    output logic [3:0]  ex_blu_op,
     output logic        ex_reg_write,
     output logic [1:0]  ex_result_src
 );
@@ -118,13 +118,13 @@ module pr_id_ex (
         if (rst) begin
             ex_instruction[6:0]  <= NOP[6:0];
             ex_unit              <= 5'd0;
-            ex_blu_op            <= 8'd0;
+            ex_blu_op            <= 4'd0;
             ex_reg_write         <= 1'b0;
             ex_result_src        <= 2'b00;
         end else if (pipeline_flush) begin
             ex_instruction[6:0]  <= 7'd0;
             ex_unit              <= 5'd0;
-            ex_blu_op            <= 8'd0;
+            ex_blu_op            <= 4'd0;
             ex_reg_write         <= 1'b0;
             ex_result_src        <= 2'b00;
         end else if (!pipeline_stall) begin

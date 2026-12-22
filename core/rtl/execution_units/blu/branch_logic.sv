@@ -4,38 +4,35 @@
 // Module : branch_logic
 // File   : core/rtl/execution_units/blu/branch_logic.sv
 // -----------------------------------------------------------------------------
-// Decides whether the instruction in EX redirects the PC. The comparison
-// itself is done by branch_comparator on rs1 / rs2; the operation arrives
-// already decoded (one-hot blu_op from uop_decoder), so no funct3 decode is
+// Decides whether the instruction in EX redirects the PC. The compares are done
+// by branch_comparator (equality) and the ALU (less-than); the operation
+// arrives already encoded (blu_op from uop_decoder), so no funct3 decode is
 // left in EX.
 //
 // Ports
-//   op     in  8   one-hot blu_op: 0 BEQ, 1 BNE, 2 BLT, 3 BGE, 4 BLTU,
-//                  5 BGEU, 6 JAL, 7 JALR; all 0 = no branch or jump (also a
-//                  bubble)
-//   eq     in  1   rs1 == rs2 (branch_comparator)
-//   lt     in  1   rs1 <  rs2, signed
-//   ltu    in  1   rs1 <  rs2, unsigned
+//   op     in  3   blu_op[2:0]: 000 none (also a bubble), 001 jump (JAL, JALR),
+//                  010 BEQ, 011 BNE, 100 BLT / BLTU, 101 BGE / BGEU
+//   ne_lo  in  1   lower halves of rs1 and rs2 differ (branch_comparator)
+//   ne_hi  in  1   upper halves of rs1 and rs2 differ
+//   lt     in  1   rs1 < rs2, signed or unsigned as the branch needs (ALU)
 //   taken  out 1   redirect: branch condition true, JAL or JALR
 //
-// Each op bit is ANDed with its condition and the terms are ORed (an AND-OR
-// of 8 terms), so taken is a short function of the three flags.
+// op[2] picks the kind of compare, op[1] equality against jump / none, and
+// op[0] inverts the condition.
 // =============================================================================
 module branch_logic (
-    input  logic [7:0] op,
-    input  logic       eq,
+    input  logic [2:0] op,
+    input  logic       ne_lo,
+    input  logic       ne_hi,
     input  logic       lt,
-    input  logic       ltu,
     output logic       taken
 );
 
-    // op bits (must match uop_decoder)
-    localparam int B_EQ = 0, B_NE = 1, B_LT = 2, B_GE = 3,
-                   B_LTU = 4, B_GEU = 5, B_JAL = 6, B_JALR = 7;
+    logic taken_lt, taken_eq;
 
-    assign taken = (op[B_EQ]  &  eq)  | (op[B_NE]  & ~eq)  |
-                   (op[B_LT]  &  lt)  | (op[B_GE]  & ~lt)  |
-                   (op[B_LTU] &  ltu) | (op[B_GEU] & ~ltu) |
-                    op[B_JAL] | op[B_JALR];
+    assign taken_lt = lt ^ op[0];                                      // BLT(U), BGE(U)
+    assign taken_eq = op[1] ? ((ne_lo | ne_hi) ~^ op[0]) : op[0];      // BEQ, BNE, jump, none
+
+    assign taken = op[2] ? taken_lt : taken_eq;
 
 endmodule

@@ -22,7 +22,7 @@
 //   unit         out  5   one-hot execution unit: bit 0 alu, 1 blu, 2 lsu,
 //                         3 mdu, 4 reserved (see uop_decoder.sv)
 //   alu_op       out 10   decoded ALU control (see alu_ctrl.sv)
-//   blu_op       out  8   one-hot branch / jump operation
+//   blu_op       out  4   branch / jump operation
 //   lsu_op       out  4   {store, unsigned, size[1:0]}
 //   mdu_op       out  3   mdu operation (funct3)
 // =============================================================================
@@ -36,7 +36,7 @@ module control_unit (
     output logic [1:0]  result_src,
     output logic [4:0]  unit,
     output logic [9:0]  alu_op,
-    output logic [7:0]  blu_op,
+    output logic [3:0]  blu_op,
     output logic [3:0]  lsu_op,
     output logic [2:0]  mdu_op
 );

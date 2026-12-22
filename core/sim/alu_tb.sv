@@ -13,6 +13,7 @@ module alu_tb;
     logic [9:0]  alu_ctl;       // alu_op decoded by alu_ctrl (in the core this happens in ID)
     logic [31:0] out;
     logic        zero;
+    logic        lt;            // less-than flag (checked for slt and sltu)
     logic [31:0] sh_y;          // shifter result
     logic [31:0] res;           // ALU result, or the shifter result for a shift
     logic        is_shift;

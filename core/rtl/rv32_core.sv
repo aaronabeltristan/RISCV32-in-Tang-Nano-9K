@@ -80,7 +80,8 @@
 //               11 = pr_mem_wb result            (F1 / F2 in EX)
 //   unit        one-hot: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved; 0 = none
 //   alu_op      see alu_ctrl.sv
-//   blu_op      one-hot: 0 BEQ, 1 BNE, 2 BLT, 3 BGE, 4 BLTU, 5 BGEU, 6 JAL, 7 JALR
+//   blu_op      0000 none, 0001 JAL, 0010 BEQ, 0011 BNE, 0100 BLT / BLTU,
+//               0101 BGE / BGEU, 1001 JALR
 //   lsu_op      {store, unsigned, size[1:0]}
 //   mdu_op      funct3 of the M instruction
 //   result_src  00 = ALU, 01 = load data, 10 = PC + 4, 11 = MDU
@@ -155,7 +156,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [1:0]  id_result_src;
     logic [4:0]  id_unit;            // micro-op: one-hot execution unit (U_*)
     logic [9:0]  id_alu_op;          // micro-op: operation of each unit
-    logic [7:0]  id_blu_op;
+    logic [3:0]  id_blu_op;
     logic [3:0]  id_lsu_op;
     logic [2:0]  id_mdu_op;
     logic [31:0] id_imm32;
@@ -169,6 +170,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [1:0]  id_fwd_b_sel;
     logic [4:0]  id_rs1;
     logic [4:0]  id_rs2;
+    logic [4:0]  id_rs1_cmp;         // copies of rs1 / rs2 for the register number compares
+    logic [4:0]  id_rs2_cmp;
 
     // ---------- EX ----------
     logic [31:0] ex_instruction;
@@ -185,12 +188,13 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [1:0]  ex_result_src;
     logic [4:0]  ex_unit;            // micro-op from pr_id_ex
     logic [9:0]  ex_alu_op;
-    logic [7:0]  ex_blu_op;
+    logic [3:0]  ex_blu_op;
     logic [3:0]  ex_lsu_op;
     logic [2:0]  ex_mdu_op;
     logic [1:0]  ex_addr_lo;         // lsu: load byte offset (to pr_ex_mem)
     logic        ex_taken;  // blu: redirect (branch taken, JAL, JALR)
     logic [31:0] ex_alu_res;
+    logic        ex_lt;              // alu: a < b, signed or unsigned (slt, sltu and the blu)
     logic [31:0] ex_pc_plus4;        // blu: link value
     logic [31:0] ex_target;          // blu: redirect target
     logic        ex_late;            // load or shift in EX: its result cannot be forwarded next cycle
@@ -286,7 +290,9 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .if_instruction (if_instruction),
         .if_pc          (if_pc),
         .id_instruction (id_instruction),
-        .id_pc          (id_pc)
+        .id_pc          (id_pc),
+        .id_rs1_cmp     (id_rs1_cmp),
+        .id_rs2_cmp     (id_rs2_cmp)
     );
 
     // =====================================================================
@@ -332,8 +338,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // the WB value instead. wb_result comes from a register, so this mux is
     // early; forwarding in EX from pr_ex_mem / pr_mem_wb (newer) wins over it.
     // x0 is never bypassed.
-    assign id_rf_rdata1 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs1)) ? wb_result : id_rf_raw1;
-    assign id_rf_rdata2 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs2)) ? wb_result : id_rf_raw2;
+    assign id_rf_rdata1 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs1_cmp)) ? wb_result : id_rf_raw1;
+    assign id_rf_rdata2 = (wb_rf_write && (wb_rd != 5'd0) && (wb_rd == id_rs2_cmp)) ? wb_result : id_rf_raw2;
 
     // Operand choice (all early: register file after the WB bypass, PC, imm,
     // decode). Forwarding happens in EX (F1 / F2), so ID only picks what
@@ -440,7 +446,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .B      (ex_b_fwd),
         .alu_ctl(ex_alu_op),
         .out    (ex_alu_res),
-        .zero   ()                 // unused: branches use the blu
+        .zero   (),                // unused: branches use the blu
+        .lt     (ex_lt)
     );
 
     // branch unit: branch decision, targets (own rs1 + imm adder for JALR)
@@ -449,6 +456,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .op           (ex_blu_op),
         .rs1          (ex_a_fwd),
         .rs2          (ex_b_fwd),
+        .lt           (ex_lt),
         .pc           (ex_pc),
         .imm          (ex_imm32),
         .taken        (ex_taken),
@@ -592,8 +600,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // after a taken branch / jump
     // =====================================================================
     hazard_unit u_hazard_unit (
-        .id_rs1        (id_rs1),
-        .id_rs2        (id_rs2),
+        .id_rs1        (id_rs1_cmp),
+        .id_rs2        (id_rs2_cmp),
         .ex_rd         (ex_rd),
         .ex_reg_write  (ex_reg_write),
         .ex_late       (ex_late),

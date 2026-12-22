@@ -1,0 +1,10 @@
+core/sim/branch_tb.sv
+core/rtl/control_unit/uop_decoder.sv
+core/rtl/control_unit/alu_decoder.sv
+core/rtl/control_unit/alu_ctrl.sv
+core/rtl/execution_units/alu/alu.sv
+core/rtl/execution_units/blu/blu.sv
+core/rtl/execution_units/blu/branch_comparator.sv
+core/rtl/execution_units/blu/branch_logic.sv
+core/rtl/execution_units/blu/jalr_mask.sv
+core/rtl/datapath/pc_adder.sv

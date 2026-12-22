@@ -4,35 +4,25 @@
 // Module : branch_comparator
 // File   : core/rtl/execution_units/blu/branch_comparator.sv
 // -----------------------------------------------------------------------------
-// Compares rs1 and rs2 for the branches, in parallel with the ALU (EX).
+// Compares rs1 and rs2 for BEQ and BNE, in parallel with the ALU (EX). The
+// less-than flag of the other branches comes from the ALU, which subtracts the
+// same operands.
 //
 // Ports
-//   a    in  32   rs1 value (forwarded, F1)
-//   b    in  32   rs2 value (forwarded, F2)
-//   eq   out  1   a == b             BEQ, BNE
-//   lt   out  1   a <  b, signed     BLT, BGE
-//   ltu  out  1   a <  b, unsigned   BLTU, BGEU
+//   a      in  32   rs1 value (forwarded, F1)
+//   b      in  32   rs2 value (forwarded, F2)
+//   ne_lo  out  1   a[15:0]  != b[15:0]
+//   ne_hi  out  1   a[31:16] != b[31:16]
 //
-// One 33-bit subtraction gives both less-than flags: bit 32 is the borrow
-// (a < b unsigned). Signed: if the signs differ the negative operand is
-// smaller, else the unsigned order holds.
+// The two halves are compared separately and joined in branch_logic, so
+// neither result waits for a compare across all 32 bits.
 // =============================================================================
 module branch_comparator (
     input  logic [31:0] a,          // rs1 value
     input  logic [31:0] b,          // rs2 value
-    output logic        eq,         // a == b
-    output logic        lt,         // a <  b, signed
-    output logic        ltu         // a <  b, unsigned
+    output logic        ne_lo,      // lower halves differ
+    output logic        ne_hi       // upper halves differ
 );
-    // One subtractor serves both less-than flags. a - b as 33-bit unsigned
-    // numbers: bit 32 of the difference is the borrow, set when a < b
-    // (unsigned). For signed: if the signs differ, the negative one is
-    // smaller (a < b exactly when a is negative); if the signs are equal, the
-    // unsigned order is also the signed order.
-    logic [32:0] diff;
-    assign diff = {1'b0, a} - {1'b0, b};
-
-    assign eq  = (a == b);
-    assign ltu = diff[32];
-    assign lt  = (a[31] != b[31]) ? a[31] : diff[32];
+    assign ne_lo = (a[15:0]  != b[15:0]);
+    assign ne_hi = (a[31:16] != b[31:16]);
 endmodule
