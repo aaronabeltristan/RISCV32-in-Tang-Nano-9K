@@ -13,7 +13,8 @@
 # Notes:
 #   - The source is passed straight to the assembler, not through the C
 #     preprocessor: '#' starts a comment, #define / #include do not work.
-#   - Instruction memory is 1K x 32 (4 KB). Loads cannot read it (Harvard),
+#   - Instruction memory is 1K x 32 (4 KB) by default; pass -ImemWords 8192
+#     for a 32 KB build (IMEM_WORDS in the RTL). Loads cannot read it (Harvard),
 #     so .data / .rodata are not loaded: the script stops if they are used.
 
 param(
@@ -30,8 +31,8 @@ param(
     [string]
     $Prefix = "",
 
-    # ISA for the assembler: rv32im = base + multiply / divide (the core has the
-    # multiplies; DIV / REM are not implemented yet)
+    # ISA for the assembler: rv32im = base + multiply / divide (the core
+    # implements all of RV32M)
     [string]
     $March = "rv32im",
 

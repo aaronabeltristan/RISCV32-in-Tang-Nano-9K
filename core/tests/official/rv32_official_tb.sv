@@ -18,6 +18,8 @@
 module rv32_official_tb;
     localparam int          MAX_CYCLES = 5000;   // longest test needs ~550
     localparam logic [31:0] ECALL      = 32'h00000073;
+    localparam int          IMEM_WORDS = 1024;   // instruction memory size in words (power of 2, at least 256)
+    localparam int          IMEM_AW    = $clog2(IMEM_WORDS);   // word index bits: PC[IMEM_AW+1:2]
 
     logic        clk = 0;
     logic        rst = 1;
@@ -28,7 +30,7 @@ module rv32_official_tb;
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
     logic [3:0]  dmem_byte_en;
 
-    logic [31:0] load_buf [0:1023];               // hex file is read here first
+    logic [31:0] load_buf [0:IMEM_WORDS-1];       // hex file is read here first (also the data file)
     string       name, imem_file, dmem_file;
     int          cycles = 0;
     int          instret = 0;                   // instructions retired (see below)
@@ -87,7 +89,10 @@ module rv32_official_tb;
     );
 
     // MEM_FILE is only a placeholder: the test program is loaded below
-    instruction_memory #(.MEM_FILE("program/program1.hex")) u_imem (
+    instruction_memory #(
+        .WORDS    (IMEM_WORDS),
+        .MEM_FILE ("program/program1.hex")
+    ) u_imem (
         .clk         (clk),
         .en          (instruction_en),
         .address     (instruction_addr),
@@ -117,11 +122,11 @@ module rv32_official_tb;
 
         // load after instruction_memory's own $readmemh at time 0
         #1;
-        for (int i = 0; i < 1024; i++) load_buf[i] = 32'h0;
+        for (int i = 0; i < IMEM_WORDS; i++) load_buf[i] = 32'h0;
         $readmemh(imem_file, load_buf);
-        for (int i = 0; i < 1024; i++) u_imem.memory[i] = load_buf[i];
+        for (int i = 0; i < IMEM_WORDS; i++) u_imem.memory[i] = load_buf[i];
 
-        for (int i = 0; i < 1024; i++) load_buf[i] = 32'h0;
+        for (int i = 0; i < IMEM_WORDS; i++) load_buf[i] = 32'h0;
         $readmemh(dmem_file, load_buf);
         for (int i = 0; i < 256; i++) begin
             u_dmem.lane0[i] = load_buf[i][7:0];
@@ -138,9 +143,9 @@ module rv32_official_tb;
         forever begin
             @(posedge clk);
             // rising-edge fetch: the instruction must be the word at the current PC
-            if (instruction !== u_imem.memory[pc_current[11:2]]) begin
+            if (instruction !== u_imem.memory[pc_current[IMEM_AW+1:2]]) begin
                 $display("FETCH    %s  PC = %h  instr = %h, memory holds %h",
-                         name, pc_current, instruction, u_imem.memory[pc_current[11:2]]);
+                         name, pc_current, instruction, u_imem.memory[pc_current[IMEM_AW+1:2]]);
                 $finish;
             end
             // stop when the ECALL is in MEM. The instruction right ahead of it

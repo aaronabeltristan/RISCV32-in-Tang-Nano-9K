@@ -18,6 +18,11 @@
 //                           stall after a multiply or divide, the divide hold,
 //                           forwarding into and out of the MDU, wrong-path M ops).
 //                           See program/program8.S (assemble with rv32_assembler.ps1).
+//   TEST = 10 instruction memory above 4 KB: program/program10.hex (self-checking,
+//                           9 checks: code past 4, 8, 16 KB and near 32 KB reached
+//                           by straight-line fetch, JAL, JALR and a loop).
+//                           Needs IMEM_WORDS = 8192. See program/program10.S
+//                           (.\rv32_assembler.ps1 program\program10.S -ImemWords 8192).
 //
 // The core, instruction_memory and data_memory are connected here
 // (the core has no memory inside).
@@ -29,16 +34,24 @@
 //            rv32_core_tb -> dmem[n] -> word   (data memory word n)
 module rv32_core_tb;
     localparam int TEST       = 8;
-    localparam PROGRAM  = (TEST == 1) ? "program/program1.hex" :
+    // The program name gets exactly its own width: the ?: below makes all names
+    // as wide as the longest, and the zero byte this puts in front of a shorter
+    // name makes Icarus 12 reject it as a file name.
+    localparam int NAME_LEN   = (TEST >= 10) ? 21 : 20;     // characters in the name chosen below
+    localparam [8*NAME_LEN-1:0] PROGRAM = (TEST == 1) ? "program/program1.hex" :
                                  (TEST == 2) ? "program/program2.hex" :
                                  (TEST == 3) ? "program/program3.hex" :
                                  (TEST == 6) ? "program/program6.hex" :
-                                 (TEST == 8) ? "program/program8.hex" : "program/program7.hex";
+                                 (TEST == 8) ? "program/program8.hex" :
+                                 (TEST == 10) ? "program/program10.hex" : "program/program7.hex";
     localparam int RUN_CYCLES = (TEST == 1) ? 30 : (TEST == 2) ? 70 : (TEST == 3) ? 130 :
-                                (TEST == 6) ? 40 : (TEST == 8) ? 4000 : 1000;  // TEST 7 needs ~700 (estimate)
+                                (TEST == 6) ? 40 : (TEST == 8) ? 4000 :
+                                (TEST == 10) ? 3000 : 1000;  // TEST 7 needs ~700, TEST 10 ~1,200 (estimates)
     localparam bit RST_PULSE  = 1;              // 1-cycle reset while a redirect is in MEM (see below)
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
+    localparam int IMEM_WORDS = 1024;           // instruction memory size in words (power of 2)
+    localparam int IMEM_AW    = $clog2(IMEM_WORDS);   // word index bits: PC[IMEM_AW+1:2]
 
     logic        clk = 0;
     logic        rst = 1;
@@ -70,7 +83,10 @@ module rv32_core_tb;
         .dmem_rdata       (dmem_rdata)
     );
 
-    instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
+    instruction_memory #(
+        .WORDS    (IMEM_WORDS),
+        .MEM_FILE (PROGRAM)
+    ) u_imem (
         .clk         (clk),
         .en          (instruction_en),
         .address     (instruction_addr),
@@ -122,10 +138,10 @@ module rv32_core_tb;
     // Note: on a 2-stage core with redirects/flushes, this may need a guard
     // if instruction_addr is driven from ID-stage pc_src.
     always @(posedge clk) if (!rst)
-        if (instruction !== u_imem.memory[pc_current[11:2]]) begin
+        if (instruction !== u_imem.memory[pc_current[IMEM_AW+1:2]]) begin
             errors++;
             $display("ERROR fetch: IF_PC=%h  if_instr=%h, memory holds %h",
-                     pc_current, instruction, u_imem.memory[pc_current[11:2]]);
+                     pc_current, instruction, u_imem.memory[pc_current[IMEM_AW+1:2]]);
         end
 
     // ---------- helpers ----------
@@ -291,6 +307,33 @@ module rv32_core_tb;
         end
     endtask
 
+    // ---------- test 10: instruction memory above 4 KB (program10.hex) ----------
+    // Self-checking like program7: pass_loop with x30 = 1, or fail_loop with
+    // x29 = number of the failing check (see program10.S). The program is
+    // 7,972 words, so it needs IMEM_WORDS = 8192.
+    task automatic checks_upper_imem();
+        checks++;
+        if (IMEM_WORDS < 8192) begin
+            errors++;
+            $display("ERROR TEST 10 needs IMEM_WORDS = 8192 (now %0d)", IMEM_WORDS);
+        end
+        checks++;
+        if (dut.u_regfile.gpr[30] !== 32'd1 || dut.u_regfile.gpr[29] !== 32'd0) begin
+            errors++;
+            if (dut.u_regfile.gpr[29] !== 32'd0)
+                $display("ERROR program10 failed at check %0d (see program10.S)", dut.u_regfile.gpr[29]);
+            else
+                $display("ERROR program10 did not finish (last check started: %0d)", dut.u_regfile.gpr[31]);
+        end
+        check_reg(31, 32'd9);           // last check reached
+
+        checks++;                       // signature written on pass (byte address 0x3FC)
+        if (dmem_word(255) !== 32'h600DC0DE) begin
+            errors++;
+            $display("ERROR mem[0x3FC] = %h, expected 600dc0de", dmem_word(255));
+        end
+    endtask
+
     initial begin
         $dumpfile("wform/rv32_core_tb.vcd");
         $dumpvars(0, rv32_core_tb);
@@ -336,6 +379,7 @@ module rv32_core_tb;
             6:  check_branch_logic();
             7:  checks_integrity();
             8:  checks_m_extension();
+           10:  checks_upper_imem();
            default:;
         endcase
 
