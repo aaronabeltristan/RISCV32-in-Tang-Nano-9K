@@ -1,4 +1,4 @@
-# program8: M extension test (multiply and divide) for the 4-stage pipeline
+# program8: M extension test (multiply and divide)
 #
 # Self-checking, same conventions as program7: every check puts its number in
 # x31, computes a value and branches to "fail" when the value is wrong.

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="940" viewBox="0 0 1720 940" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient>
+<linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient>
+<linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient>
+<linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient>
+<linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient>
+<linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient>
+<linearGradient id="g_port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+</defs>
+<rect width="1720" height="940" fill="#fff"/>
+<rect x="10" y="10" width="1700" height="920" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">mdu: multiply path and result capture</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">funct3[2] = 0. Two cycles in EX. Setup cycle (busy = 1): the 33-bit operands are registered in a33_q / b33_q, so F1 / F2 are not in front of the multiplier.</text>
+<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Done cycle: a33_q * b33_q and the half select; the mdu result (multiply or divide) is captured in pr_ex_mem (mdu_res), read in MEM (mux4 input d3) and forwarded to EX.</text>
+<rect x="1202" y="16" width="502" height="62" fill="#fff" stroke="#666"/>
+<text x="1214" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="1214" y="41" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1233" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1332" y="41" width="14" height="14" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="1351" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Sequential</text>
+<rect x="1450" y="41" width="14" height="14" fill="url(#g_pr)" stroke="#9673A6"/>
+<text x="1469" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Pipeline register</text>
+<rect x="1568" y="41" width="14" height="14" fill="url(#g_port)" stroke="#000000"/>
+<text x="1587" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Port</text>
+<line x1="1214" y1="68" x2="1236" y2="68" stroke="#000000" stroke-width="1.8"/>
+<text x="1241" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">data</text>
+<line x1="1332" y1="68" x2="1354" y2="68" stroke="#B85450" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="1359" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">control</text>
+<text x="360" y="122" font-family="Helvetica" font-size="12" fill="#555" text-anchor="middle" font-weight="bold">EX (combinational)</text>
+<text x="635" y="122" font-family="Helvetica" font-size="12" fill="#555" text-anchor="middle" font-weight="bold">edge after setup</text>
+<text x="1060" y="122" font-family="Helvetica" font-size="12" fill="#555" text-anchor="middle" font-weight="bold">EX done cycle (combinational)</text>
+<text x="1385" y="122" font-family="Helvetica" font-size="12" fill="#555" text-anchor="middle" font-weight="bold">edge at end of EX</text>
+<text x="1605" y="122" font-family="Helvetica" font-size="12" fill="#555" text-anchor="middle" font-weight="bold">MEM</text>
+<rect x="30" y="190" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="205.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">F1 output -&gt; rs1 [31:0]</text>
+<rect x="30" y="340" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="355.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">F2 output -&gt; rs2 [31:0]</text>
+<rect x="30" y="448" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="463.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">mdu_op -&gt; funct3</text>
+<rect x="30" y="498" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="513.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">valid</text>
+<rect x="30" y="800" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="815.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rst</text>
+<rect x="250" y="160" width="220" height="230" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="360.0" y="244.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">sign-extend to 33 bits</text>
+<text x="360.0" y="257.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">a33 = {a_signed &amp; rs1[31], rs1}</text>
+<text x="360.0" y="269.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="360.0" y="280.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">b33 = {b_signed &amp; rs2[31], rs2}</text>
+<text x="360.0" y="292.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="360.0" y="303.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">unsigned operand: top bit 0</text>
+<text x="360.0" y="315.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">signed operand: copy bit 31</text>
+<path d="M190,202 L250,202" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M190,352 L250,352" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="250" y="430" width="220" height="110" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="360.0" y="460.25" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">operand decode</text>
+<text x="360.0" y="473.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">a_signed = (funct3[1:0] != 11)</text>
+<text x="360.0" y="484.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">b_signed = ~funct3[1]</text>
+<text x="360.0" y="496.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">high = (funct3[1:0] != 00)</text>
+<text x="360.0" y="507.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">div = funct3[2]</text>
+<text x="360.0" y="519.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">is_mul = valid &amp; ~funct3[2]</text>
+<path d="M190,460 L250,460" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M190,510 L250,510" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M360,430 L360,390" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="366" y="418" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">a_signed, b_signed</text>
+<rect x="540" y="140" width="420" height="270" rx="12" fill="none" stroke="#6C8EBF" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="554" y="162" font-family="Helvetica" font-size="12" fill="#6C8EBF" text-anchor="start" font-weight="bold">DSP block (MULT36X36)</text>
+<rect x="560" y="180" width="150" height="210" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="635.0" y="254.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">a33_q / b33_q</text>
+<text x="635.0" y="267.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">input registers</text>
+<text x="635.0" y="279.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">AREG = 1, BREG = 1</text>
+<text x="635.0" y="290.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="635.0" y="302.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">loaded in the</text>
+<text x="635.0" y="313.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">setup cycle</text>
+<text x="635.0" y="325.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(is_mul &amp; ~setup_q)</text>
+<polygon points="564,388 571,378 578,388" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<path d="M470,202 L560,202" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="478" y="195" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">a33 [32:0]</text>
+<path d="M470,352 L560,352" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="478" y="345" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">b33 [32:0]</text>
+<rect x="760" y="180" width="180" height="210" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="850.0" y="260.25" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">signed multiply</text>
+<text x="850.0" y="273.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">product = a33_q * b33_q</text>
+<text x="850.0" y="284.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">33 x 33 -&gt; 66 bits</text>
+<text x="850.0" y="296.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="850.0" y="307.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">combinational</text>
+<text x="850.0" y="319.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(no output register)</text>
+<path d="M710,202 L760,202" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="716" y="195" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">a33_q</text>
+<path d="M710,352 L760,352" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="716" y="345" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">b33_q</text>
+<rect x="560" y="440" width="150" height="90" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="635.0" y="472.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">setup_q</text>
+<text x="635.0" y="485.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">1 after the setup cycle</text>
+<text x="635.0" y="496.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">cleared after the done cycle</text>
+<text x="635.0" y="507.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">shared with the divide; rst</text>
+<polygon points="564,528 571,518 578,528" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<path d="M470,470 L560,470" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="478" y="463" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">is_mul</text>
+<path d="M635,440 L635,390" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="641" y="425" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">load</text>
+<rect x="780" y="472" width="160" height="26" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="860.0" y="488.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy -&gt; hazard_unit</text>
+<path d="M710,485 L780,485" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="716" y="478" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">busy</text>
+<text x="560" y="560" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">busy = is_mul &amp; ~setup_q (multiply)</text>
+<text x="560" y="574" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">    or is_div &amp; ~div_done (divide)</text>
+<path d="M940,287 L1000,287" fill="none" stroke="#000000" stroke-width="1.4"/>
+<text x="963" y="280" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">product</text>
+<circle cx="1000" cy="287" r="3" fill="#000000"/>
+<path d="M1000,287 L1000,262 L1080,262" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1006" y="255" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">product [63:32]</text>
+<path d="M1000,287 L1000,312 L1080,312" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1006" y="328" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">product [31:0]</text>
+<polygon points="1080,220 1120,248.8 1120,351.2 1080,380" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1100" y="214" font-family="Helvetica" font-size="9" fill="#555" text-anchor="middle" font-weight="bold">half</text>
+<text x="1074" y="256" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="end">1</text>
+<text x="1074" y="306" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="end">0</text>
+<path d="M420,540 L420,610 L1100,610 L1100,372" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="820" y="603" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">high</text>
+<path d="M1120,300 L1220,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1128" y="293" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">mul_res</text>
+<rect x="930" y="650" width="190" height="26" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1025.0" y="666.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">div_res [31:0] (divide unit)</text>
+<path d="M1120,663 L1190,663 L1190,340 L1220,340" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<polygon points="1220,240 1260,268.8 1260,371.2 1220,400" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1240" y="234" font-family="Helvetica" font-size="9" fill="#555" text-anchor="middle" font-weight="bold">result</text>
+<text x="1214" y="294" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="end">0</text>
+<text x="1214" y="334" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="end">1</text>
+<path d="M340,540 L340,720 L1240,720 L1240,392" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="700" y="713" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">div (funct3[2])</text>
+<rect x="1310" y="265" width="150" height="90" rx="7" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1385.0" y="302.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">pr_ex_mem</text>
+<text x="1385.0" y="315.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">mdu_res</text>
+<text x="1385.0" y="327.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(outside the mdu)</text>
+<polygon points="1314,353 1321,343 1328,353" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<path d="M1260,320 L1310,320" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M190,812 L1385,812 L1385,355" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1391" y="800" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">rst, flush</text>
+<rect x="1530" y="305" width="150" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1605.0" y="323.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">mem_mdu_res [31:0]</text>
+<path d="M1460,320 L1530,320" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1530" y="360.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">to mux4 d3 in MEM</text>
+<text x="1530" y="374.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">(result_src = 11), and to</text>
+<text x="1530" y="389.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">F1 / F2 in EX (select 10)</text>
+<text x="30" y="852" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">funct3</text>
+<text x="110" y="852" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">instruction</text>
+<text x="220" y="852" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">rs1</text>
+<text x="320" y="852" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">rs2</text>
+<text x="420" y="852" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">result</text>
+<text x="30" y="869" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">000</text>
+<text x="110" y="869" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">MUL</text>
+<text x="220" y="869" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">either</text>
+<text x="320" y="869" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">either</text>
+<text x="420" y="869" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">product[31:0]</text>
+<text x="30" y="884" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">001</text>
+<text x="110" y="884" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">MULH</text>
+<text x="220" y="884" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">signed</text>
+<text x="320" y="884" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">signed</text>
+<text x="420" y="884" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">product[63:32]</text>
+<text x="30" y="899" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">010</text>
+<text x="110" y="899" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">MULHSU</text>
+<text x="220" y="899" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">signed</text>
+<text x="320" y="899" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">unsigned</text>
+<text x="420" y="899" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">product[63:32]</text>
+<text x="30" y="914" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">011</text>
+<text x="110" y="914" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">MULHU</text>
+<text x="220" y="914" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">unsigned</text>
+<text x="320" y="914" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">unsigned</text>
+<text x="420" y="914" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">product[63:32]</text>
+<text x="760" y="852.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">33-bit operands: one signed multiplier serves all four. A signed operand copies bit 31</text>
+<text x="760" y="866.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">into bit 32, an unsigned one gets 0 (0xFFFFFFFF stays +4294967295).</text>
+<text x="760" y="881.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">rs1 / rs2 may change during the hold (forwarding); the done cycle uses a33_q / b33_q.</text>
+<text x="760" y="895.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">A dependent instruction right after a multiply gets the result by forwarding: no stall.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3OTgxM2FjOC04NjNlLTRhNTQtOWUzYi04MzU4ZWVmZDkzZGEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaNc9ZA6MOoYJwJ3IvZn4aD8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkNGNiYmNiNy1lYTRmLTQ5MjEtODMyMS02MGYzOTgzNGMxOTlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoe43iJd6Q+VlQtrqBFsVRVQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggHevuwlhcn+rRyqWS9yQsTlE8do4+QxVEqzjEuMzI4e2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJf7561+6OJOykqyjIi/0BMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICNXiKnszI//88lloBn4sEd7Vsmp/Zg5AgYKiHO2Nz+QZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVHqZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc5ODEzYWM4LTg2M2UtNGE1NC05ZTNiLTgzNThlZWZkOTNkYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQzN2NiMDlhLTM4NjItNDJiMy04MTVmLTA5NDU5YmUwMGRhYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAd6+7CWFyf6tHKpZL3JCxOUTx2jj5DFUSrOMS4zMjh7aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg7+vRzjSlxbWjlP3b7vz4obREWMKUfy9M+S/2URllcfCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggvdEcv8g4MmY0RD3ql2XiLo7AyugXPI+mGp0DyshousV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEIB82noajzg+9qhOWu78hDQXGT8qBqRwPfYMsidZLUE7ia0YT52XeyIdw1xAYVfObolQnS1SuZK5kjO9Qr7U/c=</c2pa:manifest></metadata></svg>

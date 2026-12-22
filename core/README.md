@@ -1,0 +1,15 @@
+# core
+
+Top module `rv32_core`: RV32I and M, 5 stages. One instruction port and one data port; no memories.
+
+| Folder | Contains |
+|---|---|
+| `rtl/rv32_core.sv` | The five stages wired together |
+| `rtl/control_unit/` | Decoders |
+| `rtl/datapath/` | PC, pipeline registers, register file, immediates, muxes |
+| `rtl/execution_units/` | `alu`, `blu` (branches), `lsu` (loads, stores), `mdu` (multiply, divide) |
+| `rtl/hazard/` | Forwarding, stalls, flushes |
+| `sim/` | Unit testbenches and the core program test; memory models for them in `sim/memory/` |
+| `tests/official/` | The rv32ui tests |
+
+The RTL needs nothing outside `core/rtl` (`tools/check_core.ps1` checks it). Documents: [docs/](../docs/README.md).

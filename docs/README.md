@@ -1,0 +1,17 @@
+# Documents
+
+| Document | Contains |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The versions compared, with diagrams; module tree of the current core |
+| [PIPELINE.md](PIPELINE.md) | Current core: ports, stages, hazards, cost of each instruction |
+| [design/datapath.md](design/datapath.md) | Pipeline registers, register file, ALU, branch unit |
+| [design/control_unit.md](design/control_unit.md) | Decoders and micro-operations |
+| [design/lsu.md](design/lsu.md) | Loads and stores |
+| [design/mdu.md](design/mdu.md) | Multiply and divide |
+| [design/encodings.md](design/encodings.md) | Encodings shared by several modules |
+| [ISA_SUPPORT.md](ISA_SUPPORT.md) | Instructions supported and not supported |
+| [VERIFICATION.md](VERIFICATION.md) | Testbenches, programs, official tests, results of older versions |
+| [TIMING.md](TIMING.md) | Timing closure of the current core, and its limits |
+| [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) | How the core got here, what each step gave, commits |
+
+Diagrams (editable SVG) are in `diagrams/`: `five-stage/` and `rv32im/` show the current core; `single-cycle/` and `four-stage/` are historical.

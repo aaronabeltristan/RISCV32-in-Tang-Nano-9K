@@ -1,9 +1,9 @@
 # rv32_assembler.ps1: assembles an RV32I program with the GNU RISC-V toolchain
 # into a $readmemh file for instruction_memory (one 32-bit word per line).
-# Usage: .\rv32_assembler.ps1 program\program7.S
-#        .\rv32_assembler.ps1 program\program7.S -Output program\test.hex
-#        .\rv32_assembler.ps1 program\program7.S -Prefix riscv-none-elf-
-#        .\rv32_assembler.ps1 program\program8.S -March rv32im
+# Usage: .\tools\rv32_assembler.ps1 program\program7.S
+#        .\tools\rv32_assembler.ps1 program\program7.S -Output program\test.hex
+#        .\tools\rv32_assembler.ps1 program\program7.S -Prefix riscv-none-elf-
+#        .\tools\rv32_assembler.ps1 program\program8.S -March rv32im
 #
 # Steps: as (-March, default rv32im; no relaxation) -> ld (code at 0x0000) -> objcopy (.text
 # as binary) -> words, each with its address and disassembly as a comment:
@@ -79,7 +79,7 @@ try {
     Write-Host "Toolchain Found: ${tc}as ($((Get-Command "${tc}as").Source))" -ForegroundColor Green
 
     # Intermediate files
-    $dir = Join-Path $PSScriptRoot "build/asm"
+    $dir = Join-Path (Split-Path $PSScriptRoot -Parent) "build/asm"
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $obj = Join-Path $dir "$name.o"
     $elf = Join-Path $dir "$name.elf"

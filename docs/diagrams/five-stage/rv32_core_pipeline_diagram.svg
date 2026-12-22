@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2170" height="1240" viewBox="0 0 2170 1240" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient>
+<linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient>
+<linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient>
+<linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient>
+<linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient>
+<linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient>
+<linearGradient id="g_port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+</defs>
+<rect width="2170" height="1240" fill="#fff"/>
+<rect x="10" y="10" width="2150" height="1220" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">RV32 5-Stage Pipelined Core (RV32I + M)  (rv32_core)</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">IF | ID | EX | MEM | WB. pr_id_ex carries operands a (rs1 / PC / 0) and b (rs2 / imm), imm and pc; one forwarding mux per operand (F1, F2) feeds every unit.</text>
+<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Forwarded values all come from registers: pr_ex_mem alu_res / mdu_res (1 ahead), pr_mem_wb (2 ahead), WB bypass in ID (3 ahead). A taken branch or jump redirects from MEM.</text>
+<rect x="1416" y="16" width="738" height="62" fill="#fff" stroke="#666"/>
+<text x="1428" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="1428" y="41" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1447" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1546" y="41" width="14" height="14" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="1565" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Sequential</text>
+<rect x="1664" y="41" width="14" height="14" fill="url(#g_cu)" stroke="#B85450"/>
+<text x="1683" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Control</text>
+<rect x="1782" y="41" width="14" height="14" fill="url(#g_ext)" stroke="#666666" stroke-dasharray="3,2"/>
+<text x="1801" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Outside the core</text>
+<rect x="1900" y="41" width="14" height="14" fill="url(#g_pr)" stroke="#9673A6"/>
+<text x="1919" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Pipeline register</text>
+<line x1="1428" y1="68" x2="1450" y2="68" stroke="#000000" stroke-width="1.8"/>
+<text x="1455" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">data</text>
+<line x1="1546" y1="68" x2="1568" y2="68" stroke="#B85450" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="1573" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">control</text>
+<line x1="1664" y1="68" x2="1686" y2="68" stroke="#D97B00" stroke-width="1.8"/>
+<text x="1691" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">forwarded</text>
+<line x1="1782" y1="68" x2="1804" y2="68" stroke="#2E7D32" stroke-width="1.8"/>
+<text x="1809" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">result</text>
+<line x1="1900" y1="68" x2="1922" y2="68" stroke="#C9A227" stroke-width="1.8"/>
+<text x="1927" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">memory port</text>
+<line x1="2018" y1="68" x2="2040" y2="68" stroke="#1F6FB2" stroke-width="1.8"/>
+<text x="2045" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">redirect</text>
+<rect x="390" y="190" width="420" height="810" rx="12" fill="none" stroke="#6C8EBF" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="414" y="212" font-family="Helvetica" font-size="12" fill="#6C8EBF" text-anchor="start" font-weight="bold">ID</text>
+<rect x="830" y="210" width="22" height="770" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="841.0" y="173" font-family="Helvetica" font-size="11" fill="#6A3D8A" text-anchor="middle" font-weight="bold">pr_id_ex</text>
+<text x="841.0" y="184" font-family="Helvetica" font-size="8.5" fill="#6A3D8A" text-anchor="middle">a, b, imm, pc, uop</text>
+<polygon points="834.0,978 841.0,968 848.0,978" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<rect x="870" y="190" width="620" height="810" rx="12" fill="none" stroke="#B8860B" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="1390" y="212" font-family="Helvetica" font-size="12" fill="#B8860B" text-anchor="start" font-weight="bold">EX</text>
+<rect x="1510" y="210" width="22" height="770" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1521.0" y="173" font-family="Helvetica" font-size="11" fill="#6A3D8A" text-anchor="middle" font-weight="bold">pr_ex_mem</text>
+<text x="1521.0" y="184" font-family="Helvetica" font-size="8.5" fill="#6A3D8A" text-anchor="middle">results</text>
+<polygon points="1514.0,978 1521.0,968 1528.0,978" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<rect x="1600" y="190" width="265" height="810" rx="12" fill="none" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="1780" y="212" font-family="Helvetica" font-size="12" fill="#2E7D32" text-anchor="start" font-weight="bold">MEM</text>
+<rect x="1890" y="210" width="22" height="770" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1901.0" y="173" font-family="Helvetica" font-size="11" fill="#6A3D8A" text-anchor="middle" font-weight="bold">pr_mem_wb</text>
+<text x="1901.0" y="184" font-family="Helvetica" font-size="8.5" fill="#6A3D8A" text-anchor="middle">result, rd</text>
+<polygon points="1894.0,978 1901.0,968 1908.0,978" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<rect x="1950" y="190" width="190" height="810" rx="12" fill="none" stroke="#7B3F99" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="1964" y="212" font-family="Helvetica" font-size="12" fill="#7B3F99" text-anchor="start" font-weight="bold">WB</text>
+<rect x="420" y="240" width="200" height="110" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="520.0" y="277.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">control_unit</text>
+<text x="520.0" y="291.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">controller: reg_write, imm_src,</text>
+<text x="520.0" y="302.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">a_sel, alu_src, result_src</text>
+<text x="520.0" y="313.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">uop_decoder: unit, alu_op,</text>
+<text x="520.0" y="324.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">blu_op, lsu_op, mdu_op</text>
+<rect x="660" y="240" width="130" height="110" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="725.0" y="277.0" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">forwarding selects</text>
+<text x="725.0" y="289.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">id_fwd_a / b from</text>
+<text x="725.0" y="300.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">hazard_unit; 1 ahead:</text>
+<text x="725.0" y="311.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">01 ALU / 10 MDU,</text>
+<text x="725.0" y="322.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">2 ahead: 11</text>
+<path d="M620,295 L660,295" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M790,295 L830,295" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="796" y="288" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">fwd</text>
+<path d="M520,240 L520,215 L830,215" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="530" y="208" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">uop, reg_write, result_src</text>
+<rect x="420" y="420" width="200" height="90" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<polygon points="424,508 431,498 438,508" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<text x="520.0" y="457.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">regfile</text>
+<text x="520.0" y="471.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">32 x 32; read rs1, rs2;</text>
+<text x="520.0" y="483.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">WB bypass (write-through)</text>
+<rect x="420" y="570" width="200" height="60" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="520.0" y="598.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">immediate</text>
+<text x="520.0" y="612.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">I / S / B / J / U</text>
+<path d="M378,696 L620,696" fill="none" stroke="#000000" stroke-width="1.4"/>
+<rect x="660" y="420" width="130" height="150" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="725.0" y="487.5" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">operand choice</text>
+<text x="725.0" y="500.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">a: rs1 / PC / 0</text>
+<text x="725.0" y="511.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">b: rs2 / imm</text>
+<path d="M620,330 L640,330 L640,395 L725,395 L725,420" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="647" y="388" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">a_sel, alu_src</text>
+<path d="M620,445 L660,445" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="626" y="438" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">rs1</text>
+<path d="M620,485 L660,485" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="626" y="478" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">rs2</text>
+<path d="M620,600 L640,600 L640,530 L660,530" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="640" cy="600" r="3" fill="#000000"/>
+<path d="M640,600 L830,600" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="796" y="593" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">imm</text>
+<path d="M620,696 L650,696 L650,555 L660,555" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="650" cy="696" r="3" fill="#000000"/>
+<path d="M650,696 L830,696" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="796" y="689" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">pc</text>
+<path d="M790,460 L830,460" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="798" y="453" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">a</text>
+<path d="M790,520 L830,520" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="798" y="513" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">b</text>
+<polygon points="960,400 996,423.4 996,506.6 960,530" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="978.0" y="469.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">F1</text>
+<polygon points="960,570 996,593.4 996,676.6 960,700" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="978.0" y="639.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">F2</text>
+<path d="M852,415 L960,415" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="858" y="408" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">a</text>
+<path d="M852,585 L960,585" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="858" y="578" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">b</text>
+<path d="M885,140 L885,610 L960,610" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="885" cy="440" r="3" fill="#D97B00"/>
+<path d="M885,440 L960,440" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M905,160 L905,635 L960,635" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="905" cy="465" r="3" fill="#D97B00"/>
+<path d="M905,465 L960,465" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M925,120 L925,660 L960,660" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="925" cy="490" r="3" fill="#D97B00"/>
+<path d="M925,490 L960,490" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M852,545 L978,545 L978,518" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M852,715 L978,715 L978,688" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="858" y="708" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">fwd_a / fwd_b</text>
+<path d="M996,465 L1020,465" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<circle cx="1020" cy="465" r="3" fill="#D97B00"/>
+<path d="M1020,230 L1020,690" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<text x="1026" y="223" font-family="Helvetica" font-size="9" fill="#D97B00" text-anchor="start">a_fwd</text>
+<path d="M996,635 L1040,635" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<circle cx="1040" cy="635" r="3" fill="#D97B00"/>
+<path d="M1040,260 L1040,715" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<text x="1046" y="253" font-family="Helvetica" font-size="9" fill="#D97B00" text-anchor="start">b_fwd</text>
+<rect x="1150" y="210" width="170" height="90" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1235.0" y="241.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">alu</text>
+<text x="1235.0" y="255.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">A = a_fwd, B = b_fwd</text>
+<text x="1235.0" y="267.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">arith, logic, compare</text>
+<text x="1235.0" y="279.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">(no shifts)</text>
+<path d="M1020,230 L1150,230" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1040,260 L1150,260" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1320,255 L1510,255" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="248" font-family="Helvetica" font-size="9" fill="#2E7D32" text-anchor="start">alu_res</text>
+<rect x="1150" y="340" width="170" height="130" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1235.0" y="385.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">blu</text>
+<text x="1235.0" y="399.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">a_fwd != b_fwd, lt from alu;</text>
+<text x="1235.0" y="411.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">targets pc + imm,</text>
+<text x="1235.0" y="423.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">(a_fwd + imm) &amp; ~1;</text>
+<text x="1235.0" y="435.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">link = pc + 4</text>
+<path d="M1020,360 L1150,360" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1040,385 L1150,385" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M852,320 L1100,320 L1100,450 L1150,450" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1105" y="316" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">pc, imm, branch</text>
+<path d="M1320,360 L1510,360" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1340" y="353" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">taken, target</text>
+<path d="M1320,455 L1510,455" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="448" font-family="Helvetica" font-size="9" fill="#2E7D32" text-anchor="start">link</text>
+<rect x="1150" y="510" width="170" height="110" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1235.0" y="551.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">lsu (EX half)</text>
+<text x="1235.0" y="565.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">address a_fwd + imm,</text>
+<text x="1235.0" y="577.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">store data b_fwd;</text>
+<text x="1235.0" y="589.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">request (not on a redirect)</text>
+<path d="M1020,530 L1150,530" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1040,555 L1150,555" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M852,558 L1120,558 L1120,600 L1150,600" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1050" y="574" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">imm, size</text>
+<path d="M1320,530 L1450,530 L1450,1040" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1330" y="523" font-family="Helvetica" font-size="9" fill="#C9A227" text-anchor="start">request</text>
+<path d="M1320,600 L1510,600" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="593" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">addr_lo</text>
+<rect x="1150" y="660" width="170" height="110" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<polygon points="1154,768 1161,758 1168,768" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<text x="1235.0" y="701.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">mdu</text>
+<text x="1235.0" y="715.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">multiply 2 cycles (DSP),</text>
+<text x="1235.0" y="727.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">divide 4-36 (radix-2);</text>
+<text x="1235.0" y="739.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">busy -&gt; hazard_unit</text>
+<path d="M1020,690 L1150,690" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1040,715 L1150,715" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M852,755 L1150,755" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1060" y="748" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">op</text>
+<path d="M1320,715 L1510,715" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="708" font-family="Helvetica" font-size="9" fill="#2E7D32" text-anchor="start">mdu_res</text>
+<path d="M852,960 L1510,960" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1060" y="953" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">instruction (rd), reg_write, result_src, lsu_op, is_shift, sh_op</text>
+<circle cx="1020" cy="305" r="3" fill="#D97B00"/>
+<path d="M1020,305 L1510,305" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="298" font-family="Helvetica" font-size="9" fill="#D97B00" text-anchor="start">sh_a = a_fwd</text>
+<circle cx="1040" cy="490" r="3" fill="#D97B00"/>
+<path d="M1040,490 L1510,490" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1340" y="483" font-family="Helvetica" font-size="9" fill="#D97B00" text-anchor="start">sh_amt = b_fwd[4:0]</text>
+<circle cx="1560" cy="255" r="3" fill="#2E7D32"/>
+<path d="M1560,255 L1560,140 L885,140" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<text x="1080" y="153" font-family="Helvetica" font-size="8.5" fill="#D97B00" text-anchor="start">alu_res (1 ahead) -&gt; F1 / F2</text>
+<circle cx="1575" cy="715" r="3" fill="#2E7D32"/>
+<path d="M1575,715 L1575,160 L905,160" fill="none" stroke="#D97B00" stroke-width="1.4"/>
+<text x="1080" y="176" font-family="Helvetica" font-size="8.5" fill="#D97B00" text-anchor="start">mdu_res (1 ahead) -&gt; F1 / F2</text>
+<rect x="1625" y="560" width="140" height="90" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1695.0" y="603.0" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">lsu (MEM half)</text>
+<text x="1695.0" y="615.5" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">load_unit</text>
+<path d="M1532,600 L1625,600" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1695,1040 L1695,650" fill="none" stroke="#4A7BBF" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1701" y="950" font-family="Helvetica" font-size="8.5" fill="#4A7BBF" text-anchor="start">dmem_rdata</text>
+<polygon points="1815,220 1851,328.0 1851,712.0 1815,820" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1833.0" y="524.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">wb</text>
+<rect x="1625" y="290" width="140" height="90" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1695.0" y="327.0" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">shifter</text>
+<text x="1695.0" y="339.5" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">sll / srl / sra</text>
+<text x="1695.0" y="351.5" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">of sh_a by sh_amt</text>
+<path d="M1532,305 L1625,305" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1532,490 L1592,490 L1592,355 L1625,355" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<polygon points="1775,230 1801,249.8 1801,320.2 1775,340" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<path d="M1532,255 L1775,255" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1765,315 L1775,315" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1801,285 L1815,285" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1788" cy="840" r="3" fill="#B85450"/>
+<path d="M1788,840 L1788,333" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1782" y="420" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="end">is_shift</text>
+<path d="M1532,455 L1815,455" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1765,605 L1815,605" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1532,715 L1815,715" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1532,960 L1610,960 L1610,840 L1833,840 L1833,812" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1616" y="833" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">result_src</text>
+<path d="M1851,520 L1890,520" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1912,520 L1980,520" fill="none" stroke="#2E7D32" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="1980" y="500" width="145" height="40" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="2052.5" y="523.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">regfile write</text>
+<circle cx="1938" cy="520" r="3" fill="#2E7D32"/>
+<path d="M1938,520 L1938,120 L405,120 L405,465 L420,465" fill="none" stroke="#D97B00" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="925" cy="120" r="3" fill="#D97B00"/>
+<text x="1080" y="113" font-family="Helvetica" font-size="8.5" fill="#D97B00" text-anchor="start">pr_mem_wb result (2 ahead) -&gt; F1 / F2; regfile write and WB bypass in ID</text>
+<rect x="1240" y="1040" width="620" height="56" rx="7" fill="url(#g_ext)" stroke="#666666" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1550.0" y="1072.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">data memory</text>
+<rect x="20" y="190" width="330" height="810" rx="12" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="44" y="212" font-family="Helvetica" font-size="12" fill="#555555" text-anchor="start" font-weight="bold">IF</text>
+<rect x="50" y="240" width="260" height="90" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="180.0" y="271.75" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">PC mux, then reset select</text>
+<text x="180.0" y="284.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">PC + 4 (mem_taken = 0)</text>
+<text x="180.0" y="295.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">mem_target (mem_taken = 1)</text>
+<text x="180.0" y="307.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">RESET_ADDR during reset</text>
+<rect x="50" y="390" width="260" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="180.0" y="422.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">program_counter</text>
+<text x="180.0" y="435.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">pc &lt;= next PC</text>
+<text x="180.0" y="447.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">holds on stall_pc</text>
+<polygon points="54,468 61,458 68,468" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<rect x="50" y="520" width="120" height="60" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="110.0" y="548.25" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">pc_adder</text>
+<text x="110.0" y="560.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">PC + 4</text>
+<rect x="50" y="640" width="260" height="80" rx="7" fill="url(#g_ext)" stroke="#666666" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="180.0" y="684.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">instruction memory</text>
+<path d="M180,330 L180,390" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="186" y="365" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">next PC</text>
+<circle cx="180" cy="355" r="3" fill="#000000"/>
+<path d="M180,355 L35,355 L35,680 L50,680" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="40" y="600" font-family="Helvetica" font-size="8.5" fill="#C9A227" text-anchor="start">instruction_addr</text>
+<path d="M110,470 L110,520" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="116" y="500" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">pc</text>
+<path d="M170,550 L330,550 L330,290 L310,290" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="176" y="543" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">pc + 4</text>
+<path d="M310,430 L356,430" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="314" y="423" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">pc</text>
+<path d="M310,680 L356,680" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="314" y="673" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">instr</text>
+<rect x="356" y="210" width="22" height="770" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="367.0" y="173" font-family="Helvetica" font-size="11" fill="#6A3D8A" text-anchor="middle" font-weight="bold">pr_if_id</text>
+<text x="367.0" y="184" font-family="Helvetica" font-size="8.5" fill="#6A3D8A" text-anchor="middle">instr, pc, rs copies</text>
+<polygon points="360.0,978 367.0,968 374.0,978" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<path d="M378,300 L420,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M378,445 L420,445" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="381" y="438" font-family="Helvetica" font-size="8" fill="#333" text-anchor="start">rs</text>
+<path d="M1532,380 L1585,380 L1585,96 L180,96 L180,240" fill="none" stroke="#1F6FB2" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="200" y="90" font-family="Helvetica" font-size="9" fill="#1F6FB2" text-anchor="start">mem_taken, mem_target (registered in pr_ex_mem): PC mux; flush pr_if_id, pr_id_ex, pr_ex_mem (3-cycle penalty)</text>
+<rect x="30" y="1050" width="820" height="160" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="440.0" y="1110.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">hazard_unit</text>
+<text x="440.0" y="1124.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">forwarding selects: rs1 / rs2 of ID (second copies in pr_if_id) vs rd of EX (1 ahead) and MEM (2 ahead); nearer wins; x0 never</text>
+<text x="440.0" y="1136.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">late result: load or shift in EX, its rd read in ID -&gt; stall_pc, stall_if_id, bubble into pr_id_ex (1 cycle)</text>
+<text x="440.0" y="1148.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">multiply / divide busy (mdu): hold PC, pr_if_id, pr_id_ex; bubble into pr_ex_mem every held cycle</text>
+<text x="440.0" y="1160.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">redirect (mem_taken): flush pr_if_id, pr_id_ex, pr_ex_mem; wins over a stall; wrong-path lsu / mdu blocked</text>
+<text x="1250" y="1130.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">Shifts: the operands go into pr_ex_mem (sh_a, sh_amt, sh_op, is_shift); the shifter runs in MEM and replaces</text>
+<text x="1250" y="1144.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">alu_res at the result mux. A shift result is late like load data: the next instruction that reads it stalls 1 cycle.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNzYwNzljNC00OGMxLTRiYWQtODBjNS1kNzVmMjZiZDljZjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaK7qu5qf4hagVfuczmlY8pYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjYjAwYmQ0Zi01NDkzLTQ0MjEtYmZmMy0wYWEwNzk4Y2EyYWRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNojaLU6VfEZFnZ0t+2LW8wVQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggi4NCdLLLvByCYw+uExX4ol08yOmrrgSBO7hZlRzZdEikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKmt9cYybtPs8IEsKkfsC98AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJrGThIPdgbaQ91+hFgOM58awvqCKDv9OSGRVME1ijoWZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYC/Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ3NjA3OWM0LTQ4YzEtNGJhZC04MGM1LWQ3NWYyNmJkOWNmMi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYyYzczOGE5LWJiOTYtNGY1ZC05ZDJiLWIzMWJjZjdhYTQ0NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCLg0J0ssu8HIJjD64TFfiiXTzI6auuBIE7uFmVHNl0SKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg+eZnq4yOU/KPkXAobwpszXKOYZATZgGZOlFtQvZ5XWSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggI0jV97BvZkym07gJT6D5dv1AcnVAfJAOTPjn+fOZoBp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIMrmP+UhOoRgNApZ0OT1RG4EkUz1iUEzVECSBQWYXN/na6b0Wr4lBgWi/Cx5VI3Lg7iJWTcFLSLYeo8yPTVRmY=</c2pa:manifest></metadata><path d="M1290,300 L1290,340" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1296" y="332.0" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">lt</text>
+</svg>

@@ -18,9 +18,9 @@ compiled for rv32_core's Harvard memories.
 ## Run (from the project root)
 
 ```
-.\tests\official\run_official.ps1                  # all 40 tests
-.\tests\official\run_official.ps1 -Test add        # one test
-.\tests\official\run_official.ps1 -Test add -Waves # one test with GTKWave
+.\core\tests\official\run_official.ps1                  # all 40 tests
+.\core\tests\official\run_official.ps1 -Test add        # one test
+.\core\tests\official\run_official.ps1 -Test add -Waves # one test with GTKWave
 ```
 
 ## Result rule

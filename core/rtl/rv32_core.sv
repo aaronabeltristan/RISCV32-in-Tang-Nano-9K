@@ -42,7 +42,7 @@
 //        PC) and b (rs2 / imm); forwarding selects for EX
 //   EX   forwarding F1 / F2 (a, b from pr_id_ex, pr_ex_mem alu_res / mdu_res,
 //        pr_mem_wb result), then the four execution units
-//        (core/rtl/datapath/execution_units):
+//        (core/rtl/execution_units):
 //          alu  ALU result
 //          blu  taken, target (PC + imm or JALR target, own rs1 + imm
 //               adder), PC + 4

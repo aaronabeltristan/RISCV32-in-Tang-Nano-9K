@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient>
+<linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient>
+<linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient>
+<linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient>
+<linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient>
+<linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient>
+<linearGradient id="g_port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+</defs>
+<rect width="1500" height="900" fill="#fff"/>
+<rect x="10" y="10" width="1480" height="880" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">control_unit (ID) and branch_logic in the blu (EX)</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Hardwired, combinational. Every control is decoded once in ID and carried to EX / MEM / WB in the pipeline registers.</text>
+<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">controller gives the operand and write-back controls; uop_decoder the micro-op (which unit, and its operation). branch_logic needs the comparator flags (EX).</text>
+<rect x="982" y="16" width="502" height="62" fill="#fff" stroke="#666"/>
+<text x="994" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="994" y="41" width="14" height="14" fill="url(#g_cu)" stroke="#B85450"/>
+<text x="1013" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Control</text>
+<rect x="1112" y="41" width="14" height="14" fill="url(#g_pr)" stroke="#9673A6"/>
+<text x="1131" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Pipeline register</text>
+<rect x="1230" y="41" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1249" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1348" y="41" width="14" height="14" fill="url(#g_port)" stroke="#000000"/>
+<text x="1367" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Port</text>
+<line x1="994" y1="68" x2="1016" y2="68" stroke="#000000" stroke-width="1.8"/>
+<text x="1021" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">instruction bits</text>
+<line x1="1112" y1="68" x2="1134" y2="68" stroke="#B85450" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="1139" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">control signal</text>
+<rect x="30" y="285" width="160" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="303.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">instruction [31:0] (ID)</text>
+<rect x="220" y="120" width="620" height="560" rx="12" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="234" y="142" font-family="Helvetica" font-size="12" fill="#B85450" text-anchor="start" font-weight="bold">control_unit (ID)</text>
+<rect x="330" y="150" width="250" height="200" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="455.0" y="224.0" font-family="Helvetica" font-size="14" fill="#000" text-anchor="middle" font-weight="bold">controller</text>
+<text x="455.0" y="240.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">opcode -&gt; operand and</text>
+<text x="455.0" y="252.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">write-back controls</text>
+<text x="455.0" y="264.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">R-type with instr[25] = 1</text>
+<text x="455.0" y="276.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">-&gt; result_src 11 (MDU)</text>
+<text x="455.0" y="288.0" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">other opcodes: all 0</text>
+<rect x="290" y="395" width="530" height="265" rx="12" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="304" y="417" font-family="Helvetica" font-size="12" fill="#B85450" text-anchor="start" font-weight="bold">uop_decoder</text>
+<rect x="310" y="430" width="200" height="210" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="410.0" y="504.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">unit / op decode</text>
+<text x="410.0" y="518.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">opcode, funct3, instr[25]</text>
+<text x="410.0" y="530.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; unit (one-hot)</text>
+<text x="410.0" y="541.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; blu_op (4 bits)</text>
+<text x="410.0" y="553.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; lsu_op {store, funct3}</text>
+<text x="410.0" y="564.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; mdu_op = funct3</text>
+<text x="410.0" y="576.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; alu_kind</text>
+<rect x="540" y="425" width="130" height="80" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="605.0" y="452.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">alu_decoder</text>
+<text x="605.0" y="465.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">alu_kind, funct3,</text>
+<text x="605.0" y="476.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">instr[30], op[5]</text>
+<text x="605.0" y="487.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">-&gt; 4-bit code</text>
+<rect x="690" y="425" width="115" height="80" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="747.5" y="458.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">alu_ctrl</text>
+<text x="747.5" y="471.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">code -&gt; alu_op</text>
+<text x="747.5" y="482.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">(10 bits)</text>
+<path d="M190,300 L250,300" fill="none" stroke="#000000" stroke-width="1.4"/>
+<circle cx="250" cy="300" r="3" fill="#000000"/>
+<path d="M250,300 L250,270 L330,270" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="256" y="262" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">opcode [6:0]</text>
+<circle cx="250" cy="320" r="3" fill="#000000"/>
+<path d="M250,320 L330,320" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="256" y="313" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">instr[25]</text>
+<circle cx="250" cy="470" r="3" fill="#000000"/>
+<path d="M250,470 L310,470" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="256" y="463" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">instr</text>
+<path d="M250,300 L250,715 L1000,715" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="270" y="708" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">instruction (rd used in EX / MEM)</text>
+<path d="M510,465 L540,465" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M670,465 L690,465" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M580,165 L1000,165" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="930" y="160" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">reg_write</text>
+<path d="M580,190 L1000,190" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="930" y="185" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">result_src [1:0]</text>
+<path d="M580,240 L870,240 L870,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="600" y="234" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">imm_src [2:0]</text>
+<path d="M580,270 L895,270 L895,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="600" y="264" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">alu_src</text>
+<path d="M580,300 L920,300 L920,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="600" y="294" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">a_sel [1:0]</text>
+<rect x="775" y="760" width="105" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="827.5" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">imm_generator</text>
+<rect x="885" y="760" width="110" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="940.0" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">operand a / b</text>
+<path d="M805,465 L1000,465" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="990" y="458" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">alu_op [9:0]</text>
+<path d="M510,540 L1000,540" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="990" y="535" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">unit [4:0]</text>
+<path d="M510,570 L1000,570" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="990" y="565" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">blu_op [3:0]</text>
+<path d="M510,600 L1000,600" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="990" y="595" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">lsu_op [3:0]</text>
+<path d="M510,630 L1000,630" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="990" y="625" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">mdu_op [2:0]</text>
+<rect x="1000" y="140" width="22" height="595" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1011.0" y="118" font-family="Helvetica" font-size="11" fill="#6A3D8A" text-anchor="middle" font-weight="bold">pr_id_ex</text>
+<text x="1011.0" y="131" font-family="Helvetica" font-size="8.5" fill="#6A3D8A" text-anchor="middle">controls</text>
+<polygon points="1004.0,733 1011.0,723 1018.0,733" fill="none" stroke="#9673A6" stroke-width="1.2"/>
+<rect x="1050" y="120" width="430" height="640" rx="12" fill="none" stroke="#B8860B" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="1064" y="142" font-family="Helvetica" font-size="12" fill="#B8860B" text-anchor="start" font-weight="bold">EX</text>
+<rect x="1090" y="150" width="360" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1270.0" y="171.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">unit, alu_op, lsu_op, mdu_op -&gt; alu, lsu, mdu</text>
+<rect x="1090" y="198" width="360" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1270.0" y="219.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">reg_write, result_src -&gt; pr_ex_mem</text>
+<path d="M1022,168 L1090,168" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<path d="M1022,216 L1090,216" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<rect x="1070" y="280" width="380" height="320" rx="12" fill="none" stroke="#B8860B" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="1084" y="302" font-family="Helvetica" font-size="12" fill="#B8860B" text-anchor="start" font-weight="bold">blu</text>
+<rect x="1090" y="470" width="150" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="1165.0" y="503.25" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">branch_comparator</text>
+<text x="1165.0" y="515.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs1 != rs2, two halves</text>
+<rect x="1250" y="320" width="180" height="130" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="1340.0" y="366.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">branch_logic</text>
+<text x="1340.0" y="381.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">less-than, equality</text>
+<text x="1340.0" y="392.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">or jump, by blu_op;</text>
+<text x="1340.0" y="404.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">bit 0 inverts;</text>
+<text x="1340.0" y="415.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">no funct3 decode in EX</text>
+<path d="M1022,570 L1340,570 L1340,450" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1030" y="563" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">blu_op</text>
+<path d="M1240,505 L1280,505 L1280,450" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1274" y="461" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="end">ne; lt from alu</text>
+<path d="M1430,385 L1465,385 L1465,790 L1450,790" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
+<text x="1459" y="640" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">taken</text>
+<rect x="1210" y="772" width="240" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1330.0" y="793.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">pr_ex_mem: taken -&gt; PC mux, hazard</text>
+<text x="30" y="840" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">FENCE, ECALL, EBREAK and invalid opcodes take the defaults: unit = 00000, nothing written, next PC = PC + 4. The core gates reg_write</text>
+<text x="30" y="855" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">and the lsu strobes with ~rst. The ALU operation is decoded for every opcode; its result is only used when unit = alu, its less-than flag also by branches.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2ZjYwZWI0Yy00ZmVkLTRlNzUtYTUwZi01OTY5ZThiM2VkMmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLTeD2g3LmigD7/S/yauDGcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3NWM2NGE1ZS0xN2FlLTQ4NjItOWRhOC1hZmRkMjcwYmY4NjdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNohpYVRYU4tolbSnsxjnml/AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggY05fKIQRDMRSc0R4k6iG+1/wauSupSuDybo2d46h0tekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaN2pyqkdDPwTnNzxOF87eSQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMVve/wa+q00d1oE/aZ6H2l/QlWgXcN+fwhH0e/DjYMeZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GT5mZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjZmNjBlYjRjLTRmZWQtNGU3NS1hNTBmLTU5NjllOGIzZWQyZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjRmMDlmYjA5LTMxMWQtNGUyOC05MGFiLTYzYWVlOWRmYTI1OXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBjTl8ohBEMxFJzRHiTqIb7X/Bq5K6lK4PJujZ3jqHS16JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggotq7rCQZwkxicrOaDY9MWaGSYXZyzKpuifGst5lsaWWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggHLb6a82OwWYsWrQbRzwb8oZCadqp+49QvB/nLx+9QH90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLqBw1m9Je5GdrePkrR6pl+fjCQUJQ2sL7tMzTuZz/AKym0wz7RdE1FnxkgReFzjPlPwkONXaicWNecKZNrJd0c=</c2pa:manifest></metadata></svg>

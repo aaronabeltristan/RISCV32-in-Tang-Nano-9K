@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1040" viewBox="0 0 1640 1040" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient><linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<defs><linearGradient id="g_pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient><linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient><linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient><linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient></defs>
+<rect width="1640" height="1040" fill="#fff"/>
+<rect x="10" y="10" width="1620" height="1020" fill="none" stroke="#000" stroke-width="1.5"/>
+<rect x="1110" y="20" width="505" height="62" fill="#fff" stroke="#666"/>
+<text x="1122.0" y="40.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="1124" y="52" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1144.0" y="63.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1246" y="52" width="14" height="14" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="1266.0" y="63.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Sequential</text>
+<rect x="1368" y="52" width="14" height="14" fill="url(#g_cu)" stroke="#B85450"/>
+<text x="1388.0" y="63.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Control</text>
+<rect x="1490" y="52" width="14" height="14" fill="url(#g_ext)" stroke="#666666" stroke-dasharray="3,2"/>
+<text x="1510.0" y="63.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Outside the core</text>
+<polygon points="60,380 130,416.0 130,524.0 60,560" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="165" y="440" width="80" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<rect x="300" y="400" width="140" height="160" rx="7" fill="url(#g_ext)" stroke="#666666" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="370.0" y="484.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">instruction memory</text>
+<rect x="570" y="390" width="160" height="180" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<rect x="570" y="610" width="160" height="60" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<polygon points="790,365 840,383.0 840,437.0 790,455" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<polygon points="790,470 840,490.0 840,550.0 790,570" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<polygon points="890,360 1000,408.0 1000,552.0 890,600" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="1060" y="400" width="140" height="170" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="1260" y="400" width="140" height="170" rx="7" fill="url(#g_ext)" stroke="#666666" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1330.0" y="489.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">data memory</text>
+<polygon points="1470,390 1530,422.0 1530,518.0 1470,550" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="300" y="760" width="80" height="30" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="300" y="820" width="80" height="30" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="420" y="865" width="80" height="30" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<rect x="430" y="95" width="770" height="150" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="1.5"/>
+<rect x="450" y="130" width="260" height="90" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<rect x="740" y="130" width="210" height="90" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<rect x="970" y="130" width="210" height="90" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<rect x="40" y="120" width="140" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<rect x="40" y="160" width="140" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<polyline points="171,500 176.0,493 181,500" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<polyline points="576,570 581.0,563 586,570" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<polyline points="130.0,470.0 165.0,470.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="245.0,470.0 265.0,470.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="148.0,470.0 148.0,595.0 370.0,595.0 370.0,560.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="265.0,470.0 265.0,340.0 770.0,340.0 770.0,387.5 790.0,387.5" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="265.0,470.0 265.0,830.0 300.0,830.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="265.0,770.0 300.0,770.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="440.0,470.0 480.0,470.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="480.0,640.0 480.0,245.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="480.0,412.0 570.0,412.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="480.0,452.0 570.0,452.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="480.0,505.0 570.0,505.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="480.0,640.0 570.0,640.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="730.0,410.0 790.0,410.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="730.0,500.0 790.0,500.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="750.0,500.0 750.0,628.0 1040.0,628.0 1040.0,535.0 1060.0,535.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="760.0,432.5 790.0,432.5" fill="none" stroke="#999999" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="730.0,640.0 765.0,640.0 765.0,540.0 790.0,540.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="765.0,640.0 765.0,840.0 380.0,840.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="840.0,410.0 890.0,410.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="840.0,520.0 890.0,520.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1000.0,480.0 1060.0,480.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1020.0,480.0 1020.0,355.0 1450.0,355.0 1450.0,420.0 1470.0,420.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1020.0,480.0 1020.0,880.0 500.0,880.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="945.0,384.0 945.0,245.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1200.0,430.0 1260.0,430.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1200.0,465.0 1260.0,465.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1200.0,500.0 1260.0,500.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1200.0,522.0 1260.0,522.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1260.0,545.0 1200.0,545.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1170.0,570.0 1170.0,645.0 1440.0,645.0 1440.0,470.0 1470.0,470.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1530.0,470.0 1565.0,470.0 1565.0,720.0 545.0,720.0 545.0,545.0 570.0,545.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="380.0,775.0 400.0,775.0 1455.0,775.0 1455.0,520.0 1470.0,520.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="400.0,775.0 400.0,960.0 20.0,960.0 20.0,410.0 60.0,410.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="340.0,850.0 340.0,930.0 33.0,930.0 33.0,470.0 60.0,470.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="420.0,880.0 46.0,880.0 46.0,530.0 60.0,530.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="95.0,564.0 95.0,542.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="650.0,368.0 650.0,390.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="650.0,692.0 650.0,670.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="815.0,352.0 815.0,374.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="815.0,582.0 815.0,560.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="945.0,598.0 945.0,576.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1095.0,378.0 1095.0,400.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1095.0,592.0 1095.0,570.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="1500.0,556.0 1500.0,534.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="710.0,175.0 740.0,175.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="680.0,130.0 680.0,112.0 1075.0,112.0 1075.0,130.0" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="265" cy="470" r="2.8" fill="#444"/>
+<circle cx="148" cy="470" r="2.8" fill="#444"/>
+<circle cx="265" cy="770" r="2.8" fill="#444"/>
+<circle cx="480" cy="470" r="2.8" fill="#444"/>
+<circle cx="480" cy="412" r="2.8" fill="#444"/>
+<circle cx="480" cy="452" r="2.8" fill="#444"/>
+<circle cx="480" cy="505" r="2.8" fill="#444"/>
+<circle cx="750" cy="500" r="2.8" fill="#444"/>
+<circle cx="765" cy="640" r="2.8" fill="#444"/>
+<circle cx="1020" cy="480" r="2.8" fill="#444"/>
+<circle cx="400" cy="775" r="2.8" fill="#444"/>
+<text x="95.0" y="374.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">PC MUX</text>
+<text x="65.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">00 PC+4</text>
+<text x="65.0" y="473.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">01 target</text>
+<text x="65.0" y="533.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">10 JALR</text>
+<text x="205.0" y="468.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">PC</text>
+<text x="650.0" y="408.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">regfile</text>
+<text x="577.0" y="415.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">rs1</text>
+<text x="577.0" y="455.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">rs2</text>
+<text x="577.0" y="508.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">rd</text>
+<text x="577.0" y="548.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">wdata</text>
+<text x="723.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="end">rdata1</text>
+<text x="723.0" y="503.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="end">rdata2</text>
+<text x="650.0" y="462.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">32 x 32</text>
+<text x="650.0" y="474.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">x0 reads 0</text>
+<text x="650.0" y="486.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">write: rising edge</text>
+<text x="650.0" y="638.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">Immediate Generator</text>
+<text x="650.0" y="653.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">I / S / B / J / U</text>
+<text x="815.0" y="359.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold"></text>
+<text x="795.0" y="390.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">PC</text>
+<text x="795.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">rdata1</text>
+<text x="795.0" y="435.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">0</text>
+<text x="815.0" y="464.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold"></text>
+<text x="795.0" y="503.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">rdata2</text>
+<text x="795.0" y="543.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">imm</text>
+<text x="898.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">A</text>
+<text x="898.0" y="523.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">B</text>
+<text x="951.0" y="472.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">ALU</text>
+<text x="951.0" y="488.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">add  sub  and</text>
+<text x="951.0" y="499.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">or  xor  slt</text>
+<text x="951.0" y="510.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">sltu  sll  srl  sra</text>
+<text x="1130.0" y="420.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">LSU</text>
+<text x="1067.0" y="483.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">addr</text>
+<text x="1067.0" y="538.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">store data</text>
+<text x="1130.0" y="442.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">store_unit</text>
+<text x="1130.0" y="454.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">lanes + byte enables</text>
+<text x="1130.0" y="504.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">load_unit</text>
+<text x="1130.0" y="516.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">lane select + extend</text>
+<text x="1500.0" y="384.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">RESULT</text>
+<text x="1475.0" y="423.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">00 ALU</text>
+<text x="1475.0" y="473.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">01 load</text>
+<text x="1475.0" y="523.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">10 PC+4</text>
+<text x="340.0" y="777.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">PC + 4</text>
+<text x="340.0" y="837.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">PC + imm</text>
+<text x="460.0" y="882.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">jalr_mask</text>
+<text x="580.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">controller</text>
+<text x="580.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">main decoder</text>
+<text x="580.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">opcode -> control signals</text>
+<text x="580.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">all RV32I opcodes</text>
+<text x="845.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">branch logic</text>
+<text x="845.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">zero + funct3</text>
+<text x="845.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">+ branch, jump</text>
+<text x="845.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">-> pc_src</text>
+<text x="1075.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">alu_decoder</text>
+<text x="1075.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">alu_kind + funct3</text>
+<text x="1075.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">+ instr[30] + opcode[5]</text>
+<text x="1075.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">-> alu_op</text>
+<text x="110.0" y="133.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">clk</text>
+<text x="110.0" y="173.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rst</text>
+<rect x="248.0" y="458.0" width="14.0" height="10" fill="#fff"/>
+<text x="255.0" y="466.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">PC</text>
+<rect x="207.0" y="583.0" width="104.0" height="10" fill="#fff"/>
+<text x="259.0" y="591.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">next PC (0 in reset)</text>
+<rect x="510.5" y="328.0" width="14.0" height="10" fill="#fff"/>
+<text x="517.5" y="336.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">PC</text>
+<rect x="445.5" y="458.0" width="29.0" height="10" fill="#fff"/>
+<text x="460.0" y="466.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">instr</text>
+<rect x="505.5" y="400.0" width="39.0" height="10" fill="#fff"/>
+<text x="525.0" y="408.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">[19:15]</text>
+<rect x="505.5" y="440.0" width="39.0" height="10" fill="#fff"/>
+<text x="525.0" y="448.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">[24:20]</text>
+<rect x="508.0" y="493.0" width="34.0" height="10" fill="#fff"/>
+<text x="525.0" y="501.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">[11:7]</text>
+<rect x="508.0" y="628.0" width="34.0" height="10" fill="#fff"/>
+<text x="525.0" y="636.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">[31:7]</text>
+<rect x="845.5" y="616.0" width="99.0" height="10" fill="#fff"/>
+<text x="895.0" y="624.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">rdata2 (store data)</text>
+<text x="757.0" y="435.5" font-family="Helvetica" font-size="9" fill="#666666" text-anchor="end">0</text>
+<rect x="738.0" y="628.0" width="19.0" height="10" fill="#fff"/>
+<text x="747.5" y="636.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">imm</text>
+<rect x="563.0" y="828.0" width="19.0" height="10" fill="#fff"/>
+<text x="572.5" y="836.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">imm</text>
+<rect x="1003.0" y="468.0" width="54.0" height="10" fill="#fff"/>
+<text x="1030.0" y="476.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">ALU result</text>
+<rect x="1208.0" y="343.0" width="54.0" height="10" fill="#fff"/>
+<text x="1235.0" y="351.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">ALU result</text>
+<rect x="715.5" y="868.0" width="89.0" height="10" fill="#fff"/>
+<text x="760.0" y="876.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">ALU result (JALR)</text>
+<text x="951.0" y="387.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">zero</text>
+<rect x="1218.0" y="418.0" width="24.0" height="10" fill="#fff"/>
+<text x="1230.0" y="426.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">addr</text>
+<rect x="1215.5" y="453.0" width="29.0" height="10" fill="#fff"/>
+<text x="1230.0" y="461.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">wdata</text>
+<rect x="1210.5" y="488.0" width="39.0" height="10" fill="#fff"/>
+<text x="1230.0" y="496.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">byte_en</text>
+<rect x="1223.0" y="510.0" width="14.0" height="10" fill="#fff"/>
+<text x="1230.0" y="518.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">re</text>
+<rect x="1215.5" y="533.0" width="29.0" height="10" fill="#fff"/>
+<text x="1230.0" y="541.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">rdata</text>
+<rect x="1280.5" y="633.0" width="49.0" height="10" fill="#fff"/>
+<text x="1305.0" y="641.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">load data</text>
+<rect x="1005.5" y="708.0" width="99.0" height="10" fill="#fff"/>
+<text x="1055.0" y="716.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">result (write-back)</text>
+<rect x="910.5" y="763.0" width="34.0" height="10" fill="#fff"/>
+<text x="927.5" y="771.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">PC + 4</text>
+<rect x="137.0" y="918.0" width="99.0" height="10" fill="#fff"/>
+<text x="186.5" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">branch / JAL target</text>
+<rect x="203.5" y="868.0" width="59.0" height="10" fill="#fff"/>
+<text x="233.0" y="876.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="middle">JALR target</text>
+<text x="95.0" y="575.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">pc_src</text>
+<text x="650.0" y="364.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">reg_write &amp; ~rst</text>
+<text x="650.0" y="703.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">imm_src</text>
+<text x="815.0" y="348.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">a_sel</text>
+<text x="815.0" y="593.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">alu_src</text>
+<text x="945.0" y="609.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">alu_op</text>
+<text x="1095.0" y="374.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">funct3</text>
+<text x="1095.0" y="603.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">mem_write</text>
+<text x="1500.0" y="567.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">result_src</text>
+<rect x="855.5" y="100.0" width="44.0" height="10" fill="#fff"/>
+<text x="877.5" y="108.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">alu_kind</text>
+<text x="40.0" y="46.0" font-family="Helvetica" font-size="22" fill="#000000" text-anchor="start" font-weight="bold">RV32I Single-Cycle Core</text>
+<text x="42.0" y="68.0" font-family="Helvetica" font-size="12" fill="#444444" text-anchor="start">Datapath and control  |  32-bit, Harvard, hardwired control  |  every instruction 1 cycle  |  RV32I except ECALL/EBREAK</text>
+<text x="486.0" y="268.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">opcode, funct3, funct7</text>
+<text x="40.0" y="207.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">clk and rst go to every</text>
+<text x="40.0" y="219.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">block marked ></text>
+<text x="40.0" y="241.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">re = dmem_read (mem_read &amp; ~rst):</text>
+<text x="40.0" y="253.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">read strobe, 1 during loads</text>
+<text x="446.0" y="116.0" font-family="Helvetica" font-size="11" fill="#7A2E2B" text-anchor="start" font-weight="bold">CONTROL UNIT  (combinational)</text>
+<text x="446.0" y="238.0" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="start">Red labels = control outputs:  pc_src, reg_write, imm_src, a_sel, alu_src, alu_op, mem_write, mem_read, result_src</text>
+<text x="1080.0" y="830.0" font-family="Helvetica" font-size="11" fill="#000000" text-anchor="start" font-weight="bold">HOW EACH INSTRUCTION USES IT</text>
+<text x="1080.0" y="848.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">R-type:   A = rs1, B = rs2, result = ALU</text>
+<text x="1080.0" y="861.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">I-type:   A = rs1, B = imm, result = ALU</text>
+<text x="1080.0" y="874.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Load:     ALU = rs1 + imm, result = load data</text>
+<text x="1080.0" y="887.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Store:    ALU = rs1 + imm, rs2 -> LSU -> memory</text>
+<text x="1080.0" y="900.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Branch:   ALU sub / slt / sltu, zero -> branch logic,</text>
+<text x="1080.0" y="913.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">             PC &lt;- PC + imm if taken</text>
+<text x="1080.0" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JAL:      PC &lt;- PC + imm,  rd &lt;- PC + 4</text>
+<text x="1080.0" y="939.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JALR:     PC &lt;- (rs1 + imm) &amp; ~1,  rd &lt;- PC + 4</text>
+<text x="1080.0" y="952.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">LUI / AUIPC:  A = 0 / PC,  B = imm (U)</text>
+<text x="1080.0" y="965.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">A mux (mux3): a_sel 00 = 0, 01 = rdata1, 10 = PC</text>
+<text x="1080.0" y="978.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">B mux (mux2): alu_src 0 = rdata2, 1 = imm</text>
+<text x="1080.0" y="991.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Fetch on the rising edge with the next PC as address; the PC</text>
+<text x="1080.0" y="1004.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">and the registers also update on the rising edge.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiOTVmZDk5ZS1mOTFlLTQzMDQtOTk0YS04NWNjZjhmOThhOGIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaPortpai8eMNXsXOaIYTD9EAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowMzI3YjAwNC1mZGQ5LTRiM2YtYWNiNi1jN2E4ZmFlZDFmOTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNolZnhG8Gdypx3RrACxZarQQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggNTcpXo4p+3heds1HC0A3xErA7GaVxNtVvGrda1fWxgykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaADmXklLBHzlBygILIzdxEgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKGLMVUAeR/cwMCXwBv8dwmIPsj9cHufMmFJ8GtHdRJqZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXnhZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI5NWZkOTllLWY5MWUtNDMwNC05OTRhLTg1Y2NmOGY5OGE4Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjE3YjZkNzA4LTk1NTgtNDk2OS04MWFjLWZjMzI1MWZiODJmMHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA1Nylejin7eF52zUcLQDfESsDsZpXE21W8at1rV9bGDKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggn9gxmJG3QEBr5CGrVsnlvbO51owVKt6K3F6MMf6jku2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggObrbXCDjATLGzsl2gwU6Cas/7duLmBNQB0gps9im6h50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGQJGtoio5QePNZbK4as7BVqzFZ6HTKUj1yw+zzM0dzlZGQjCFXz3XXgCgNYNShh0mOOEAnqK0eToMbuoDRMKkU=</c2pa:manifest></metadata></svg>

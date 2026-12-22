@@ -1,4 +1,4 @@
-# program7: core integrity test for the 4-stage pipeline
+# program7: core integrity test
 #
 # Self-checking. Every check puts its number in x31, computes a value and
 # branches to "fail" when the value is wrong. A taken branch or jump has two
