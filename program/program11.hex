@@ -1,0 +1,135 @@
+00000E13 // 000: _start: addi x28, x0, 0
+00000E93 // 004: addi x29, x0, 0
+00000F13 // 008: addi x30, x0, 0
+00002137 // 00c: lui x2, 0x2
+00001237 // 010: lui x4, 0x1
+00010A93 // 014: addi x21, x2, 0 # 2000
+1A4000EF // 018: jal x1, 1bc <sum_code>
+00050A13 // 01c: addi x20, x10, 0
+00100F93 // 020: addi x31, x0, 1
+00002283 // 024: lw x5, 0(x0) # 0
+00001337 // 028: lui x6, 0x1
+E1330313 // 02c: addi x6, x6, -493 # e13
+18629063 // 030: bne x5, x6, 1b0 <fail>
+00000397 // 034: auipc x7, 0x0
+1E438393 // 038: addi x7, x7, 484 # 218
+00200F93 // 03c: addi x31, x0, 2
+0003A283 // 040: lw x5, 0(x7)
+89ABD337 // 044: lui x6, 0x89abd
+DEF30313 // 048: addi x6, x6, -529 # 89abcdef
+16629263 // 04c: bne x5, x6, 1b0 <fail>
+00300F93 // 050: addi x31, x0, 3
+0013C283 // 054: lbu x5, 1(x7)
+0CD00313 // 058: addi x6, x0, 205
+14629A63 // 05c: bne x5, x6, 1b0 <fail>
+00400F93 // 060: addi x31, x0, 4
+00338283 // 064: lb x5, 3(x7)
+F8900313 // 068: addi x6, x0, -119
+14629263 // 06c: bne x5, x6, 1b0 <fail>
+00500F93 // 070: addi x31, x0, 5
+0023D283 // 074: lhu x5, 2(x7)
+00009337 // 078: lui x6, 0x9
+9AB30313 // 07c: addi x6, x6, -1621 # 89ab
+12629863 // 080: bne x5, x6, 1b0 <fail>
+FFC22403 // 084: lw x8, -4(x4) # ffc
+1357A2B7 // 088: lui x5, 0x1357a
+BDF28293 // 08c: addi x5, x5, -1057 # 13579bdf
+00522023 // 090: sw x5, 0(x4) # 0
+00600F93 // 094: addi x31, x0, 6
+FFC22303 // 098: lw x6, -4(x4) # fffffffc
+10831A63 // 09c: bne x6, x8, 1b0 <fail>
+00700F93 // 0a0: addi x31, x0, 7
+00022303 // 0a4: lw x6, 0(x4) # 0
+10531463 // 0a8: bne x6, x5, 1b0 <fail>
+00800F93 // 0ac: addi x31, x0, 8
+2468B2B7 // 0b0: lui x5, 0x2468b
+CE028293 // 0b4: addi x5, x5, -800 # 2468ace0
+FE512E23 // 0b8: sw x5, -4(x2)
+FFC12303 // 0bc: lw x6, -4(x2)
+0E531863 // 0c0: bne x6, x5, 1b0 <fail>
+112232B7 // 0c4: lui x5, 0x11223
+34428293 // 0c8: addi x5, x5, 836 # 11223344
+00522823 // 0cc: sw x5, 16(x4) # 10
+0AA00313 // 0d0: addi x6, x0, 170
+006208A3 // 0d4: sb x6, 17(x4) # 11
+00900F93 // 0d8: addi x31, x0, 9
+01022283 // 0dc: lw x5, 16(x4) # 10
+1122B337 // 0e0: lui x6, 0x1122b
+A4430313 // 0e4: addi x6, x6, -1468 # 1122aa44
+0C629463 // 0e8: bne x5, x6, 1b0 <fail>
+0000C337 // 0ec: lui x6, 0xc
+BCC30313 // 0f0: addi x6, x6, -1076 # bbcc
+00621923 // 0f4: sh x6, 18(x4) # 12
+00A00F93 // 0f8: addi x31, x0, 10
+01022283 // 0fc: lw x5, 16(x4) # 10
+BBCCB337 // 100: lui x6, 0xbbccb
+A4430313 // 104: addi x6, x6, -1468 # bbccaa44
+0A629463 // 108: bne x5, x6, 1b0 <fail>
+00020293 // 10c: addi x5, x4, 0 # 0
+FFF2C313 // 110: fill: xori x6, x5, -1
+0062A023 // 114: sw x6, 0(x5)
+00428293 // 118: addi x5, x5, 4
+FE229AE3 // 11c: bne x5, x2, 110 <fill>
+00B00F93 // 120: addi x31, x0, 11
+00020293 // 124: addi x5, x4, 0 # 0
+FFF2C313 // 128: read_back: xori x6, x5, -1
+0002A383 // 12c: lw x7, 0(x5)
+08639063 // 130: bne x7, x6, 1b0 <fail>
+00428293 // 134: addi x5, x5, 4
+FE2298E3 // 138: bne x5, x2, 128 <read_back>
+00A00513 // 13c: addi x10, x0, 10
+0A4000EF // 140: jal x1, 1e4 <sum_to_n>
+00C00F93 // 144: addi x31, x0, 12
+03700313 // 148: addi x6, x0, 55
+06651263 // 14c: bne x10, x6, 1b0 <fail>
+00D00F93 // 150: addi x31, x0, 13
+00002337 // 154: lui x6, 0x2
+04611C63 // 158: bne x2, x6, 1b0 <fail>
+00E00F93 // 15c: addi x31, x0, 14
+00002337 // 160: lui x6, 0x2
+FB030313 // 164: addi x6, x6, -80 # 1fb0
+046A9463 // 168: bne x21, x6, 1b0 <fail>
+00F00F93 // 16c: addi x31, x0, 15
+000AA283 // 170: lw x5, 0(x21)
+00100313 // 174: addi x6, x0, 1
+02629C63 // 178: bne x5, x6, 1b0 <fail>
+01000F93 // 17c: addi x31, x0, 16
+FFCAA283 // 180: lw x5, -4(x21)
+FFCA8313 // 184: addi x6, x21, -4
+FFF34313 // 188: xori x6, x6, -1
+02629263 // 18c: bne x5, x6, 1b0 <fail>
+02C000EF // 190: jal x1, 1bc <sum_code>
+01100F93 // 194: addi x31, x0, 17
+01451C63 // 198: bne x10, x20, 1b0 <fail>
+600DC2B7 // 19c: pass: lui x5, 0x600dc
+0DE28293 // 1a0: addi x5, x5, 222 # 600dc0de
+00522023 // 1a4: sw x5, 0(x4) # 0
+00100F13 // 1a8: addi x30, x0, 1
+0000006F // 1ac: pass_loop: jal x0, 1ac <pass_loop>
+000F8E93 // 1b0: fail: addi x29, x31, 0
+00000F13 // 1b4: addi x30, x0, 0
+0000006F // 1b8: fail_loop: jal x0, 1b8 <fail_loop>
+00000513 // 1bc: sum_code: addi x10, x0, 0
+00000297 // 1c0: auipc x5, 0x0
+E4028293 // 1c4: addi x5, x5, -448 # 0
+00000317 // 1c8: auipc x6, 0x0
+05430313 // 1cc: addi x6, x6, 84 # 21c
+0002A383 // 1d0: sum_loop: lw x7, 0(x5)
+00750533 // 1d4: add x10, x10, x7
+00428293 // 1d8: addi x5, x5, 4
+FE629AE3 // 1dc: bne x5, x6, 1d0 <sum_loop>
+00008067 // 1e0: jalr x0, 0(x1)
+02050863 // 1e4: sum_to_n: beq x10, x0, 214 <sum_done>
+FF810113 // 1e8: addi x2, x2, -8
+00112223 // 1ec: sw x1, 4(x2)
+00A12023 // 1f0: sw x10, 0(x2)
+01517463 // 1f4: bgeu x2, x21, 1fc <sum_call>
+00010A93 // 1f8: addi x21, x2, 0
+FFF50513 // 1fc: sum_call: addi x10, x10, -1
+FE5FF0EF // 200: jal x1, 1e4 <sum_to_n>
+00012283 // 204: lw x5, 0(x2)
+00412083 // 208: lw x1, 4(x2)
+00810113 // 20c: addi x2, x2, 8
+00550533 // 210: add x10, x10, x5
+00008067 // 214: sum_done: jalr x0, 0(x1)
+89ABCDEF // 218: constants: .word 0x89abcdef
