@@ -112,7 +112,7 @@ One subtraction per cycle, from registers: one carry chain and a 2:1 select per 
 
 | Item | Value |
 |---|---|
-| Current core alone: 60 MHz + 2.000 ns setup uncertainty, three place & route runs | Worst setup slack +2.297 / +2.712 / +3.492 ns. The worst path of each run is outside the mdu |
+| Current core alone: 60 MHz + 2.000 ns setup uncertainty, three place & route runs | Worst setup slack +2.847 / +3.185 / +3.390 ns. The worst path of each run is outside the mdu |
 | E11 alone: 60 MHz + 0.794 ns | +1.469 / +2.211 / +2.890 ns. The divider iteration was the worst path in the first run |
 | Divide setup with the negate in the first cycle (before the negate cycle) | forwarding -> 6-LUT magnitude ripple -> `mag*_q`: -1.894 / -1.487 / -0.236 ns against the same target |
 | Radix-4 iteration (before radix-2) | `r` -> three carry chains -> select -> `r`: -2.040 ns in one run, 68% of it wire |

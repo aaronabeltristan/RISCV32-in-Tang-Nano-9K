@@ -58,7 +58,7 @@
 <rect x="1180" y="200" width="22" height="480" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
 <path d="M1185,678 l6,-10 l6,10 z" fill="none" stroke="#7A5A8C"/>
 <text x="1191" y="176" font-family="Helvetica" font-size="12" fill="#5B3A78" text-anchor="middle" font-weight="bold">pr_mem_wb</text>
-<text x="1191" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">result, rd</text>
+<text x="1191" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">result, load, rd</text>
 <rect x="40" y="200" width="150" height="80" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="115.0" y="231.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">PC mux</text>
 <text x="115.0" y="246.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">PC + 4 | target (MEM)</text>
@@ -159,18 +159,18 @@
 <rect x="930" y="300" width="200" height="85" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1030.0" y="327.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">result</text>
 <text x="1030.0" y="342.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">OR of alu, link / slt, mdu,</text>
-<text x="1030.0" y="355.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">shift and load; each is 0</text>
-<text x="1030.0" y="368.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">when not used</text>
+<text x="1030.0" y="355.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">shift; each is 0 when</text>
+<text x="1030.0" y="368.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">not used</text>
 <rect x="930" y="430" width="200" height="65" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1030.0" y="460.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">lsu (MEM half)</text>
-<text x="1030.0" y="475.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit: lane, extend</text>
+<text x="1030.0" y="475.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit: lane, sign bit</text>
 <rect x="930" y="560" width="200" height="80" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
 <text x="1030.0" y="604.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">data memory</text>
 <polyline points="892,240 930,240" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1030,255 1030,300" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="892,342 930,342" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="1030,430 1030,385" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="1036" y="412" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">load data</text>
+<polyline points="1130,462 1180,462" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1134" y="455" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">load</text>
 <polyline points="1030,560 1030,495" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="1036" y="532" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">rdata</text>
 <polyline points="892,462 930,462" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -181,7 +181,7 @@
 <text x="725" y="694" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">data request (EX)</text>
 <rect x="1240" y="315" width="125" height="55" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="1302.5" y="340.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">regfile write</text>
-<text x="1302.5" y="355.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">rd &lt;= result</text>
+<text x="1302.5" y="355.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">result or load</text>
 <path d="M1246,367 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <polyline points="1202,342 1240,342" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="845,235 845,735 345,735 345,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -189,7 +189,7 @@
 <text x="600" y="729" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">alu result (1 ahead)</text>
 <polyline points="1155,342 1155,765 385,765 385,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="1155" cy="342" r="3" fill="#D97B00"/>
-<text x="920" y="759" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">MEM result (2 ahead), not byte / half loads</text>
+<text x="920" y="759" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">MEM result or LW word (2 ahead), not byte / half loads</text>
 <polyline points="1302,370 1302,795 425,795 425,635" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="425,795 268,795 268,455 290,455" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="425" cy="795" r="3" fill="#2E7D32"/>

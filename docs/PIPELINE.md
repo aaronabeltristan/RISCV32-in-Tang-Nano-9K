@@ -1,6 +1,6 @@
 # Pipeline of the current core
 
-**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.297 / +2.712 / +3.492 ns)
+**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.847 / +3.185 / +3.390 ns)
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
@@ -37,8 +37,8 @@ Parameter `RESET_ADDR` (default 0): address of the first instruction.
 | pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, final operands a / b, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
 | EX | `u_alu`, `u_blu`, `u_lsu`, `u_mdu`, `u_shifter_ex` | The four execution units side by side (see below) and the first half of a shift. The data request leaves here |
 | pr_ex_mem | `u_pr_ex_mem` | Instruction, ALU result, link (PC + 4; bit 0 holds the SLT result), MDU result, half-done shift, load size / sign and byte offset, redirect (`taken`, `target`), `reg_write`. The ALU, link, MDU and shift fields are 0 when their instruction is not in MEM |
-| MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension; second half of a shift; the result is the OR of all sources, because the unused ones are 0; a redirect drives the PC mux |
-| pr_mem_wb | `u_pr_mem_wb` | Result, `rd`, `reg_write` |
+| MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension; second half of a shift; the other results are joined by an OR, because the unused ones are 0; a redirect drives the PC mux |
+| pr_mem_wb | `u_pr_mem_wb` | Loaded data and its extension bits, result of everything else (each 0 when not used), `rd`, `reg_write` |
 | WB | `u_regfile` write port | Register file write; the same value goes to the operand muxes in ID |
 | all | `u_hazard_unit` | Operand sources, late-result stall, multiply / divide hold, flushes |
 

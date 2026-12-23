@@ -18,7 +18,12 @@ module load_unit_tb;
 
     localparam logic [2:0] LB = 3'b000, LH = 3'b001, LW = 3'b010, LBU = 3'b100, LHU = 3'b101;
 
-    load_unit dut (.*);
+    // load_unit gives the value without its extension bits; they are added here as
+    // in the core (pr_mem_wb and WB), so the checks see the complete value.
+    logic [31:0] part;
+    logic        sign;
+    load_unit dut (.funct3(funct3), .addr_lo(addr_lo), .rdata(rdata), .load_data(part), .sign(sign));
+    assign load_data = part | {{16{sign & ~funct3[1]}}, {8{sign & (funct3[1:0] == 2'b00)}}, 8'd0};
 
     // ---------- reference model ----------
     function automatic logic [31:0] ref_load(input logic [2:0] f3, input logic [1:0] lo,

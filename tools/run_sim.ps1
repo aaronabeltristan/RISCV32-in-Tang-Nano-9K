@@ -1,6 +1,6 @@
 # run_sim.ps1: compiles and runs one testbench, and logs the result
 #
-# Usage (from the repository root). Finds the testbench in core/sim.
+# Usage (from the repository root). Finds the testbench in core/sim or memory/sim.
 #   .\tools\run_sim.ps1 regfile_tb
 #   .\tools\run_sim.ps1 rv32_core_tb -Waves
 #   .\tools\run_sim.ps1 rv32_core_tb -Output core_test
@@ -21,7 +21,7 @@
 #   <name>: <n> checks, <e> errors      (mdu_div_tb, mdu_mul_tb)
 
 param(
-    # Testbench name (core/sim/<name>.sv, file list core/sim/<name>.f)
+    # Testbench name (<folder>/sim/<name>.sv, file list <folder>/sim/<name>.f)
     [Parameter(Mandatory=$true)]
     [string] $Testbench,
 
@@ -59,10 +59,10 @@ if ($LASTEXITCODE -eq 0 -and $g) {
 }
 
 # ---------- testbench and TEST number ----------
-$part = @("core" | Where-Object { Test-Path "$_/sim/${Testbench}.sv" })
+$part = @("core", "memory" | Where-Object { Test-Path "$_/sim/${Testbench}.sv" })
 $tb = "$part/sim/${Testbench}.sv"
 if (-not $part) {
-    Write-Host "Testbench Not Found: ${Testbench}.sv in core/sim" -ForegroundColor Red
+    Write-Host "Testbench Not Found: ${Testbench}.sv in core/sim or memory/sim" -ForegroundColor Red
     exit 1
 }
 Write-Host "Testbench Found: $tb" -ForegroundColor Green

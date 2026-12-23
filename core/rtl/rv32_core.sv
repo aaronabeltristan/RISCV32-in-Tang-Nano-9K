@@ -51,11 +51,12 @@
 //          mdu  a multiply takes two cycles, a divide stays here until the
 //               divider is done (5, or 13 / 21 / 29 / 37 cycles); its result
 //               goes into pr_ex_mem
-//   MEM  read data arrives; lsu load_unit; second half of a shift; the result
-//        (OR of all sources, each 0 when not used) goes into pr_mem_wb and, but
-//        for byte / halfword loads, to operand_mux; a redirect (taken, target
-//        from pr_ex_mem) drives the PC mux
-//   WB   register file write from pr_mem_wb; the same value goes to operand_mux
+//   MEM  read data arrives; lsu load_unit; second half of a shift; loaded data
+//        and the other results (OR of all sources, each 0 when not used) go into
+//        pr_mem_wb separately and, but for byte / halfword loads, to operand_mux;
+//        a redirect (taken, target from pr_ex_mem) drives the PC mux
+//   WB   the two are joined and the extension bits added; register file write;
+//        the same value goes to operand_mux
 //
 // Hazards (hazard_unit)
 //   forwarding  at the end of ID (operand_mux), so pr_id_ex holds the final
@@ -210,7 +211,12 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [31:0] mem_alu_res;
     logic        mem_reg_write;
     logic [4:0]  mem_rd;
-    logic [31:0] mem_load_data;
+    logic [31:0] mem_load_data;      // loaded value, upper bits 0 for a byte / halfword
+    logic        mem_load_sign;      // its extension bit
+    logic [31:0] wb_other;           // result of everything but loads
+    logic [31:0] wb_load;            // loaded value, 0 for other instructions
+    logic        wb_fill_1;          // extension of bits 15:8
+    logic        wb_fill_2;          // extension of bits 31:16
     logic [31:0] mem_mdu_res;        // pr_ex_mem: MDU result
     logic [31:0] mem_link;           // pr_ex_mem: PC + 4 of JAL / JALR; bit 0: slt / sltu
     logic [31:0] mem_sh_part;        // pr_ex_mem: shift value after the first half
@@ -225,7 +231,6 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [1:0]  mem_addr_lo;        // pr_ex_mem: load byte offset (lsu adder)
     logic        mem_taken;          // pr_ex_mem: redirect (drives the PC mux)
     logic [31:0] mem_target;         // pr_ex_mem: redirect target
-    logic [31:0] mem_result;
     logic        mem_rf_write;       // MEM instruction writes rd (to pr_mem_wb and forwarding)
 
     // ---------- WB ----------
@@ -521,7 +526,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .mem_op       (mem_lsu_op),
         .mem_addr_lo  (mem_addr_lo),
         .dmem_rdata   (dmem_rdata),
-        .load_data    (mem_load_data)
+        .load_data    (mem_load_data),
+        .load_sign    (mem_load_sign)
     );
 
     // multiply / divide unit next to the ALU: starts in EX from the
@@ -626,19 +632,25 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
 
     // result: every source is 0 unless its instruction is in MEM. mem_fwd and a
     // loaded word also go to the operand muxes in ID, the word by its own input;
-    // byte and halfword loads take the extra step of load_unit and are only
-    // written back.
+    // byte and halfword loads take the extra step of load_unit and are forwarded
+    // from WB.
     assign mem_fwd    = (mem_alu_res | mem_link | mem_mdu_res) | mem_sh_res;
-    assign mem_result = mem_fwd | (mem_load_data & {32{mem_load_w | mem_load_sub}});
 
     pr_mem_wb u_pr_mem_wb (
         .clk            (clk),
         .rst            (rst),
         .pipeline_flush (1'b0),
         .pipeline_stall (1'b0),
-        .mem_result     (mem_result),
+        .mem_fwd        (mem_fwd),
+        .mem_load_data  (mem_load_data),
+        .mem_load_sign  (mem_load_sign),
+        .mem_is_load    (mem_load_w | mem_load_sub),
+        .mem_load_size  (mem_lsu_op[1:0]),
         .mem_rd         (mem_rd),
-        .wb_result      (wb_result),
+        .wb_other       (wb_other),
+        .wb_load        (wb_load),
+        .wb_fill_1      (wb_fill_1),
+        .wb_fill_2      (wb_fill_2),
         .wb_rd          (wb_rd),
         .mem_reg_write  (mem_rf_write),
         .wb_reg_write   (wb_reg_write),
@@ -649,6 +661,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // =====================================================================
     // WB
     // =====================================================================
+    // loaded value or other result (one of them is 0), and the extension bits
+    assign wb_result   = wb_other | wb_load | {{16{wb_fill_2}}, {8{wb_fill_1}}, 8'd0};
     assign wb_rf_write = wb_reg_write & ~rst;
 
     // =====================================================================

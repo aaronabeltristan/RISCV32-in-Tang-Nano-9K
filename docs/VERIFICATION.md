@@ -10,13 +10,17 @@
 | `imm_generator_tb.sv` | imm_generator | All five formats | PASS, 5,017 checks |
 | `regfile_tb.sv` | regfile | Writes, reads, x0 | PASS |
 | `store_unit_tb.sv` | store_unit | Every size, offset, many values | PASS, ~25,640 checks |
-| `load_unit_tb.sv` | load_unit | Every load type and offset | PASS, ~10,029 checks |
+| `load_unit_tb.sv` | load_unit | Every load type and offset; the extension is added in the testbench as in WB | PASS, ~10,029 checks |
 | `mdu_div_tb.sv` | mdu, divider | DIV / DIVU / REM / REMU, back to back: 15 dividends across the byte boundaries x 11 divisors x 4 operations, plus 4,000 random signed pairs; result and exact cycle count in EX (5, 13, 21, 29 or 37) against a reference model; dividends around +/- powers of two; rs1 / rs2 change during the hold | PASS, 13,160 checks |
 | `mdu_mul_tb.sv` | mdu | MUL / MULH / MULHSU / MULHU back to back: every pair of 12 edge values x 4 operations, then 6,000 random multiplies and divides mixed; result against a 64-bit reference, exactly 2 cycles in EX (divides: 5 to 37), rs1 / rs2 changed after the setup cycle | PASS, 13,152 checks |
 | `divider_equiv_tb.sv` | divider | Side by side with the previous divider (`divider_ref.sv`): `busy`, `done`, quotient, remainder compared every cycle; early cases, byte boundaries, random pairs, back to back, reset during a divide | PASS, 207,545 checks |
 | `branch_tb.sv` | uop_decoder, alu, blu | `taken`, target select and SLT / SLTU for every branch, jump and other instruction against a reference | PASS, 1,984,752 checks |
 
 Run: `.\tools\run_sim.ps1 <name>_tb`.
+
+**Memory:** `main_memory_tb` compares both ports with a model: byte writes, reads, hold of the instruction word. PASS, 104,098 checks; two faults put in on purpose are found. Run: `.\tools\run_sim.ps1 main_memory_tb`.
+
+**Core with the memory:** 30 random programs with code and data in one `main_memory` gave the same results as the Python model.
 
 **Extra check of the current core:** 60 random RV32IM programs gave the same results as an independent Python model of the instruction set. The model and the programs are not in the repository.
 

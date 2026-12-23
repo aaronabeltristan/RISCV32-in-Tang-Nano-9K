@@ -2,6 +2,13 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: shared memory
+
+- New `memory/`: `dpbram` (dual-port block RAM) and `main_memory` (8 KB for code and data, one byte per block RAM), with a testbench.
+- `pr_mem_wb` keeps loaded data apart from the other results, and the sign extension is added in WB. Same cycle counts.
+- Worst setup slack at 60 MHz, 2.000 ns uncertainty: core alone +2.847 / +3.185 / +3.390 ns, core + memory +2.295 / +2.298 / +2.573 ns. Placement rules in [docs/TIMING.md](docs/TIMING.md#repeat-the-measurement).
+- `run_sim.ps1` also finds testbenches in `memory/sim`.
+
 ## 2026-12-24: one job per file
 
 - `pr_if_id` split: `early_decode` (operand kinds, immediate format, late flag) and `operand_match` (register number matches) are modules of their own; `pr_if_id` only holds registers. The circuit is the same: proven equivalent to the old module, same cycle counts.

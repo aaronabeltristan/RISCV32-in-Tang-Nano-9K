@@ -255,41 +255,36 @@
 <rect x="1530" y="610" width="145" height="80" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1602.5" y="641.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">lsu (MEM half)</text>
 <text x="1602.5" y="656.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit:</text>
-<text x="1602.5" y="669.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">lane, extend</text>
+<text x="1602.5" y="669.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">lane, sign bit</text>
 <rect x="1718" y="255" width="62" height="310" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1749.0" y="394.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">OR</text>
 <text x="1749.0" y="409.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">fields are</text>
 <text x="1749.0" y="422.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">0 when</text>
 <text x="1749.0" y="435.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">not used</text>
-<rect x="1815" y="380" width="58" height="300" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="1844.0" y="508.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">OR</text>
-<text x="1844.0" y="523.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load only</text>
-<text x="1844.0" y="536.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">if load_w</text>
-<text x="1844.0" y="549.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">or</text>
-<text x="1844.0" y="562.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_sub</text>
 <polyline points="1477,283 1718,283" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,428 1718,428" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,520 1530,520" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1675,520 1718,520" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,735 1700,735 1700,548 1718,548" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,635 1530,635" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
-<polyline points="1675,650 1815,650" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="1780,400 1815,400" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="1873,520 1900,520" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1675,640 1900,640" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1675,672 1900,672" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<polyline points="1780,400 1900,400" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1797,400 1797,1032 581,1032 581,296 670,296" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="1797" cy="400" r="3" fill="#D97B00"/>
 <polyline points="1600,1140 1600,690" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1600,1048 594,1048 594,320 670,320" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="1600" cy="1048" r="3" fill="#D97B00"/>
 <polyline points="1477,852 1900,852" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="1975" y="485" width="165" height="70" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="2057.5" y="511.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">register write</text>
-<text x="2057.5" y="526.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_rf_write =</text>
-<text x="2057.5" y="539.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_reg_write &amp; ~rst</text>
-<polyline points="1922,520 1975,520" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="1922,852 2057,852 2057,555" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="1953,520 1953,1064 607,1064 607,344 670,344" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
-<circle cx="1953" cy="520" r="3" fill="#2E7D32"/>
+<rect x="1975" y="478" width="165" height="84" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="2057.5" y="504.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">OR, register write</text>
+<text x="2057.5" y="519.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_other | wb_load |</text>
+<text x="2057.5" y="532.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">extension (wb_fill)</text>
+<text x="2057.5" y="545.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_rf_write</text>
+<polyline points="1922,492 1975,492" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1922,508 1975,508" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1922,852 2057,852 2057,562" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1975,545 1953,545 1953,1064 607,1064 607,344 670,344" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="607,1064 545,1064 545,485 535,485" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="607" cy="1064" r="3" fill="#2E7D32"/>
 <polyline points="555,538 670,538" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -304,7 +299,7 @@
 <circle cx="607" cy="634" r="3" fill="#2E7D32"/>
 <rect x="1300" y="1140" width="460" height="55" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
 <text x="1530.0" y="1171.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">data memory</text>
-<text x="1812" y="1180" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">mem_result = both ORs, into pr_mem_wb</text>
+<text x="1812" y="1180" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">loaded data and other results have their own registers</text>
 <text x="1812" y="1195" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">mem_sh_res = output of shifter_mem</text>
 <text x="1812" y="1210" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">instruction_en = rst or ~stall_pc</text>
 <text x="40" y="1150" font-family="Helvetica" font-size="12" fill="#000" text-anchor="start" font-weight="bold">Stalls and flushes from hazard_unit</text>
@@ -399,12 +394,15 @@
 <text x="1500" y="478" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_sh_part, _fill, _amt0, _left</text>
 <text x="1502" y="730" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_mdu_res</text>
 <text x="1500" y="603" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_lsu_op, mem_addr_lo</text>
-<text x="1706" y="644" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_load_data</text>
-<text x="1782" y="372" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_fwd</text>
+<text x="1712" y="634" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_load_data</text>
+<text x="1712" y="666" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_load_sign</text>
+<text x="1812" y="394" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_fwd</text>
 <text x="1606" y="905" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">dmem_rdata</text>
 <text x="1502" y="847" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_instruction (rd), mem_rf_write</text>
-<text x="1930" y="478" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_result</text>
-<text x="1945" y="847" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_rd, wb_reg_write</text>
+<text x="1927" y="440" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_other,</text>
+<text x="1927" y="453" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_load, wb_fill</text>
+<text x="1960" y="847" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_rd, wb_reg_write</text>
+<text x="1960" y="600" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_result</text>
 <text x="900" y="997" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_sum: 1 ahead, add / subtract (ex_alu_op[0] = 1)</text>
 <text x="900" y="1013" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_logic: 1 ahead, and / or / xor</text>
 <text x="900" y="1029" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_fwd: 2 ahead, all but loads</text>

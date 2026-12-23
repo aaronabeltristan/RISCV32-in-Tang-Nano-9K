@@ -1,20 +1,24 @@
 # Timing of the core at 60 MHz
 
-**Result:** at least +2.2 ns of worst setup slack in each of the three place & route runs, with 2.000 ns setup uncertainty. 0 setup and 0 hold violations, TNS 0. RTL: the current one, with `early_decode` and `operand_match` as own modules.
+**Result:** with 2.000 ns setup uncertainty, every place & route run has at least +2.8 ns of worst setup slack for the core alone, and at least +2.2 ns with 8 KB of block RAM. 0 setup and 0 hold violations, TNS 0.
 
-| | Before (E11, `bc7aa3a`) p0r0 | p1r0 | p1r1 | Now p0r0 | p1r0 | p1r1 |
-|---|---|---|---|---|---|---|
-| Worst setup slack (ns) | -0.430 | +0.275 | +2.109 | **+2.297** | **+2.712** | **+3.492** |
-| Setup violations | 3 | 0 | 0 | 0 | 0 | 0 |
-| Fmax, uncertainty included (MHz) | - | - | - | 69.592 | 71.662 | 75.905 |
+| Worst setup slack (ns) | p0r0 | p1r0 | p1r1 |
+|---|---|---|---|
+| E11 (`bc7aa3a`), core alone, no placement rules | -0.430 | +0.275 | +2.109 |
+| **Core alone** | **+2.847** | **+3.185** | **+3.390** |
+| **Core + `main_memory` (8 KB)** | **+2.295** | **+2.298** | **+2.573** |
 
-p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1. Worst hold slack now: +0.534 ns. "Before" is measured with the same 2.000 ns uncertainty, but without the placement rules below.
+p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1.
 
-| Resources (harness included) | Before | Now |
+| | Core alone | Core + memory |
 |---|---|---|
-| Logic | 2,354 | 2,167 (1,698 LUT, 277 ALU, 32 RAM16) |
-| Registers | 901 | 947 |
-| DSP / block RAM | 1 MULT36X36 / 0 | 1 MULT36X36 / 0 |
+| Fmax, uncertainty included (MHz) | 72.363 / 74.176 / 75.322 | 69.582 / 69.597 / 70.952 |
+| Worst hold slack (ns) | +0.536 | +0.708 |
+| Logic, harness included | 2,178 (1,709 LUT, 277 ALU, 32 RAM16) | 2,217 (1,748 LUT, 277 ALU, 32 RAM16) |
+| Registers | 981 | 950 |
+| DSP / block RAM | 1 MULT36X36 / 0 | 1 MULT36X36 / 4 |
+
+The harness around the core differs between the two, so their sizes cannot be subtracted.
 
 ## What changed
 
@@ -32,28 +36,37 @@ p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1. Worst hold slack now: +0.5
 
 The five stages, the memory interface and the 3-cycle branch penalty are unchanged. The cost in cycles is in [PIPELINE.md](PIPELINE.md#hazard-unit), the steps with their numbers in [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md#stage-6-forwarding-at-the-end-of-id).
 
+## Adding the memory
+
+A block RAM gives its data about 3.5 ns after the clock edge, a register after 0.5 ns. With the memory connected, the paths behind it became the longest: load data to the operands and to `pr_mem_wb`, and the instruction to the register number compares.
+
+| Step (core + 8 KB, 2.000 ns uncertainty) | p0r0 | p1r0 | p1r1 |
+|---|---|---|---|
+| 1. Before | +1.632 | +1.893 | +2.146 |
+| 2. Loaded data gets its own register in `pr_mem_wb`; the sign extension is added in WB | +1.264 | +2.421 | +2.988 |
+| 3. Block RAMs placed near the logic that uses them | **+2.295** | **+2.298** | **+2.573** |
+
+**Why step 2 helps:** the loaded word no longer passes the select between load and other results, and the sign bit no longer drives 24 bits, before the register. No cycle is added.
+
+**Why step 3 matters:** most of the delay is wire. With the same four sites, exchanging bytes 0 and 3 changed the weakest run from +2.295 to +0.119 ns.
+
+Tried and rejected: byte select moved to WB, a second base register for the address, other orders in `operand_mux`. They made other paths longer. Not forwarding LW from MEM also reached +2.0 ns, but costs a stall.
+
 ## Longest paths now
 
-| Run | Slack | Path |
-|---|---|---|
-| p0r0 | +2.297 | `rd` of the instruction in ID -> register number compare -> match flag in `operand_match` |
-| p1r0 | +2.712 | `ex_b` -> compare -> branch decision -> `pr_ex_mem` |
-| p1r1 | +3.492 | `ex_b` -> first half of a shift -> `pr_ex_mem` |
-
-## The same circuit in other files
-
-| RTL (core alone, same rules) | p0r0 | p1r0 | p1r1 |
+| Build | Run | Slack | Path |
 |---|---|---|---|
-| `e9bd5a9`: decode and compares inside `pr_if_id` | +2.615 | +2.907 | +3.307 |
-| Now: `early_decode`, `operand_match`, `pr_if_id` | +2.297 | +2.712 | +3.492 |
-
-The circuit is proven equivalent and the size differs by one LUT. New module names give the tool a different start, so the logic is placed differently: differences of a few tenths of a ns between two builds say nothing about the design.
+| Core alone | p0r0 | +2.847 | `rs1` number -> register file -> operand choice -> `ex_a` |
+| Core alone | p1r0 | +3.185 | `ex_b` -> first half of a shift -> `pr_ex_mem` |
+| Core alone | p1r1 | +3.390 | "rs2 is used" flag -> operand choice -> `ex_b` |
+| With memory | p0r0, p1r0 | +2.295, +2.298 | `ex_b` -> compare -> branch decision -> `pr_ex_mem` |
+| With memory | p1r1 | +2.573 | Loaded byte 3 -> operand choice -> `ex_a` |
 
 ## Limits
 
-- **The result needs the placement rules.** Without them `e9bd5a9` has +1.341 / +1.742 / +1.784 ns. With the rules moved to other columns, 4 of 5 positions reached +2.0 ns in all three runs. The current RTL was measured in two positions, and both did.
-- **It is the core alone.** With one 8 KB block RAM connected for code and data, the same RTL has +1.588 / +1.062 / +2.418 ns (`e9bd5a9`: +1.535 / +1.684 / +2.429): it meets timing, with less to spare. The block RAM gives its data late in the cycle; the longest paths go from there to the register number compares in IF and to the operands.
-- Any RTL change needs new runs.
+- **The results need the placement rules, and hold for exactly this RTL.** Other placements of the same circuit give other numbers: the core alone in a narrower window (columns 10-37) has only +1.589 / +1.909 / +2.424 ns, and of the 13 placements tried for this RTL with the memory, 2 reached +2.0 ns in all three runs. All 13 met timing.
+- Any RTL change, and anything connected to the core, needs new runs. Expect the placement to be searched again.
+- No peripherals are included.
 - This core has not run on the FPGA. A clean report is not the last check: see [mdu.md](design/mdu.md#multiply).
 
 ## Repeat the measurement
@@ -86,6 +99,15 @@ The second part puts the 32 register file cells side by side, one line per cell.
 ```
 INS_LOC "u_core/u_regfile/gpr_gpr_<p>_<k>_s"  R14C<column>;
 INS_LOC "u_core/u_regfile/gpr_gpr_<p>_<k>_s0" R15C<column>;
+```
+
+With the memory, a third part fixes the four block RAMs (`u_memory` is the instance name of `main_memory`):
+
+```
+INS_LOC "u_memory/u_byte0/mem_mem_0_0_s" BSRAM_R10[5];
+INS_LOC "u_memory/u_byte1/mem_mem_0_0_s" BSRAM_R10[7];
+INS_LOC "u_memory/u_byte2/mem_mem_0_0_s" BSRAM_R10[6];
+INS_LOC "u_memory/u_byte3/mem_mem_0_0_s" BSRAM_R10[8];
 ```
 
 Then one synthesis and three place & route runs with place / route options 0/0, 1/0 and 1/1. All three must have 0 setup and 0 hold violations.

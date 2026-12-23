@@ -9,7 +9,7 @@
 | `lsu` | EX, MEM | Wrapper with two halves and no registers of its own |
 | `pc_adder` (`u_addr_adder`) | EX | Address rs1 + imm |
 | `store_unit` | EX | SB/SH/SW -> lane-placed write data and byte enables |
-| `load_unit` | MEM | LB/LH/LW/LBU/LHU -> selected bytes, sign- or zero-extended |
+| `load_unit` | MEM | LB/LH/LW/LBU/LHU -> selected bytes and the extension bit; the extension itself is added in WB |
 
 The two halves work in different stages: a store's request leaves EX; a load's data arrives in MEM. The load's size, sign and byte offset travel to MEM in `pr_ex_mem` (`lsu_op[2:0]`, `addr_lo`).
 
@@ -27,7 +27,8 @@ The two halves work in different stages: a store's request leaves EX; a load's d
 | `addr_lo` | out | 2 | EX: byte offset, to `pr_ex_mem` |
 | `mem_op`, `mem_addr_lo` | in | 3, 2 | MEM: size / sign and byte offset of the load (from `pr_ex_mem`) |
 | `dmem_rdata` | in | 32 | MEM: word read, one cycle after the request |
-| `load_data` | out | 32 | MEM: selected and extended load value |
+| `load_data` | out | 32 | MEM: selected load value, bits above it 0 |
+| `load_sign` | out | 1 | MEM: its extension bit; `pr_mem_wb` keeps it and WB fills the upper bits |
 
 A store is complete when its request leaves EX. A load or store on the wrong path (in EX while a redirect is in MEM) has `valid` = 0, so it sends no request.
 

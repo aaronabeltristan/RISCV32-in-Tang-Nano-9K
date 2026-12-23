@@ -14,6 +14,7 @@ From the first module to the current core, with what each step gave. Numbers bef
 | 22 Dec | **Stage 4:** 60 MHz | `f06f74e` |
 | 23 Dec | **Stage 5:** timing closure, E11 | `bc7aa3a` |
 | 23 Dec | **Stage 6:** forwarding at the end of ID | `e9bd5a9` |
+| 24 Dec | **Stage 7:** shared memory | - |
 
 ## Use an older version
 
@@ -147,3 +148,15 @@ Lessons:
 - A stricter clock constraint did not make the tool find a better result.
 
 **Follow-up (24 Dec):** the decode and the compares done in IF first sat inside `pr_if_id`, which hid them behind the name of a register. They are now `early_decode` and `operand_match`. The circuit is the same; the slack is +2.297 / +2.712 / +3.492 ns, because the tool places it differently.
+
+## Stage 7: shared memory
+
+**Goal:** the core with its memory at +2.0 ns in all three runs, not only the core alone.
+
+**Problem:** a block RAM answers about 3 ns later than a register, so everything behind it has less time.
+
+**Idea:** register the loaded data directly, finish it in WB, and place the block RAMs next to the logic that waits for them.
+
+**Result:** +2.295 / +2.298 / +2.573 ns with 8 KB of memory, and no extra cycle. The steps are in [TIMING.md](TIMING.md#adding-the-memory).
+
+Lesson: moving work to another stage only helps if that stage has time to spare. The first attempts moved too much into WB and were worse than doing nothing.

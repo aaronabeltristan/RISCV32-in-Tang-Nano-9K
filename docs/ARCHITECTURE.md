@@ -4,7 +4,7 @@ How the core changed from version to version. The current core in detail: [PIPEL
 
 | | 1. Single-cycle | 2. Four stages | 3. Five stages, first | 4. Five stages, 60 MHz | 5. E11 | 6. Current |
 |---|---|---|---|---|---|---|
-| Commit on `main` | `e71a057` | `8b4d353` | `1834cc1` | `f06f74e` | `bc7aa3a` | `e9bd5a9`, then `pr_if_id` split |
+| Commit on `main` | `e71a057` | `8b4d353` | `1834cc1` | `f06f74e` | `bc7aa3a` | `e9bd5a9` and later |
 | ISA | RV32I | RV32IM | RV32IM | RV32IM | RV32IM | RV32IM |
 | Stages | 1 | IF ID EX MEM | IF ID EX MEM WB | Same | Same | Same |
 | Core module | `rv32i_core` | `rv32_core` | `rv32_core` | `rv32_core` | `rv32_core` | `rv32_core` |
@@ -15,7 +15,7 @@ How the core changed from version to version. The current core in detail: [PIPEL
 | Multiply, cycles in EX | - | 1 | 1 | 2 | 2 | 2 |
 | Divide, cycles in EX | - | 3 to 19, radix-4 | Same | 4 to 36, radix-2 | Same | 5 to 37, radix-2 |
 | CPI, official tests | 1 | 1.10 | Not recorded | 1.150 | 1.150 | 1.158 |
-| Timing | 17.40 MHz | 52.89 MHz | 51.52 MHz | +0.924 / +1.015 / +1.157 ns at 60 MHz | +1.469 / +2.211 / +2.890 ns at 60 MHz | +2.297 / +2.712 / +3.492 ns at 60 MHz, 2.000 ns uncertainty |
+| Timing | 17.40 MHz | 52.89 MHz | 51.52 MHz | +0.924 / +1.015 / +1.157 ns at 60 MHz | +1.469 / +2.211 / +2.890 ns at 60 MHz | +2.847 / +3.185 / +3.390 ns at 60 MHz, 2.000 ns uncertainty |
 
 - **The M extension came before the fifth stage.** There is no 5-stage version with RV32I only. The last RV32I-only core has 4 stages: commit `051215e`.
 - **Timing:** versions 1 to 4 were measured in a test design with memory around the core. Versions 5 and 6 are the core alone. Version 5 was measured with 0.794 ns uncertainty; with the 2.000 ns of version 6 it has -0.430 / +0.275 / +2.109 ns.

@@ -116,12 +116,12 @@ module rv32_core_tb;
         end
     endgenerate
 
-    // ---------- trace: EX redirect / store and MEM register write at each rising edge ----------
+    // ---------- trace: EX redirect / store and WB register write at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  IF_PC=%h  EX_PC=%h  EX_instr=%h  MEM_taken=%b  byte_en=%b  stall=%b  |  MEM_instr=%h  reg_write=%b  rd=x%0d  result=%h",
+        $display("t=%0t  IF_PC=%h  EX_PC=%h  EX_instr=%h  MEM_taken=%b  byte_en=%b  stall=%b  |  MEM_instr=%h  WB: reg_write=%b  rd=x%0d  result=%h",
                  $time, pc_current, dut.ex_pc, dut.ex_instruction,
                  dut.mem_taken, dmem_byte_en, dut.stall_pc,
-                 dut.mem_instruction, dut.mem_rf_write, dut.mem_rd, dut.mem_result);
+                 dut.mem_instruction, dut.wb_rf_write, dut.wb_rd, dut.wb_result);
 
 
     // ---------- invariants of the redirect from MEM ----------

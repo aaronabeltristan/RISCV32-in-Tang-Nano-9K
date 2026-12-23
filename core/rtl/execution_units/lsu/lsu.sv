@@ -29,7 +29,8 @@
 //   mem_op        in   3   {unsigned, size[1:0]} of the load (pr_ex_mem)
 //   mem_addr_lo   in   2   byte offset of the load (pr_ex_mem, from addr_lo)
 //   dmem_rdata    in  32   word read, one cycle after the request
-//   load_data     out 32   selected and extended load value (to write-back)
+//   load_data     out 32   selected load value, extension bits still 0 (to pr_mem_wb)
+//   load_sign     out  1   its extension bit
 // =============================================================================
 module lsu (
     input  logic        rst,
@@ -50,7 +51,8 @@ module lsu (
     input  logic [2:0]  mem_op,
     input  logic [1:0]  mem_addr_lo,
     input  logic [31:0] dmem_rdata,
-    output logic [31:0] load_data
+    output logic [31:0] load_data,
+    output logic        load_sign
 );
 
     // ---------- EX ----------
@@ -82,7 +84,8 @@ module lsu (
         .funct3    (mem_op),
         .addr_lo   (mem_addr_lo),
         .rdata     (dmem_rdata),
-        .load_data (load_data)
+        .load_data (load_data),
+        .sign      (load_sign)
     );
 
 endmodule
