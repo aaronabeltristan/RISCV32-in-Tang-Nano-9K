@@ -17,13 +17,10 @@
 //                         by synthesis)
 //   pc               32   for PC + imm and PC + 4
 //   imm32            32   immediate: lsu / blu adders, PC + imm
-//   a                32   operand a: rs1 (register file, after the WB bypass),
-//                         or PC (AUIPC), or 0 (LUI)
-//   b                32   operand b: rs2 (register file, after the WB bypass),
-//                         or imm (I-type, LUI, AUIPC)
-//   fwd_a, fwd_b      2   forwarding select for a / b, used by F1 / F2 in EX:
-//                         00 = the field, 01 = pr_ex_mem alu_res, 10 =
-//                         pr_ex_mem mdu_res, 11 = pr_mem_wb result
+//   a                32   final operand a: rs1 (after forwarding, see
+//                         operand_mux), or PC (AUIPC), or 0 (LUI)
+//   b                32   final operand b: rs2 (after forwarding), or imm
+//                         (I-type, LUI, AUIPC)
 //   alu_op           10   decoded ALU control, see alu_ctrl.sv
 //   lsu_op            4   {store, unsigned, size[1:0]}
 //   mdu_op            3   mdu operation (funct3)
@@ -38,7 +35,7 @@
 // which gates the lsu strobes and starts the mdu; blu_op, which drives taken
 // directly; reg_write; result_src) plus the opcode bits of the instruction
 // (opcode 0000000 decodes to nothing and is never mistaken for ECALL); the
-// data fields and alu_op / lsu_op / mdu_op / fwd_* keep loading, their values
+// data fields and alu_op / lsu_op / mdu_op keep loading, their values
 // are not used by a bubble. This keeps the flush (redirect or load-use) on
 // 23 flip-flops instead of all of them. Else if not stall -> load.
 // =============================================================================
@@ -52,10 +49,8 @@ module pr_id_ex (
     input  logic [31:0] id_instruction,
     input  logic [31:0] id_pc,
     input  logic [31:0] id_imm32,
-    input  logic [31:0] id_a,           // operands chosen in ID (forwarded in EX)
+    input  logic [31:0] id_a,           // final operands, forwarding included
     input  logic [31:0] id_b,
-    input  logic [1:0]  id_fwd_a,       // forwarding selects, computed in ID
-    input  logic [1:0]  id_fwd_b,
     input  logic [9:0]  id_alu_op,      // unit operations (used only with their unit bit)
     input  logic [3:0]  id_lsu_op,
     input  logic [2:0]  id_mdu_op,
@@ -64,9 +59,8 @@ module pr_id_ex (
     output logic [31:0] ex_imm32,
     output logic [31:0] ex_a,
     output logic [31:0] ex_b,
-    output logic [1:0]  ex_fwd_a,
-    output logic [1:0]  ex_fwd_b,
     output logic [9:0]  ex_alu_op,
+    output logic        ex_sh_left /* synthesis syn_preserve=1 */,  // second copy of ex_alu_op[3], for the shifter
     output logic [3:0]  ex_lsu_op,
     output logic [2:0]  ex_mdu_op,
 
@@ -75,10 +69,14 @@ module pr_id_ex (
     input  logic [3:0]  id_blu_op,
     input  logic        id_reg_write,
     input  logic [1:0]  id_result_src,
+    input  logic        id_fwd_ok,        // writes a register other than x0
+    input  logic        id_late_ok,       // the same, and the result is late (load or shift)
     output logic [4:0]  ex_unit,
     output logic [3:0]  ex_blu_op,
     output logic        ex_reg_write,
-    output logic [1:0]  ex_result_src
+    output logic [1:0]  ex_result_src,
+    output logic        ex_fwd_ok,
+    output logic        ex_late_ok
 );
     localparam logic [31:0] NOP = 32'h0000_0013; // addi x0, x0, 0
 
@@ -92,9 +90,8 @@ module pr_id_ex (
             ex_imm32             <= 32'd0;
             ex_a                 <= 32'd0;
             ex_b                 <= 32'd0;
-            ex_fwd_a             <= 2'b00;
-            ex_fwd_b             <= 2'b00;
             ex_alu_op            <= 10'd0;
+            ex_sh_left           <= 1'b0;
             ex_lsu_op            <= 4'd0;
             ex_mdu_op            <= 3'd0;
         end else if (!pipeline_stall) begin
@@ -103,9 +100,8 @@ module pr_id_ex (
             ex_imm32             <= id_imm32;
             ex_a                 <= id_a;
             ex_b                 <= id_b;
-            ex_fwd_a             <= id_fwd_a;
-            ex_fwd_b             <= id_fwd_b;
             ex_alu_op            <= id_alu_op;
+            ex_sh_left           <= id_alu_op[3];
             ex_lsu_op            <= id_lsu_op;
             ex_mdu_op            <= id_mdu_op;
         end
@@ -121,18 +117,24 @@ module pr_id_ex (
             ex_blu_op            <= 4'd0;
             ex_reg_write         <= 1'b0;
             ex_result_src        <= 2'b00;
+            ex_fwd_ok            <= 1'b0;
+            ex_late_ok           <= 1'b0;
         end else if (pipeline_flush) begin
             ex_instruction[6:0]  <= 7'd0;
             ex_unit              <= 5'd0;
             ex_blu_op            <= 4'd0;
             ex_reg_write         <= 1'b0;
             ex_result_src        <= 2'b00;
+            ex_fwd_ok            <= 1'b0;
+            ex_late_ok           <= 1'b0;
         end else if (!pipeline_stall) begin
             ex_instruction[6:0]  <= id_instruction[6:0];
             ex_unit              <= id_unit;
             ex_blu_op            <= id_blu_op;
             ex_reg_write         <= id_reg_write;
             ex_result_src        <= id_result_src;
+            ex_fwd_ok            <= id_fwd_ok;
+            ex_late_ok           <= id_late_ok;
         end
     end
 endmodule

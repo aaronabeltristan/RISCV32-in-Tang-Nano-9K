@@ -19,9 +19,9 @@
 //
 // Ports
 //   op            in   4   blu_op (from pr_id_ex): [2:0] see branch_logic, [3] JALR
-//   rs1, rs2      in  32   forwarded operands (F1 / F2 outputs)
-//   lt            in   1   rs1 < rs2, signed or unsigned (from the ALU, which gets
-//                          the same operands)
+//   rs1, rs2      in  32   operands a and b from pr_id_ex
+//   borrow, lt_same, lt_sign  in 1 each   rs1 < rs2 in three parts, signed or
+//                         unsigned (from the ALU, see alu.sv)
 //   pc            in  32   PC of the instruction in EX
 //   imm           in  32   immediate (B, J or I format)
 //   taken         out  1   redirect: branch taken, JAL or JALR (registered in
@@ -41,7 +41,9 @@ module blu (
     input  logic [3:0]  op,
     input  logic [31:0] rs1,
     input  logic [31:0] rs2,
-    input  logic        lt,
+    input  logic        borrow,        // less-than of rs1, rs2 in three parts (from the alu)
+    input  logic        lt_same,
+    input  logic        lt_sign,
     input  logic [31:0] pc,
     input  logic [31:0] imm,
 
@@ -68,7 +70,9 @@ module blu (
         .op    (op[2:0]),
         .ne_lo (ne_lo),
         .ne_hi (ne_hi),
-        .lt    (lt),
+        .borrow  (borrow),
+        .lt_same (lt_same),
+        .lt_sign (lt_sign),
         .taken (taken)
     );
 

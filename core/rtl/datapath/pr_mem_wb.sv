@@ -6,8 +6,8 @@
 // -----------------------------------------------------------------------------
 // Pipeline register between MEM and WB. Holds the result chosen in MEM (ALU
 // result, link, load data or MDU result) with its destination register; WB
-// writes the register file from here, and the same value is forwarded to EX
-// (2 back) and to the bypass mux in ID (register file write-through).
+// writes the register file from here, and the same value goes to
+// operand_mux in ID.
 //
 // Ports (each mem_<x> input has a wb_<x> output)
 //   clk              in   1   clock
@@ -35,7 +35,9 @@ module pr_mem_wb (
 
     // controls
     input  logic        mem_reg_write,
-    output logic        wb_reg_write
+    input  logic        mem_fwd_ok,       // writes a register other than x0
+    output logic        wb_reg_write,
+    output logic        wb_fwd_ok
 );
 
     // A bubble clears the register write; rd and result are cleared too, so a
@@ -45,10 +47,12 @@ module pr_mem_wb (
             wb_result    <= 32'd0;
             wb_rd        <= 5'd0;
             wb_reg_write <= 1'b0;
+            wb_fwd_ok    <= 1'b0;
         end else if (!pipeline_stall) begin
             wb_result    <= mem_result;
             wb_rd        <= mem_rd;
             wb_reg_write <= mem_reg_write;
+            wb_fwd_ok    <= mem_fwd_ok;
         end
     end
 endmodule

@@ -27,6 +27,8 @@ module alu_tb;
                            SLL = 4'b0111, SRL = 4'b1000, SRA = 4'b1001;
 
     alu_ctrl u_ctl (.alu_op(alu_op), .alu_ctl(alu_ctl));
+    logic [31:0] sum, logic_out;                // parts of the result, checked through out and lt
+    logic        borrow, lt_same, lt_sign;
     alu dut (.*);
     shifter u_sh (.a(A), .shamt(B[4:0]), .op_sll(alu_ctl[3]), .op_sra(alu_ctl[9]), .y(sh_y));
 

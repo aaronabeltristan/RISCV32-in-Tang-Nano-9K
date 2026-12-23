@@ -4,108 +4,129 @@
 // Module : pr_ex_mem
 // File   : core/rtl/datapath/pr_ex_mem.sv
 // -----------------------------------------------------------------------------
-// Pipeline register between EX and MEM. The data memory request (address,
-// store data, strobes) leaves directly from EX and is captured by the data
-// memory at the same edge, so it is not carried here.
+// Pipeline register between EX and MEM.
 //
-// Ports (each ex_<x> input has a mem_<x> output)
-//   clk              in   1   clock
-//   rst              in   1   synchronous reset, active high
-//   pipeline_flush   in   1   1 = load a bubble (divide holds EX, or redirect:
-//                             the instruction in EX is wrong-path)
-//   pipeline_stall   in   1   1 = hold (tied 0 for now)
-//   instruction      32   rd = [11:7] for the write; the rest is kept for the
-//                         simulation view (unread bits are removed by synthesis)
-//   alu_res          32   ALU result
-//   pc_plus4         32   JAL / JALR link value
-//   mdu_res          32   multiply / divide result (forwarded to EX from here)
-//   lsu_op            3   {unsigned, size[1:0]} of a load, for load_unit
-//   addr_lo           2   byte offset of the load address (lsu adder)
-//   target           32   redirect target (blu)
-//   sh_a             32   shift: value to shift (F1 output)
-//   sh_amt            5   shift: amount (F2 output, bits [4:0])
-//   sh_op             2   shift: {sll, sra}
-//   is_shift          1   shift instruction: MEM uses the shifter result
-//   taken             1   redirect (blu): the PC mux takes target in MEM
-//   reg_write         1   write rd
-//   result_src        2   00 ALU, 01 load, 10 PC + 4, 11 MDU
+// Results: one field per source. A field is 0 unless its instruction is in MEM,
+// so MEM combines them with an OR and needs no select:
+//   alu_res   add / subtract / logic, LUI, AUIPC
+//   link      JAL / JALR: PC + 4 (bit 0 is always 0 there); slt / sltu: bit 0
+//   mdu_res   multiply / divide
+//   sh_*      shift: value, fill, shamt[0] and direction for shifter_mem
+// Loads: load_w = LW, load_sub = byte or halfword load (lsu_op, addr_lo pick
+// the bytes).
+// Redirect: taken, target.
 //
-// Rising edge: rst or flush -> NOP, data 0, reg_write 0, taken 0; else if
-// not stall -> load.
+// Rising edge: rst -> everything 0 (instruction NOP). flush (bubble) clears the
+// instruction, the register write with its flag, load_sub (it can stall ID) and
+// the redirect; the data fields keep loading, nothing uses them then. No stall input: MEM never waits.
 // =============================================================================
 module pr_ex_mem (
     input  logic        clk,
     input  logic        rst,
     input  logic        pipeline_flush,
-    input  logic        pipeline_stall,
+
+    // which instruction is in EX
+    input  logic        ex_is_link,
+    input  logic        ex_is_mdu,
+    input  logic        ex_is_shift,
+    input  logic        ex_is_load_w,
+    input  logic        ex_is_load_sub,
 
     // data
     input  logic [31:0] ex_instruction,
     input  logic [31:0] ex_alu_res,
     input  logic [31:0] ex_pc_plus4,
+    input  logic        ex_borrow,        // slt / sltu result = (borrow & slt_same) | slt_sign
+    input  logic        ex_slt_same /* synthesis syn_keep=1 */,
+    input  logic        ex_slt_sign /* synthesis syn_keep=1 */,
     input  logic [31:0] ex_mdu_res,
+    input  logic [31:0] ex_sh_part,
+    input  logic        ex_sh_fill,
+    input  logic        ex_sh_amt0,
+    input  logic        ex_sh_left,
     input  logic [2:0]  ex_lsu_op,
     input  logic [1:0]  ex_addr_lo,
     input  logic [31:0] ex_target,
-    input  logic [31:0] ex_sh_a,
-    input  logic [4:0]  ex_sh_amt,
-    input  logic [1:0]  ex_sh_op,
-    input  logic        ex_is_shift,
     output logic [31:0] mem_instruction,
     output logic [31:0] mem_alu_res,
-    output logic [31:0] mem_pc_plus4,
+    output logic [31:0] mem_link,
     output logic [31:0] mem_mdu_res,
+    output logic [31:0] mem_sh_part,
+    output logic        mem_sh_fill,
+    output logic        mem_sh_amt0,
+    output logic        mem_sh_left,
+    output logic        mem_load_w,
+    output logic        mem_load_sub,
     output logic [2:0]  mem_lsu_op,
     output logic [1:0]  mem_addr_lo,
     output logic [31:0] mem_target,
-    output logic [31:0] mem_sh_a,
-    output logic [4:0]  mem_sh_amt,
-    output logic [1:0]  mem_sh_op,
-    output logic        mem_is_shift,
 
     // controls
     input  logic        ex_reg_write,
-    input  logic [1:0]  ex_result_src,
+    input  logic        ex_fwd_ok,        // writes a register other than x0
     input  logic        ex_taken,
     output logic        mem_reg_write,
-    output logic [1:0]  mem_result_src,
+    output logic        mem_fwd_ok,
     output logic        mem_taken
 );
     localparam logic [31:0] NOP = 32'h0000_0013; // addi x0, x0, 0
 
-    // MEM uses rd from the instruction, alu_res for the ALU result, lsu_op and
-    // addr_lo for load_unit, pc_plus4 for JAL / JALR, taken and target for
-    // the PC mux. A bubble clears the register write and the redirect.
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            mem_alu_res  <= 32'd0;
+            mem_target   <= 32'd0;
+            mem_lsu_op   <= 3'd0;
+            mem_addr_lo  <= 2'd0;
+            mem_load_w   <= 1'b0;
+            mem_sh_amt0  <= 1'b0;
+            mem_sh_left  <= 1'b0;
+        end else begin
+            mem_alu_res  <= ex_alu_res;
+            mem_target   <= ex_target;
+            mem_lsu_op   <= ex_lsu_op;
+            mem_addr_lo  <= ex_addr_lo;
+            mem_load_w   <= ex_is_load_w;
+            mem_sh_amt0  <= ex_sh_amt0;
+            mem_sh_left  <= ex_sh_left;
+        end
+    end
+
+    // fields that are 0 for other instructions
+    always_ff @(posedge clk) begin
+        if (rst || !ex_is_mdu) mem_mdu_res <= 32'd0;
+        else                   mem_mdu_res <= ex_mdu_res;
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst || !ex_is_shift) begin
+            mem_sh_part <= 32'd0;
+            mem_sh_fill <= 1'b0;
+        end else begin
+            mem_sh_part <= ex_sh_part;
+            mem_sh_fill <= ex_sh_fill;
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst || !ex_is_link) mem_link[31:1] <= 31'd0;
+        else                    mem_link[31:1] <= ex_pc_plus4[31:1];
+        if (rst)                mem_link[0]    <= 1'b0;
+        else                    mem_link[0]    <= (ex_borrow & ex_slt_same) | ex_slt_sign;
+    end
+
+    // fields a bubble clears
     always_ff @(posedge clk) begin
         if (rst || pipeline_flush) begin
             mem_instruction <= NOP;
-            mem_alu_res     <= 32'd0;
-            mem_pc_plus4    <= 32'd0;
-            mem_mdu_res     <= 32'd0;
-            mem_lsu_op      <= 3'd0;
-            mem_addr_lo     <= 2'd0;
-            mem_target      <= 32'd0;
-            mem_sh_a        <= 32'd0;
-            mem_sh_amt      <= 5'd0;
-            mem_sh_op       <= 2'b00;
-            mem_is_shift    <= 1'b0;
             mem_reg_write   <= 1'b0;
-            mem_result_src  <= 2'b00;
+            mem_fwd_ok      <= 1'b0;
+            mem_load_sub    <= 1'b0;
             mem_taken       <= 1'b0;
-        end else if (!pipeline_stall) begin
+        end else begin
             mem_instruction <= ex_instruction;
-            mem_alu_res     <= ex_alu_res;
-            mem_pc_plus4    <= ex_pc_plus4;
-            mem_mdu_res     <= ex_mdu_res;
-            mem_lsu_op      <= ex_lsu_op;
-            mem_addr_lo     <= ex_addr_lo;
-            mem_target      <= ex_target;
-            mem_sh_a        <= ex_sh_a;
-            mem_sh_amt      <= ex_sh_amt;
-            mem_sh_op       <= ex_sh_op;
-            mem_is_shift    <= ex_is_shift;
             mem_reg_write   <= ex_reg_write;
-            mem_result_src  <= ex_result_src;
+            mem_fwd_ok      <= ex_fwd_ok;
+            mem_load_sub    <= ex_is_load_sub;
             mem_taken       <= ex_taken;
         end
     end

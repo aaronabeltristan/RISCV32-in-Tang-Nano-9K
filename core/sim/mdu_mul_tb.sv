@@ -80,11 +80,11 @@ module mdu_mul_tb;
         if (!f3[2]) return 2;                        // multiply
         ma = (!f3[0] && a[31]) ? -a : a;
         mb = (!f3[0] && b[31]) ? -b : b;
-        if (b == 0 || ma < mb)   return 4;
-        if (ma[31:24] != 0)      return 36;
-        if (ma[23:16] != 0)      return 28;
-        if (ma[15:8]  != 0)      return 20;
-        return 12;
+        if (b == 0 || ma < mb)   return 5;
+        if (ma[31:24] != 0)      return 37;
+        if (ma[23:16] != 0)      return 29;
+        if (ma[15:8]  != 0)      return 21;
+        return 13;
     endfunction
 
     // ---------- one instruction, back to back ----------

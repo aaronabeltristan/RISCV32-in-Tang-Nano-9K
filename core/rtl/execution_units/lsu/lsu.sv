@@ -15,8 +15,8 @@
 //   valid         in   1   unit bit: load or store in EX (from pr_id_ex;
 //                          0 for a bubble)
 //   op            in   4   lsu_op {store, unsigned, size[1:0]}; [2:0] = funct3
-//   rs1           in  32   base address (forwarded, F1)
-//   rs2           in  32   store data (forwarded, F2)
+//   rs1           in  32   base address (operand a)
+//   rs2           in  32   store data (operand b)
 //   imm           in  32   offset (I or S format)
 //   dmem_addr     out 32   byte address rs1 + imm
 //   dmem_wdata    out 32   store data, already in its byte lanes

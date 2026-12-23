@@ -14,8 +14,7 @@ core/rtl/datapath/pr_ex_mem.sv
 core/rtl/datapath/pr_mem_wb.sv
 core/rtl/hazard/hazard_unit.sv
 core/rtl/datapath/mux2.sv
-core/rtl/datapath/mux3.sv
-core/rtl/datapath/mux4.sv
+core/rtl/datapath/operand_mux.sv
 core/rtl/execution_units/blu/jalr_mask.sv
 core/rtl/execution_units/blu/blu.sv
 core/rtl/datapath/imm_generator.sv

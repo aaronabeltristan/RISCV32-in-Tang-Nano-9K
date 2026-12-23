@@ -15,6 +15,7 @@ module regfile_tb;
 
     always #5 clk = ~clk;
 
+    logic [31:0] raw1, raw2;        // read ports without the x0 check (not tested here)
     regfile dut (.*);
 
     // ---------- helpers ----------

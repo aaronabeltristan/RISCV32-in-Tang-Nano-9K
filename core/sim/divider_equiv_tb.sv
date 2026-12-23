@@ -24,8 +24,19 @@ module divider_equiv_tb;
 
     divider_ref u_ref (.clk(clk), .rst(rst), .start(start), .dividend(dividend), .divisor(divisor),
                        .quotient(q0), .remainder(r0), .busy(busy0), .done(done0));
-    divider     dut   (.clk(clk), .rst(rst), .start(start), .dividend(dividend), .divisor(divisor),
-                       .quotient(q1), .remainder(r1), .busy(busy1), .done(done1));
+    // Differences of the port list: the non-zero byte flags come with the
+    // dividend, and the remainder of an early case is the dividend, which the
+    // mdu holds until done (here: held, the dividend of the last start).
+    logic [31:0] held;
+    logic [3:1]  dividend_nz;
+    logic        early;
+    assign dividend_nz = {|dividend[31:24], |dividend[23:16], |dividend[15:8]};
+    always_ff @(posedge clk) if (start && !busy1) held <= dividend;
+
+    divider dut (.clk(clk), .rst(rst), .start(start), .dividend(dividend), .divisor(divisor),
+                 .dividend_nz(dividend_nz), .quotient(q1), .remainder(), .early(early),
+                 .busy(busy1), .done(done1));
+    assign r1 = early ? held : dut.r;
 
     // ---------- every cycle, just before the edge ----------
     always @(negedge clk) begin

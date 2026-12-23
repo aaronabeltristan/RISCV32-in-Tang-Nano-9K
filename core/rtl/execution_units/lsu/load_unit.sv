@@ -16,7 +16,7 @@
 // LB/LH sign-extend (0xFD -> 0xFFFFFFFD), LBU/LHU zero-extend
 // (0xFD -> 0x000000FD). Halfwords use addr_lo[1] only (aligned).
 // Used in MEM on the word that arrives one cycle after the request.
-// Computed every cycle; it reaches rd only when result_src = load.
+// Computed every cycle; it reaches rd only for a load.
 // =============================================================================
 module load_unit (
     input logic [2:0] funct3,
@@ -25,37 +25,30 @@ module load_unit (
 
     output logic [31:0] load_data
 );
+    // funct3: [1:0] size (00 byte, 01 half, 10 word), [2] = 1 unsigned
+    logic       word, half;
+    logic [1:0] lo_sel;             // byte lane that goes to [7:0]
+    logic [1:0] sign_sel;           // byte lane that holds the sign bit
+    logic       sign;               // extension bit, 0 when unsigned
+    logic [7:0] lo;
+
+    assign word     = funct3[1];
+    assign half     = funct3[0];
+    assign lo_sel   = word ? 2'b00 : half ? {addr_lo[1], 1'b0} : addr_lo;
+    assign sign_sel = half ? {addr_lo[1], 1'b1} : addr_lo;
+
+    assign sign = ~funct3[2] & (sign_sel[1] ? (sign_sel[0] ? rdata[31] : rdata[23])
+                                            : (sign_sel[0] ? rdata[15] : rdata[7]));
+    assign lo   = lo_sel[1] ? (lo_sel[0] ? rdata[31:24] : rdata[23:16])
+                            : (lo_sel[0] ? rdata[15:8]  : rdata[7:0]);
+
     always_comb begin
-        load_data = 'x;    // invalid funct3 shows as X in simulation
         case (funct3)
-            // Load Byte
-            3'b000: begin 
-                case (addr_lo)
-                    2'b00: load_data = {{24{rdata[7]}}, rdata[7:0]};
-                    2'b01: load_data = {{24{rdata[15]}}, rdata[15:8]};
-                    2'b10: load_data = {{24{rdata[23]}}, rdata[23:16]};
-                    2'b11: load_data = {{24{rdata[31]}}, rdata[31:24]}; 
-                    default: load_data = 'x;
-                endcase
-            end
-            // Load Halfword
-            3'b001: load_data = addr_lo[1] ? {{16{rdata[31]}}, rdata[31:16]} : {{16{rdata[15]}}, rdata[15:0]};
-            // Load Word
-            3'b010: load_data = rdata;
-            // Load Byte Unsigned
-            3'b100: begin 
-                case (addr_lo)
-                    2'b00: load_data = {{24{1'b0}}, rdata[7:0]};
-                    2'b01: load_data = {{24{1'b0}}, rdata[15:8]};
-                    2'b10: load_data = {{24{1'b0}}, rdata[23:16]};
-                    2'b11: load_data = {{24{1'b0}}, rdata[31:24]}; 
-                    default: load_data = 'x;
-                endcase
-            end
-            // Load Halfword Unsigned
-            3'b101: load_data = addr_lo[1] ? {{16{1'b0}}, rdata[31:16]} : {{16{1'b0}}, rdata[15:0]};
-            default: load_data = 'x;
+            3'b000, 3'b100: load_data = {{24{sign}}, lo};                                       // LB, LBU
+            3'b001, 3'b101: load_data = {{16{sign}}, addr_lo[1] ? rdata[31:24] : rdata[15:8], lo}; // LH, LHU
+            3'b010:         load_data = rdata;                                                  // LW
+            default:        load_data = 'x;    // not a load: shows as X in simulation
         endcase
     end
-    
+
 endmodule

@@ -9,8 +9,8 @@
 // same operands.
 //
 // Ports
-//   a      in  32   rs1 value (forwarded, F1)
-//   b      in  32   rs2 value (forwarded, F2)
+//   a      in  32   rs1 value (operand a)
+//   b      in  32   rs2 value (operand b)
 //   ne_lo  out  1   a[15:0]  != b[15:0]
 //   ne_hi  out  1   a[31:16] != b[31:16]
 //

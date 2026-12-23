@@ -19,10 +19,12 @@ module branch_tb;
 
     int checks = 0, errors = 0;
 
+    logic        borrow, lt_same, lt_sign;      // less-than in three parts, alu -> blu
     uop_decoder u_dec (.instruction(instruction), .unit(unit), .alu_op(alu_op), .blu_op(blu_op),
                        .lsu_op(lsu_op), .mdu_op(mdu_op));
-    alu u_alu (.A(a), .B(b), .alu_ctl(alu_op), .out(alu_out), .zero(zero), .lt(lt));
-    blu dut (.op(blu_op), .rs1(a), .rs2(b), .lt(lt), .pc(pc), .imm(imm),
+    alu u_alu (.A(a), .B(b), .alu_ctl(alu_op), .out(alu_out), .zero(zero), .lt(lt),
+                 .borrow(borrow), .lt_same(lt_same), .lt_sign(lt_sign));
+    blu dut (.op(blu_op), .rs1(a), .rs2(b), .borrow(borrow), .lt_same(lt_same), .lt_sign(lt_sign), .pc(pc), .imm(imm),
              .taken(taken), .target(target), .link(link));
 
     task automatic one(input logic [6:0] opcode, input logic [2:0] f3, input logic exp_taken);

@@ -17,7 +17,7 @@
 //                       [2] SEL_CMP    result = slt / sltu (0 or 1)
 //                       [3] SEL_SLL    result = A << B[4:0]
 //                       [4] SEL_SR     result = A >> B[4:0] (logical or arithmetic)
-//                       [5] SUB        arithmetic: 1 = subtract
+//                       [5] SUB        1 = subtract (sub and every compare)
 //                       [7:6] LOGIC    00 none, 01 AND, 10 OR, 11 XOR
 //                       [8] UNSIGNED   compare: 1 = unsigned (sltu, BLTU, BGEU)
 //                       [9] SRA        shift right: 1 = arithmetic
@@ -41,8 +41,8 @@ module alu_ctrl (
             AND:  alu_ctl[7:6] = 2'b01;
             OR:   alu_ctl[7:6] = 2'b10;
             XOR:  alu_ctl[7:6] = 2'b11;
-            SLT:  alu_ctl[2] = 1'b1;
-            SLTU: begin alu_ctl[2] = 1'b1; alu_ctl[8] = 1'b1; end
+            SLT:  begin alu_ctl[2] = 1'b1; alu_ctl[5] = 1'b1; end
+            SLTU: begin alu_ctl[2] = 1'b1; alu_ctl[5] = 1'b1; alu_ctl[8] = 1'b1; end
             SLL:  alu_ctl[3] = 1'b1;
             SRL:  alu_ctl[4] = 1'b1;
             SRA:  begin alu_ctl[4] = 1'b1; alu_ctl[9] = 1'b1; end

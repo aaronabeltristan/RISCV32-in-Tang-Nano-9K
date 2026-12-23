@@ -25,13 +25,14 @@
 //
 // Notes
 //   - M extension (MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU): result
-//     from the mdu (pr_ex_mem mdu_res), picked by the result mux in MEM.
+//     from the mdu (pr_ex_mem mdu_res).
 //   - All outputs get a default before the case: no latches, and any
 //     unknown opcode (FENCE, ECALL, EBREAK, invalid) does nothing.
 //   - BRANCH and JAL set imm_src for the blu's PC + imm adder.
-//   - a_sel / alu_src choose what pr_id_ex carries as operands a and b. STORE
-//     puts rs2 in b (store data, forwarded in EX); LOAD / JALR put imm in b
-//     (the lsu / blu adders take imm from its own field).
+//   - a_sel / alu_src name the operand kinds. rv32_core takes them, and imm_src,
+//     from pr_if_id, which decodes the same opcodes one stage earlier; both must
+//     agree. A store has rs2 in b (store data); the lsu / blu adders take imm
+//     from its own field.
 //   - funct3/funct7 validity is not checked.
 // =============================================================================
 module controller (

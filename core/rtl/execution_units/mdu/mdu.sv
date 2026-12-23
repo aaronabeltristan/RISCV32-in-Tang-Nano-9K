@@ -5,7 +5,7 @@
 // File   : core/rtl/execution_units/mdu/mdu.sv
 // -----------------------------------------------------------------------------
 // Multiply / divide unit of the M extension, next to the ALU. Starts in EX
-// from the forwarded rs1 / rs2 (after F1 / F2); its 32-bit result is captured
+// from the operands in pr_id_ex; its 32-bit result is captured
 // in pr_ex_mem (mdu_res) at the end of EX, read in MEM and forwarded from there.
 //
 //   funct3  instruction  rs1       rs2       result
@@ -22,28 +22,26 @@
 // for a signed operand, 0 for an unsigned one), so one 33 x 33 signed
 // multiplier serves all four (one DSP block on the FPGA). Two cycles in EX
 // (busy = 1 in the first, like a short divide):
-//   setup cycle  the 33-bit operands are captured in a33_q / b33_q, so the
-//                forwarding muxes (F1 / F2) are not in front of the multiplier
+//   setup cycle  the 33-bit operands are captured in a33_q / b33_q
 //   done cycle   a33_q * b33_q; the half is picked and the 32-bit result is
 //                captured in pr_ex_mem
 //
 // Divide (funct3[2] = 1), stays in EX while it runs (busy = 1 holds IF, ID
 // and EX, see hazard_unit):
-//   setup cycle  rs1 / rs2 are captured unchanged in mag1_q / mag2_q, with
-//                their signs (rs1_neg_q / rs2_neg_q) and the REM select
-//   negate cycle a negative signed operand is negated in place (two's
-//                complement: invert, add 1) and the result sign goes into
-//                neg_q; the forwarding muxes are no longer in front of the
-//                negate
+//   setup cycle  rs1 / rs2 and their signs are captured, a negative signed
+//                operand inverted
+//   negate cycle 1 is added to an inverted operand (two's complement), the sign
+//                of the result goes into neg_q
 //   start cycle  the divider starts from mag1_q / mag2_q (radix-2, 1
 //                quotient bit per cycle)
 //   done cycle   the divider reports done: the selected quotient or remainder
-//                is sign-fixed, captured in pr_ex_mem like a product, and
-//                the divide moves on to MEM
+//                is captured in dres_q
+//   sign cycle   dres_q is sign-fixed, captured in pr_ex_mem like a product,
+//                and the divide moves on to MEM
 //
-//   cycles in EX   4 when rs2 = 0 or |rs1| < |rs2|; otherwise 12, 20, 28 or
-//                  36 (4 + divider count of 8, 16, 24 or 32, set by the
-//                  highest non-zero byte of |rs1|); 36 at most
+//   cycles in EX   5 when rs2 = 0 or |rs1| < |rs2|; otherwise 13, 21, 29 or
+//                  37 (5 + divider count of 8, 16, 24 or 32, set by the
+//                  highest non-zero byte of |rs1|); 37 at most
 //
 // Sign of the result: the quotient is negated when the signs differ (not for
 // a divide by zero); the remainder takes the sign of rs1.
@@ -59,20 +57,17 @@
 //   clk     in   1   clock
 //   rst     in   1   synchronous reset, active high
 //   valid   in   1   the instruction in EX is an M-extension instruction    EX
-//   rs1     in  32   operand A (forwarded rs1, from pr_id_ex)               EX
-//   rs2     in  32   operand B (forwarded rs2, from pr_id_ex)               EX
+//   rs1     in  32   operand A (rs1, from pr_id_ex)                         EX
+//   rs2     in  32   operand B (rs2, from pr_id_ex)                         EX
 //   funct3  in   3   funct3 of the instruction in EX                        EX
 //   busy    out  1   a multiply or divide in EX is not finished: hold IF,   EX
 //                    ID and EX (multiply: its setup cycle; divide: until done)
+//   last    out  1   last busy cycle: busy is 0 in the next one
 //   result  out 32   result of the instruction in EX (to pr_ex_mem)         EX
 //
-// While a multiply or divide is in EX, pr_id_ex holds it, so valid and funct3
-// stay the same. rs1 and rs2 may change during the hold (they are forwarded,
-// and the producers move on), so both read them only in their setup cycle and
-// work from a33_q / b33_q or mag1_q / mag2_q / rs1_neg_q / rs2_neg_q
-// afterwards.
-// The result is forwarded from pr_ex_mem: a dependent instruction right after
-// a multiply or divide does not wait.
+// The operands are read only in the setup cycle.
+// The result is forwarded from MEM: a dependent instruction right after a
+// multiply or divide waits one cycle.
 // =============================================================================
 module mdu (
     input  logic        clk,
@@ -84,6 +79,7 @@ module mdu (
     input  logic [2:0]  funct3,
 
     output logic        busy,
+    output logic        last,           // busy is 0 in the next cycle
     output logic [31:0] result
 );
 
@@ -123,37 +119,32 @@ module mdu (
     // =====================================================================
     logic        is_div;                // a divide is in EX
     logic        div_signed;            // DIV, REM
-    logic        rs1_neg, rs2_neg;      // signed operand is negative
-    logic        rs1_neg_q, rs2_neg_q;  // the same, captured in the setup cycle
+    logic        rs1_neg_q, rs2_neg_q;  // signed operand is negative
     logic        mag_q;                 // the negate cycle of this divide is done
     logic [31:0] mag1_q, mag2_q;        // rs1, rs2 after the setup cycle; |rs1|, |rs2| after the negate cycle
+    logic [3:1]  nz_q;                  // byte k of |rs1| is not 0
     logic        neg_q;                 // negate the selected divider output
     logic        rem_q;                 // REM / REMU: pick the remainder
     logic        div_start, div_done;
+    logic        fin_q;                 // the divider result is in dres_q: sign fix, leave EX
+    logic [31:0] dres_q;                // selected divider output, inverted when neg_q
     logic [31:0] quotient, remainder;
-    logic [31:0] mr, div_sel, div_res;
+    logic [31:0] div_res;
 
     assign is_div     = valid & funct3[2];
     assign div_signed = ~funct3[0];
-    assign rs1_neg    = div_signed & rs1[31];
-    assign rs2_neg    = div_signed & rs2[31];
 
-    // Conditional negate with m = all ones (neg = 1) or 0 (neg = 0):
-    // (x ^ m) - m gives x for m = 0 and ~x + 1 = -x for m = -1. Written as a
-    // subtraction of two full operands so that it uses the carry logic.
-    logic [31:0] mag1, mag2;            // magnitudes, from the registered operands
-    logic [31:0] m1, m2;
-    assign m1   = {32{rs1_neg_q}};
-    assign m2   = {32{rs2_neg_q}};
-    assign mag1 = (mag1_q ^ m1) - m1;
-    assign mag2 = (mag2_q ^ m2) - m2;
+    // Two's complement in two steps: a negative operand is captured inverted
+    // (setup cycle), then 1 is added (negate cycle).
+    logic        rs1_neg, rs2_neg;
+    assign rs1_neg = div_signed & rs1[31];
+    assign rs2_neg = div_signed & rs2[31];
 
-    // setup_q: first EX cycle done (multiply or divide); mag_q: second divide
-    // cycle (negate) done
+    // setup_q: first EX cycle done (multiply or divide)
     always_ff @(posedge clk) begin
         if (rst) begin
             setup_q <= 1'b0;
-        end else if (div_done || mul_done) begin
+        end else if (fin_q || mul_done) begin
             setup_q <= 1'b0;                // this multiply / divide leaves EX now
         end else if (is_div || is_mul) begin
             setup_q <= 1'b1;
@@ -161,34 +152,40 @@ module mdu (
     end
 
     always_ff @(posedge clk) begin
-        if (rst) begin
-            mag_q <= 1'b0;
-        end else if (div_done) begin
-            mag_q <= 1'b0;                  // this divide leaves EX now
-        end else if (is_div && setup_q) begin
-            mag_q <= 1'b1;
-        end
-    end
-
-    always_ff @(posedge clk) begin
-        if (is_div && !setup_q) begin       // setup cycle: operands as they are
-            mag1_q    <= rs1;
-            mag2_q    <= rs2;
+        if (is_div && !setup_q) begin           // setup cycle
+            mag1_q    <= rs1 ^ {32{rs1_neg}};
+            mag2_q    <= rs2 ^ {32{rs2_neg}};
             rs1_neg_q <= rs1_neg;
             rs2_neg_q <= rs2_neg;
             rem_q     <= funct3[1];
         end else if (is_div && !mag_q) begin    // negate cycle
-            mag1_q    <= mag1;
-            mag2_q    <= mag2;
+            // divisor = 0 keeps its sign positive; an inverted -1 is 0 here too, so
+            // the sign flag is checked as well
+            mag1_q    <= mag1_q + {31'd0, rs1_neg_q};
+            // Bytes of the sum that are not 0. The 1 reaches byte k only if all
+            // bits below are 1. A byte that wraps to 0 is counted as not 0, but
+            // then the byte above it is not 0 either, and only the highest one
+            // matters to the divider.
+            nz_q[3]   <= (|mag1_q[31:24]) | (rs1_neg_q & (&mag1_q[23:0]));
+            nz_q[2]   <= (|mag1_q[23:16]) | (rs1_neg_q & (&mag1_q[15:0]));
+            nz_q[1]   <= (|mag1_q[15:8])  | (rs1_neg_q & (&mag1_q[7:0]));
+            mag2_q    <= mag2_q + {31'd0, rs2_neg_q};
             neg_q     <= rem_q ? rs1_neg_q
-                               : ((rs1_neg_q ^ rs2_neg_q) & (mag2_q != 32'd0));
+                               : ((rs1_neg_q ^ rs2_neg_q) & ((mag2_q != 32'd0) | rs2_neg_q));
         end
     end
 
+    always_ff @(posedge clk) begin
+        if (rst || fin_q) mag_q <= 1'b0;        // fin_q: this divide leaves EX now
+        else              mag_q <= is_div & setup_q;
+    end
+
     // start once the negate cycle is done; the divider samples start only in
-    // IDLE, and in the done cycle (IDLE again) start must be low
-    assign div_start = is_div & mag_q & ~div_done;
-    assign busy      = (is_div & ~div_done) | (is_mul & ~setup_q);
+    // IDLE, and in the done and sign-fix cycles (IDLE again) start must be low
+    assign div_start = is_div & mag_q & ~div_done & ~fin_q;
+    assign busy      = (is_div & ~fin_q) | (is_mul & ~setup_q);
+
+    assign last      = (is_mul & ~setup_q) | div_done;
 
     divider u_divider (
         .clk       (clk),
@@ -196,16 +193,26 @@ module mdu (
         .start     (div_start),
         .dividend  (mag1_q),
         .divisor   (mag2_q),
+        .dividend_nz (nz_q),
         .quotient  (quotient),
         .remainder (remainder),
+        .early     (),
         .busy      (),
         .done      (div_done)
     );
 
-    // sign fix (used in the done cycle)
-    assign mr      = {32{neg_q}};
-    assign div_sel = (rem_q ? remainder : quotient) ^ mr;
-    assign div_res = div_sel - mr;                          // see mag1 / mag2
+    // done cycle: the selected output goes into dres_q, inverted for a negative
+    // result; the sign cycle adds 1 then (two's complement)
+    always_ff @(posedge clk) begin
+        if (rst) fin_q <= 1'b0;
+        else     fin_q <= div_done;
+    end
+
+    always_ff @(posedge clk) begin
+        dres_q <= (rem_q ? remainder : quotient) ^ {32{neg_q}};
+    end
+
+    assign div_res = dres_q + {31'd0, neg_q};
 
     // =====================================================================
     // Result for pr_ex_mem (mdu_res): only the cycle in which the instruction

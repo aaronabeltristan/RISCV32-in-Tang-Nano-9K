@@ -8,12 +8,13 @@
 // byte boundaries of the byte-aligned skip, back to back like the pipeline
 // (valid stays 1, a new divide starts the cycle after the previous one ends).
 // Every dividend in DVD is divided by every divisor in DVR with all four
-// funct3 values, then RANDOM_N random pairs. Checks:
+// funct3 values, then dividends around +/- powers of two, then RANDOM_N random
+// pairs. Checks:
 //   result      against a reference model of the RISC-V M rules
-//   cycles      cycles in EX = 4 when rs2 = 0 or |rs1| < |rs2|, otherwise
-//               4 + count, count = 32 / 24 / 16 / 8 from the top non-zero byte
-//               of |rs1|  (so 36, 28, 20 or 12): setup, negate and start
-//               cycles, then the divider
+//   cycles      cycles in EX = 5 when rs2 = 0 or |rs1| < |rs2|, otherwise
+//               5 + count, count = 32 / 24 / 16 / 8 from the top non-zero byte
+//               of |rs1|  (so 37, 29, 21 or 13): setup, negate and start
+//               cycles, the divider, then the sign cycle
 // Run: .\run_sim.ps1 mdu_div_tb
 // =============================================================================
 module mdu_div_tb;
@@ -89,11 +90,11 @@ module mdu_div_tb;
         logic [31:0] ma, mb;
         ma = (!f3[0] && a[31]) ? -a : a;
         mb = (!f3[0] && b[31]) ? -b : b;
-        if (b == 0 || ma < mb)   return 4;
-        if (ma[31:24] != 0)      return 36;
-        if (ma[23:16] != 0)      return 28;
-        if (ma[15:8]  != 0)      return 20;
-        return 12;
+        if (b == 0 || ma < mb)   return 5;
+        if (ma[31:24] != 0)      return 37;
+        if (ma[23:16] != 0)      return 29;
+        if (ma[15:8]  != 0)      return 21;
+        return 13;
     endfunction
 
     // ---------- one divide, back to back ----------
@@ -137,6 +138,16 @@ module mdu_div_tb;
             for (int j = 0; j < N_DVR; j++)
                 for (int k = 0; k < 4; k++)
                     run_div(f3_val(k), dvd_val(i), dvr_val(j));
+
+        // magnitudes around powers of two, both signs: the +1 of the negate can
+        // carry into a byte that was 0, which the byte skip must see
+        for (int i = 0; i < 32; i++)
+            for (int j = -2; j <= 2; j++)
+                for (int k = 0; k < 4; k++) begin
+                    run_div(f3_val(k),  (32'd1 << i) + j, 32'd1);
+                    run_div(f3_val(k), -(32'd1 << i) + j, 32'd1);
+                    run_div(f3_val(k), -(32'd1 << i) + j, 32'd7);
+                end
 
         repeat (RANDOM_N) begin
             a = $urandom >> ($urandom % 32);
