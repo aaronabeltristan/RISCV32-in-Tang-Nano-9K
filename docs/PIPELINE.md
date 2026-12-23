@@ -1,6 +1,6 @@
 # Pipeline of the current core
 
-**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.615 / +2.907 / +3.307 ns)
+**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.297 / +2.712 / +3.492 ns)
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
@@ -30,8 +30,9 @@ Parameter `RESET_ADDR` (default 0): address of the first instruction.
 
 | Stage | Instances | Work |
 |---|---|---|
-| IF | `u_pc`, `u_if_pc_plus4`, `u_pc_mux` | PC register (holds on a stall), PC + 4, PC mux (PC + 4, or the redirect target from `pr_ex_mem`), then the reset select (`RESET_ADDR` during reset). Its output is the fetch address and the next PC |
-| pr_if_id | `u_pr_if_id` | Instruction and PC. Also decodes early, in IF: register number matches, operand kinds, immediate format, "late result" flag, register file addresses |
+| IF | `u_pc`, `u_if_pc_plus4`, `u_pc_mux`, `u_early_decode` | PC register (holds on a stall), PC + 4, PC mux (PC + 4, or the redirect target from `pr_ex_mem`), then the reset select (`RESET_ADDR` during reset). Its output is the fetch address and the next PC. `early_decode`: operand kinds, immediate format, "late result" flag |
+| pr_if_id | `u_pr_if_id` | Instruction, PC, the controls from `early_decode`, register file addresses |
+| IF -> ID | `u_operand_match` | Compares the register numbers in IF and keeps the match flags for ID |
 | ID | `u_control`, `u_imm_gen`, `u_regfile`, `u_id_a_mux`, `u_id_b_mux` | Decode (controls + micro-op); immediate; register read; final operands a (0 / rs1 / PC) and b (rs2 / imm), forwarding included |
 | pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, final operands a / b, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
 | EX | `u_alu`, `u_blu`, `u_lsu`, `u_mdu`, `u_shifter_ex` | The four execution units side by side (see below) and the first half of a shift. The data request leaves here |
@@ -71,7 +72,7 @@ Stall cycles when an instruction uses the result of an older one:
 | Shift, SLT, multiply, divide, LW | 1 | 0 |
 | LB, LH, LBU, LHU | 2 | 1 |
 
-The register numbers are compared one stage early, in IF (`pr_if_id`), so `hazard_unit` only combines flags. An operand that is not a register never causes a stall.
+The register numbers are compared one stage early, in IF, by `operand_match`, so `hazard_unit` only combines flags. During a stall the older instructions move on, and `operand_match` moves the flags along with them. An operand that is not a register never causes a stall.
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
@@ -131,7 +132,7 @@ The core has 200 port bits and the package 71 user pins, so for timing it was pl
 
 ## Design notes
 
-- **Decode before EX:** `controller` gives the write-back controls, `uop_decoder` the micro-op (which unit, and its operation); `pr_if_id` decodes the operand kinds and the immediate format one stage earlier. They travel with the instruction, so no decoder sits in EX ([control_unit.md](design/control_unit.md)).
+- **Decode before EX:** `controller` gives the write-back controls, `uop_decoder` the micro-op (which unit, and its operation); `early_decode` gives the operand kinds and the immediate format one stage earlier. They travel with the instruction, so no decoder sits in EX ([control_unit.md](design/control_unit.md)).
 - **Redirect from MEM:** the branch decision is registered in `pr_ex_mem` before it reaches the PC mux, so fetch starts from a register. Cost: one more flushed instruction (3-cycle penalty).
 - **Fetch and stall:** the instruction memory reads `instruction_addr` on the edge that loads the PC (rising-edge fetch). During a stall the PC holds and `instruction_en` = 0, so the memory output keeps the word of the held PC.
 - **Reset:** reset is the last select on the fetch address, so a reset that arrives while a redirect is in MEM still fetches `RESET_ADDR` (a 1-cycle reset is enough; `rv32_core_tb` tests it). Pipeline registers reset to bubbles; `reg_write` and the lsu strobes are also gated with `~rst`.

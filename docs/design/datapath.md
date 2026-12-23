@@ -51,7 +51,7 @@ All four are synchronous; `rst` loads a bubble, else `pipeline_flush` loads a bu
 
 | Register | Carries | Flush from | Stall from |
 |---|---|---|---|
-| `pr_if_id` | instruction, PC, own rs1 / rs2 numbers for the register file; decoded in IF: register matches, operand kinds, immediate format, late flag | redirect | late result, multiply / divide hold |
+| `pr_if_id` | instruction, PC, own rs1 / rs2 numbers for the register file; from `early_decode`: operand kinds, immediate format, late flag | redirect | late result, multiply / divide hold |
 | `pr_id_ex` | instruction, PC, imm, final operands a / b, `unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`, `reg_write`, `result_src`, forwarding flags | redirect, or late result (not during a hold) | multiply / divide hold |
 | `pr_ex_mem` | instruction, `alu_res`, link (PC + 4; bit 0 = SLT result), `mdu_res`, half-done shift, load size / sign and byte offset, `taken`, `target`, `reg_write` | redirect, or multiply / divide hold (one bubble per held cycle) | none |
 | `pr_mem_wb` | result, `rd`, `reg_write` | tied 0 | tied 0 |
@@ -70,7 +70,7 @@ One `operand_mux` for a and one for b. At most one source is used; with none the
 | `s_rf` | register file | rs1, no producer in the pipeline | rs2, same |
 | `s_other` | PC / immediate | PC (AUIPC) | immediate |
 
-The selects come from `hazard_unit` and `pr_if_id`. The add result arrives last, so it has its own input to the final OR. The output goes straight into `pr_id_ex`, and every EX unit uses it from there.
+The selects come from `hazard_unit`; `s_other` comes from `early_decode`. The add result arrives last, so it has its own input to the final OR. The output goes straight into `pr_id_ex`, and every EX unit uses it from there.
 
 ## mux2
 

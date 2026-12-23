@@ -1,18 +1,18 @@
 # Timing of the core at 60 MHz
 
-**Result:** at least +2.6 ns of worst setup slack in each of the three place & route runs, with 2.000 ns setup uncertainty. 0 setup and 0 hold violations, TNS 0. RTL: commit `e9bd5a9`.
+**Result:** at least +2.2 ns of worst setup slack in each of the three place & route runs, with 2.000 ns setup uncertainty. 0 setup and 0 hold violations, TNS 0. RTL: the current one, with `early_decode` and `operand_match` as own modules.
 
 | | Before (E11, `bc7aa3a`) p0r0 | p1r0 | p1r1 | Now p0r0 | p1r0 | p1r1 |
 |---|---|---|---|---|---|---|
-| Worst setup slack (ns) | -0.430 | +0.275 | +2.109 | **+2.615** | **+2.907** | **+3.307** |
+| Worst setup slack (ns) | -0.430 | +0.275 | +2.109 | **+2.297** | **+2.712** | **+3.492** |
 | Setup violations | 3 | 0 | 0 | 0 | 0 | 0 |
-| Fmax, uncertainty included (MHz) | - | - | - | 71.167 | 72.677 | 74.854 |
+| Fmax, uncertainty included (MHz) | - | - | - | 69.592 | 71.662 | 75.905 |
 
-p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1. Worst hold slack now: +0.551 ns. "Before" is measured with the same 2.000 ns uncertainty, but without the placement rules below.
+p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1. Worst hold slack now: +0.534 ns. "Before" is measured with the same 2.000 ns uncertainty, but without the placement rules below.
 
 | Resources (harness included) | Before | Now |
 |---|---|---|
-| Logic | 2,354 | 2,166 (1,697 LUT, 277 ALU, 32 RAM16) |
+| Logic | 2,354 | 2,167 (1,698 LUT, 277 ALU, 32 RAM16) |
 | Registers | 901 | 947 |
 | DSP / block RAM | 1 MULT36X36 / 0 | 1 MULT36X36 / 0 |
 
@@ -36,14 +36,23 @@ The five stages, the memory interface and the 3-cycle branch penalty are unchang
 
 | Run | Slack | Path |
 |---|---|---|
-| p0r0 | +2.615 | `ex_b` -> add -> operand choice in ID -> `ex_a` |
-| p1r0 | +2.907 | `ex_a` -> first half of a shift -> `pr_ex_mem` |
-| p1r1 | +3.307 | immediate format -> immediate -> operand choice -> `ex_b` |
+| p0r0 | +2.297 | `rd` of the instruction in ID -> register number compare -> match flag in `operand_match` |
+| p1r0 | +2.712 | `ex_b` -> compare -> branch decision -> `pr_ex_mem` |
+| p1r1 | +3.492 | `ex_b` -> first half of a shift -> `pr_ex_mem` |
+
+## The same circuit in other files
+
+| RTL (core alone, same rules) | p0r0 | p1r0 | p1r1 |
+|---|---|---|---|
+| `e9bd5a9`: decode and compares inside `pr_if_id` | +2.615 | +2.907 | +3.307 |
+| Now: `early_decode`, `operand_match`, `pr_if_id` | +2.297 | +2.712 | +3.492 |
+
+The circuit is proven equivalent and the size differs by one LUT. New module names give the tool a different start, so the logic is placed differently: differences of a few tenths of a ns between two builds say nothing about the design.
 
 ## Limits
 
-- **The result needs the placement rules.** Without them the same RTL has +1.341 / +1.742 / +1.784 ns. With the rules moved to other columns, 4 of 5 positions reached +2.0 ns in all three runs.
-- **It is the core alone.** With one 8 KB block RAM connected for code and data, the same RTL has +1.535 / +1.684 / +2.429 ns: it meets timing, with less to spare. The block RAM gives its data late in the cycle.
+- **The result needs the placement rules.** Without them `e9bd5a9` has +1.341 / +1.742 / +1.784 ns. With the rules moved to other columns, 4 of 5 positions reached +2.0 ns in all three runs. The current RTL was measured in two positions, and both did.
+- **It is the core alone.** With one 8 KB block RAM connected for code and data, the same RTL has +1.588 / +1.062 / +2.418 ns (`e9bd5a9`: +1.535 / +1.684 / +2.429): it meets timing, with less to spare. The block RAM gives its data late in the cycle; the longest paths go from there to the register number compares in IF and to the operands.
 - Any RTL change needs new runs.
 - This core has not run on the FPGA. A clean report is not the last check: see [mdu.md](design/mdu.md#multiply).
 

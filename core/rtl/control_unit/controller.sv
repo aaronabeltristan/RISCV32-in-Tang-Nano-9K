@@ -30,7 +30,7 @@
 //     unknown opcode (FENCE, ECALL, EBREAK, invalid) does nothing.
 //   - BRANCH and JAL set imm_src for the blu's PC + imm adder.
 //   - a_sel / alu_src name the operand kinds. rv32_core takes them, and imm_src,
-//     from pr_if_id, which decodes the same opcodes one stage earlier; both must
+//     from early_decode, which decodes the same opcodes one stage earlier; both must
 //     agree. A store has rs2 in b (store data); the lsu / blu adders take imm
 //     from its own field.
 //   - funct3/funct7 validity is not checked.

@@ -2,6 +2,12 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: one job per file
+
+- `pr_if_id` split: `early_decode` (operand kinds, immediate format, late flag) and `operand_match` (register number matches) are modules of their own; `pr_if_id` only holds registers. The circuit is the same: proven equivalent to the old module, same cycle counts.
+- Core alone, same rules: worst setup slack +2.297 / +2.712 / +3.492 ns in three runs.
+- `PIPELINE.md`: the every-signal diagram shows the two new modules and all inputs of the compares.
+
 ## 2026-12-23 (later): forwarding at the end of ID
 
 - The operands are final before EX: forwarding moved from the start of EX to the end of ID (`operand_mux`).

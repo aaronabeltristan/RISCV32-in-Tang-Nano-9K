@@ -35,8 +35,8 @@
 //        shows), whose output is the fetch address; the instruction memory
 //        reads on the edge (read enable off during a stall: PC and fetched
 //        word hold)
-//        pr_if_id decodes what ID needs early: register number matches, operand
-//        kinds, immediate format, late flag
+//        early_decode: operand kinds, immediate format, late flag for ID;
+//        operand_match: register number matches for ID
 //   ID   control_unit decodes the other controls: controller (reg_write,
 //        result_src) and uop_decoder (micro-op: unit one-hot + alu_op / blu_op /
 //        lsu_op / mdu_op); immediate; register file read; operand_mux picks the
@@ -62,7 +62,7 @@
 //               operands and every EX unit starts from registers. Sources: EX
 //               (add / subtract, logic), MEM (all but byte / halfword loads),
 //               WB, register file. The nearest producer wins; x0 is never
-//               forwarded. Register numbers are compared in IF (pr_if_id).
+//               forwarded. Register numbers are compared in IF (operand_match).
 //   late result the instruction in ID waits when its producer is not ready:
 //               1 cycle behind a shift, slt, multiply, divide or LW, 2 behind a
 //               byte / halfword load
@@ -74,8 +74,8 @@
 //               no memory request and no divide start (gated with ~mem_taken)
 //
 // Encodings (must match control_unit)
-//   a_sel, alu_src   outputs of controller, not used here: pr_if_id decodes the
-//               operand kinds from the opcode one stage earlier
+//   a_sel, alu_src   outputs of controller, not used here: early_decode decodes
+//               the operand kinds from the opcode one stage earlier
 //   unit        one-hot: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved; 0 = none
 //   alu_op      see alu_ctrl.sv
 //   blu_op      0000 none, 0001 JAL, 0010 BEQ, 0011 BNE, 0100 BLT / BLTU,
@@ -140,6 +140,11 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [31:0] if_pc_plus4;
     logic [31:0] if_pc_mux_out;      // redirect target (MEM), or PC + 4
     logic [31:0] if_fetch_addr;      // RESET_ADDR during reset, else if_pc_mux_out
+    logic        if_a_reg;           // early decode: operand a is rs1
+    logic        if_b_reg;           //   operand b is rs2
+    logic        if_a_pc;            //   operand a is the PC
+    logic        if_late;            //   result not usable by the next instruction
+    logic [2:0]  if_imm_src;         //   immediate format
 
     // ---------- ID ----------
     logic [31:0] id_instruction;
@@ -230,7 +235,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic        wb_rf_write;        // register write enable (WB writes the register file)
 
     // ---------- hazard unit ----------
-    logic        rs1_ex, rs1_mem, rs1_wb, rs1_use;    // register number matches (pr_if_id)
+    logic        rs1_ex, rs1_mem, rs1_wb, rs1_use;    // register number matches (operand_match)
     logic        rs2_ex, rs2_mem, rs2_wb, rs2_use;
     logic        a_ex, a_mem, a_wb, a_rf;            // operand sources
     logic        b_ex, b_mem, b_wb, b_rf;
@@ -282,6 +287,16 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .pc_curr (pc_current)
     );
 
+    // what ID needs at its start, decoded one stage early
+    early_decode u_early_decode (
+        .instruction (if_instruction),
+        .a_reg       (if_a_reg),
+        .b_reg       (if_b_reg),
+        .a_pc        (if_a_pc),
+        .late        (if_late),
+        .imm_src     (if_imm_src)
+    );
+
     pr_if_id u_pr_if_id (
         .clk            (clk),
         .rst            (rst),
@@ -289,29 +304,44 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .pipeline_stall (stall_if_id),
         .if_instruction (if_instruction),
         .if_pc          (if_pc),
+        .if_a_pc        (if_a_pc),
+        .if_b_reg       (if_b_reg),
+        .if_late        (if_late),
+        .if_imm_src     (if_imm_src),
         .id_instruction (id_instruction),
         .id_pc          (id_pc),
-        .id_rd          (id_instruction[11:7]),
-        .ex_rd          (ex_rd),
-        .mem_rd         (mem_rd),
-        .id_ok          (id_fwd_ok),
-        .ex_ok          (ex_fwd_ok),
-        .mem_ok         (mem_fwd_ok),
-        .ex_busy        (ex_busy),
-        .late           (id_late),
-        .a_pc           (id_a_pc),
-        .b_reg          (id_b_reg),
-        .imm_src        (id_imm_src),
-        .rf_rs1         (id_rs1),
-        .rf_rs2         (id_rs2),
-        .rs1_ex         (rs1_ex),
-        .rs2_ex         (rs2_ex),
-        .rs1_mem        (rs1_mem),
-        .rs2_mem        (rs2_mem),
-        .rs1_wb         (rs1_wb),
-        .rs2_wb         (rs2_wb),
-        .rs1_use         (rs1_use),
-        .rs2_use         (rs2_use)
+        .id_a_pc        (id_a_pc),
+        .id_b_reg       (id_b_reg),
+        .id_late        (id_late),
+        .id_imm_src     (id_imm_src),
+        .id_rs1         (id_rs1),
+        .id_rs2         (id_rs2)
+    );
+
+    // register number matches: compared in IF, registered for ID
+    operand_match u_operand_match (
+        .clk      (clk),
+        .rst      (rst),
+        .stall    (stall_if_id),
+        .ex_busy  (ex_busy),
+        .if_rs1   (if_instruction[19:15]),
+        .if_rs2   (if_instruction[24:20]),
+        .if_a_reg (if_a_reg),
+        .if_b_reg (if_b_reg),
+        .id_rd    (id_instruction[11:7]),
+        .ex_rd    (ex_rd),
+        .mem_rd   (mem_rd),
+        .id_ok    (id_fwd_ok),
+        .ex_ok    (ex_fwd_ok),
+        .mem_ok   (mem_fwd_ok),
+        .rs1_ex   (rs1_ex),
+        .rs1_mem  (rs1_mem),
+        .rs1_wb   (rs1_wb),
+        .rs1_use  (rs1_use),
+        .rs2_ex   (rs2_ex),
+        .rs2_mem  (rs2_mem),
+        .rs2_wb   (rs2_wb),
+        .rs2_use  (rs2_use)
     );
 
     // =====================================================================
@@ -320,8 +350,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     control_unit u_control (
         .instruction (id_instruction),
         .reg_write   (id_reg_write),
-        .imm_src     (),             // from pr_if_id
-        .alu_src     (),             // operand kinds come from pr_if_id
+        .imm_src     (),             // from early_decode, through pr_if_id
+        .alu_src     (),             // operand kinds come from early_decode
         .a_sel       (),
         .result_src  (id_result_src),
         .unit        (id_unit),
@@ -354,7 +384,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // Final operands (forwarding included, see hazard_unit and operand_mux):
     //   a: rs1, PC (id_a_pc, AUIPC) or 0 (LUI)
     //   b: rs2 (id_b_reg) or the immediate
-    // The kinds are decoded in IF (pr_if_id).
+    // The kinds are decoded in IF (early_decode).
     // ex_alu_op[0] = 1: the instruction in EX is an add or subtract. A late
     // producer in EX sets a select too, but then ID stalls and EX gets a bubble.
     operand_mux u_id_a_mux (
@@ -393,7 +423,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .y         (id_b)
     );
 
-    // Hazard flag, decoded here and carried along (id_late comes from pr_if_id).
+    // Hazard flag, decoded here and carried along (id_late comes from early_decode).
     logic [9:0] id_alu_op_g;
     assign id_fwd_ok   = id_reg_write & (id_instruction[11:7] != 5'd0);
     // the result groups are off for instructions of other units, so their ALU

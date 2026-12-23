@@ -9,7 +9,7 @@
 //
 // Operand sources (used by the two operand_mux in ID): the nearest older
 // instruction that writes the register wins, because it is newer. The match flags
-// come from pr_if_id and are 0 when the instruction ahead writes no register or
+// come from operand_match and are 0 when the instruction ahead writes no register or
 // x0, and for a bubble.
 //
 //   producer now in   result usable in ID when it is
@@ -31,7 +31,7 @@
 // stall, because the stalling instruction is wrong-path.
 // =============================================================================
 module hazard_unit (
-    // register number matches of the instruction in ID (from pr_if_id)
+    // register number matches of the instruction in ID (from operand_match)
     input  logic       rs1_ex, rs1_mem, rs1_wb, rs1_use,
     input  logic       rs2_ex, rs2_mem, rs2_wb, rs2_use,
     // instructions ahead: result late

@@ -145,3 +145,5 @@ Lessons:
 - When many paths share one slow part, move that part instead of trimming the paths one by one. Five single fixes were tried first and all were rejected.
 - Most of the remaining delay was wire. The core fills about a quarter of the chip, but the tool spread it over almost all columns. Without the placement rules the final core has +1.341 / +1.742 / +1.784 ns.
 - A stricter clock constraint did not make the tool find a better result.
+
+**Follow-up (24 Dec):** the decode and the compares done in IF first sat inside `pr_if_id`, which hid them behind the name of a register. They are now `early_decode` and `operand_match`. The circuit is the same; the slack is +2.297 / +2.712 / +3.492 ns, because the tool places it differently.

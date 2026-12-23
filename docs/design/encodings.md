@@ -4,9 +4,9 @@ Defined as `localparam`s or bit positions in more than one file; they must stay 
 
 | Signal | Width | Encoding | Defined in |
 |---|---|---|---|
-| `a_sel` | 2 | 00 = 0, 01 = rs1, 10 = PC, 11 unused | controller only; `pr_if_id` decodes the same kinds (`a_pc`) |
-| `alu_src` | 1 | 0 = rs2, 1 = imm | controller only; `pr_if_id`: `b_reg` = 1 for rs2 |
-| `imm_src` | 3 | 000 I, 001 S, 010 B, 011 J, 100 U | pr_if_id, controller, imm_generator |
+| `a_sel` | 2 | 00 = 0, 01 = rs1, 10 = PC, 11 unused | controller only; `early_decode` gives the same kinds (`a_pc`) |
+| `alu_src` | 1 | 0 = rs2, 1 = imm | controller only; `early_decode`: `b_reg` = 1 for rs2 |
+| `imm_src` | 3 | 000 I, 001 S, 010 B, 011 J, 100 U | early_decode, controller, imm_generator |
 | `unit` | 5 | one-hot: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved | uop_decoder, rv32_core |
 | `alu_kind` | 2 | 00 ADD, 01 branch compare, 10 decode funct3, 11 unused | uop_decoder, alu_decoder |
 | ALU operation code | 4 | 0000 ADD, 0001 SUB, 0010 AND, 0011 OR, 0100 XOR, 0101 SLT, 0110 SLTU, 0111 SLL, 1000 SRL, 1001 SRA | alu_decoder, alu_ctrl |

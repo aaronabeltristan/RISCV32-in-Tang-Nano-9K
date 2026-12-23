@@ -3,6 +3,7 @@ core/rtl/rv32_core.sv
 core/rtl/control_unit/control_unit.sv
 core/rtl/control_unit/controller.sv
 core/rtl/control_unit/uop_decoder.sv
+core/rtl/control_unit/early_decode.sv
 core/rtl/control_unit/alu_decoder.sv
 core/rtl/control_unit/alu_ctrl.sv
 core/rtl/execution_units/blu/branch_logic.sv
@@ -13,6 +14,7 @@ core/rtl/datapath/pr_id_ex.sv
 core/rtl/datapath/pr_ex_mem.sv
 core/rtl/datapath/pr_mem_wb.sv
 core/rtl/hazard/hazard_unit.sv
+core/rtl/hazard/operand_match.sv
 core/rtl/datapath/mux2.sv
 core/rtl/datapath/operand_mux.sv
 core/rtl/execution_units/blu/jalr_mask.sv

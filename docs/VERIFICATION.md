@@ -90,7 +90,7 @@ Each test stops when its first ECALL reaches MEM and then reads x3 (gp): 1 means
 
 | Core | Cycles | Instructions | CPI | Redirects (x 3) | Load-use | Hold | Other |
 |---|---|---|---|---|---|---|---|
-| **Current** (`e9bd5a9`) | **16,084** | 13,885 | **1.158** | 645 (1,935) | 186 | 0 | 78 |
+| **Current** (`e9bd5a9` and later) | **16,084** | 13,885 | **1.158** | 645 (1,935) | 186 | 0 | 78 |
 | v2.3 (`f06f74e`, shifts in MEM), and the same with E11 | 15,970 | 13,885 | 1.150 | 645 (1,935) | 70 | 0 | 80 |
 | 5 stages before v2.3 (shifts in EX) | 15,915 | 13,885 | 1.146 | 645 (1,935) | 15 | 0 | 80 |
 | v2.2 (4-stage) | 15,270 | 13,885 | 1.10 | - | - | - | - |

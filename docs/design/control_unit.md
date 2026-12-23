@@ -30,7 +30,7 @@ The controls are decoded in ID and travel to EX, MEM and WB in the pipeline regi
 | `lsu_op` | out | 4 | `{store, unsigned, size[1:0]}`; `[2:0]` = funct3 | EX, MEM |
 | `mdu_op` | out | 3 | funct3 of the M instruction | EX |
 
-**Early decode:** `pr_if_id` decodes the immediate format and the operand kinds from the same opcodes one stage earlier, so they are ready when ID starts. The core uses those; the three outputs above stay for reference and must agree with them.
+**Early decode:** `early_decode` (IF) decodes the immediate format and the operand kinds from the same opcodes one stage earlier, so they are ready when ID starts. The core uses those; the three outputs above stay for reference and must agree with them.
 
 Fields used: `opcode = [6:0]`, `funct3 = [14:12]`, `funct7[5] = [30]`, `funct7[0] = [25]` (M extension).
 
