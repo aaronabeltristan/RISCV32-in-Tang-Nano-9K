@@ -4,7 +4,7 @@
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
-The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends one request per cycle in EX and expects the read data exactly one cycle later. There is no ready or wait input. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
+The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends one request per cycle in EX and expects the read data exactly one cycle later. There is no ready or wait input. [memory.md](design/memory.md) describes a memory that fits. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
 
 ![rv32_core detail](diagrams/five-stage/rv32_core_pipeline_diagram.svg)
 
@@ -37,9 +37,9 @@ Parameter `RESET_ADDR` (default 0): address of the first instruction.
 | pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, final operands a / b, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
 | EX | `u_alu`, `u_blu`, `u_lsu`, `u_mdu`, `u_shifter_ex` | The four execution units side by side (see below) and the first half of a shift. The data request leaves here |
 | pr_ex_mem | `u_pr_ex_mem` | Instruction, ALU result, link (PC + 4; bit 0 holds the SLT result), MDU result, half-done shift, load size / sign and byte offset, redirect (`taken`, `target`), `reg_write`. The ALU, link, MDU and shift fields are 0 when their instruction is not in MEM |
-| MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension; second half of a shift; the other results are joined by an OR, because the unused ones are 0; a redirect drives the PC mux |
+| MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension bit; second half of a shift; the other results are joined by an OR, because the unused ones are 0; a redirect drives the PC mux |
 | pr_mem_wb | `u_pr_mem_wb` | Loaded data and its extension bits, result of everything else (each 0 when not used), `rd`, `reg_write` |
-| WB | `u_regfile` write port | Register file write; the same value goes to the operand muxes in ID |
+| WB | `u_regfile` write port | Loaded data or the other result, joined by an OR, and the extension bits; register file write; the same value goes to the operand muxes in ID |
 | all | `u_hazard_unit` | Operand sources, late-result stall, multiply / divide hold, flushes |
 
 The 32-bit instruction travels through `pr_if_id`, `pr_id_ex` and `pr_ex_mem`: EX and MEM take `rd` (`[11:7]`) from their own copy.
@@ -52,7 +52,7 @@ All four get the operands from `pr_id_ex`; the one-hot `unit` from `pr_id_ex` sa
 |---|---|---|
 | `alu` | Arithmetic, logic, compares, LUI / AUIPC. Shifts are done next to it: shift by 8s and 2s in EX, by 1 in MEM | `alu_res` in `pr_ex_mem`; add / subtract and logic also straight to ID; the parts of the less-than to the blu |
 | `blu` | Branch decision (`taken`: own equality compare, less-than from the alu subtraction), target (PC + imm, or (rs1 + imm) & ~1 for JALR), link PC + 4 | `taken`, `target`, `pc_plus4` in `pr_ex_mem` |
-| `lsu` | EX: address rs1 + imm, store lanes, data request. MEM: load lane select and extension | Data request; `load_data` in MEM |
+| `lsu` | EX: address rs1 + imm, store lanes, data request. MEM: load lane select and extension bit | Data request; `load_data`, `load_sign` in MEM |
 | `mdu` | Multiply (2 cycles: operands registered in the first) and divide (5, or 13 / 21 / 29 / 37 cycles) | `mdu_res` in `pr_ex_mem` |
 
 ## Hazard unit
@@ -128,7 +128,7 @@ The lsu and blu take the immediate from its own field in `pr_id_ex`, so loads an
 
 ## Timing of the core alone
 
-The core has 200 port bits and the package 71 user pins, so for timing it was placed in a wrapper that drives every input from a register and captures every output in one. Results and conditions: [TIMING.md](TIMING.md).
+The core has 200 port bits and the package 71 user pins, so for timing it was placed in a wrapper that drives every input from a register and captures every output in one. Results and conditions, also with the memory: [TIMING.md](TIMING.md).
 
 ## Design notes
 

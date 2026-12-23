@@ -1,6 +1,6 @@
 # Verification
 
-**Folders:** `core/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. This core has not run on the FPGA
+**Folders:** `core/sim/`, `memory/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. This core has not run on the FPGA
 
 ## Unit testbenches
 
@@ -20,7 +20,7 @@ Run: `.\tools\run_sim.ps1 <name>_tb`.
 
 **Memory:** `main_memory_tb` compares both ports with a model: byte writes, reads, hold of the instruction word. PASS, 104,098 checks; two faults put in on purpose are found. Run: `.\tools\run_sim.ps1 main_memory_tb`.
 
-**Core with the memory:** 30 random programs with code and data in one `main_memory` gave the same results as the Python model.
+**Core with the memory:** 30 random programs with code and data in one `main_memory` gave the same results as the Python model. The programs in this repository still run with the two separate memory models of `core/sim/memory/`.
 
 **Extra check of the current core:** 60 random RV32IM programs gave the same results as an independent Python model of the instruction set. The model and the programs are not in the repository.
 
@@ -40,7 +40,7 @@ Run: `.\tools\run_sim.ps1 <name>_tb`.
 
 **Memory size in the testbenches:** `rv32_core_tb` and `rv32_official_tb` each have an `IMEM_WORDS` localparam (default 1024) that sizes the instruction memory and its index (`PC[IMEM_AW+1:2]`). TEST 10 needs `IMEM_WORDS` = 8192 in `rv32_core_tb` and reports an error with a smaller memory; assemble it with `.\tools\rv32_assembler.ps1 program\program10.S -ImemWords 8192`.
 
-The traces print, every cycle, the IF PC, the instruction in EX, `mem_taken`, byte enables and stall, and the instruction in MEM (register write, `rd`, result). The end-of-program PC check accepts 0xB0..0xBC, because the fetch keeps cycling through the end loop and its three flushed followers.
+The traces print, every cycle, the IF PC, the instruction in EX, `mem_taken`, byte enables and stall, the instruction in MEM, and the register write in WB (`rd`, result). The end-of-program PC check accepts 0xB0..0xBC, because the fetch keeps cycling through the end loop and its three flushed followers.
 
 Two checks run in every core test:
 - **Redirect invariant:** while `mem_taken` = 1 there is no data request (store or load strobe) and no stall.

@@ -19,7 +19,7 @@ The diagram shows the parts the core diagram draws as single blocks: the final o
 | `shifter_ex`, `shifter_mem` | `execution_units/alu/` | combinational | SLL / SRL / SRA in two halves | EX, MEM |
 | `blu` | `execution_units/blu/` | combinational | Branch decision, targets, link value | EX |
 | `branch_comparator`, `branch_logic`, `jalr_mask` | `execution_units/blu/` | combinational | Inside the blu | EX |
-| `lsu`, `store_unit`, `load_unit` | `execution_units/lsu/` | combinational | Data request (EX), load data (MEM), see [lsu.md](lsu.md) | EX, MEM |
+| `lsu`, `store_unit`, `load_unit` | `execution_units/lsu/` | combinational | Data request (EX), load data and extension bit (MEM), see [lsu.md](lsu.md) | EX, MEM |
 | `mdu`, `divider` | `execution_units/mdu/` | DSP + logic + FF | Multiply / divide (M extension), see [mdu.md](mdu.md) | EX |
 
 ## program_counter

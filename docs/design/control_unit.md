@@ -23,7 +23,7 @@ The controls are decoded in ID and travel to EX, MEM and WB in the pipeline regi
 | `imm_src` | out | 3 | Immediate format: 000 I, 001 S, 010 B, 011 J, 100 U | not used, see below |
 | `alu_src` | out | 1 | Operand b: 0 rs2, 1 imm | not used |
 | `a_sel` | out | 2 | Operand a: 00 zero, 01 rs1, 10 PC | not used |
-| `result_src` | out | 2 | 00 ALU, 01 load, 10 PC + 4, 11 MDU | MEM |
+| `result_src` | out | 2 | 00 ALU, 01 load, 10 PC + 4, 11 MDU | EX: only 10 is used, to keep the link value; the other results are chosen by `unit` |
 | `unit` | out | 5 | One-hot execution unit: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved (always 0); 00000 = none | EX |
 | `alu_op` | out | 10 | Decoded ALU control | EX |
 | `blu_op` | out | 4 | Branch / jump operation (see [uop_decoder](#uop_decoder)) | EX |

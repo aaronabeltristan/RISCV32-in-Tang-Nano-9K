@@ -2,6 +2,11 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: documents for the memory
+
+- New page [docs/design/memory.md](docs/design/memory.md) with a diagram.
+- Load / store and control diagrams, pipeline and module lists corrected: the sign extension is in WB.
+
 ## 2026-12-24: shared memory
 
 - New `memory/`: `dpbram` (dual-port block RAM) and `main_memory` (8 KB for code and data, one byte per block RAM), with a testbench.

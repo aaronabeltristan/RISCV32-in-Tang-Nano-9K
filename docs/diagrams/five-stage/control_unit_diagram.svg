@@ -105,7 +105,7 @@
 <rect x="1090" y="150" width="360" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="1270.0" y="171.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">unit, alu_op, lsu_op, mdu_op -&gt; alu, lsu, mdu</text>
 <rect x="1090" y="198" width="360" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="1270.0" y="219.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">reg_write, result_src -&gt; pr_ex_mem</text>
+<text x="1270.0" y="219.325" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="middle">reg_write, link flag (result_src = 10) -&gt; pr_ex_mem</text>
 <path d="M1022,168 L1090,168" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <path d="M1022,216 L1090,216" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <rect x="1070" y="280" width="380" height="320" rx="12" fill="none" stroke="#B8860B" stroke-width="1.5" stroke-dasharray="7,5"/>

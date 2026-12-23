@@ -38,7 +38,7 @@ Details: [pipeline and hazards](docs/PIPELINE.md), [multiply and divide](docs/de
 | 4 | 5 stages, RV32IM at 60 MHz | +0.924 ns at 60 MHz | 1.150 | `f06f74e` |
 | 5 | Standalone core, timing work E1 to E13, E11 kept | +1.469 ns at 60 MHz | 1.150 | `bc7aa3a` |
 | 6 | Forwarding moved to the end of ID | +2.615 ns at 60 MHz, stricter uncertainty | 1.158 | `e9bd5a9` |
-| 7 | **Current:** shared memory `main_memory`, loaded data in its own register | +2.847 ns alone, +2.295 ns with the memory | 1.158 | - |
+| 7 | **Current:** shared memory `main_memory`, loaded data in its own register | +2.847 ns alone, +2.295 ns with the memory | 1.158 | `2f995f6` |
 
 Stages 1 to 4 were measured in a test design with memory around the core, stages 5 to 7 are the core alone: do not compare the two groups directly. Slack is the weakest of three runs, with 0.794 ns uncertainty up to stage 5 and 2.000 ns from stage 6 on. With 2.000 ns, stage 5 has -0.430 ns. More: [architecture](docs/ARCHITECTURE.md), [history](docs/DEVELOPMENT_HISTORY.md).
 
@@ -47,7 +47,7 @@ Stages 1 to 4 were measured in a test design with memory around the core, stages
 From the repository root, with Icarus Verilog 12 or 14 on the PATH:
 
 ```powershell
-.\tools\run_sim.ps1 alu_tb                  # one testbench from core/sim
+.\tools\run_sim.ps1 alu_tb                  # one testbench from core/sim or memory/sim
 .\tools\run_sim.ps1 rv32_core_tb            # a program on the core
 .\core\tests\official\run_official.ps1     # 40 official RISC-V tests
 .\tools\check_core.ps1                      # core/rtl compiles on its own
@@ -69,7 +69,7 @@ Source: the RTL in this repository, Gowin V1.9.12.04. The core alone was measure
 | Folder | Contains |
 |---|---|
 | [`core/`](core/README.md) | RTL, testbenches, official tests |
-| `memory/` | `dpbram`, `main_memory` and their testbench |
+| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory` and their testbench |
 | [`docs/`](docs/README.md) | Documents and diagrams |
 | `program/` | Assembly programs for `rv32_core_tb` |
 | `tools/` | Scripts: simulate, assemble, read timing reports |

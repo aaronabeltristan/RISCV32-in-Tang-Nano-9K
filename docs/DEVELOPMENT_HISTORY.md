@@ -14,7 +14,7 @@ From the first module to the current core, with what each step gave. Numbers bef
 | 22 Dec | **Stage 4:** 60 MHz | `f06f74e` |
 | 23 Dec | **Stage 5:** timing closure, E11 | `bc7aa3a` |
 | 23 Dec | **Stage 6:** forwarding at the end of ID | `e9bd5a9` |
-| 24 Dec | **Stage 7:** shared memory | - |
+| 24 Dec | **Stage 7:** shared memory | `2f995f6` |
 
 ## Use an older version
 
