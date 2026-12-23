@@ -12,7 +12,7 @@
 | `alu_decoder` | combinational | ID (inside `uop_decoder`) | `alu_kind` + funct fields -> 4-bit ALU operation code |
 | `alu_ctrl` | combinational | ID (inside `uop_decoder`) | ALU operation code -> 10-bit `alu_op` (the ALU needs no further decoding) |
 
-Every control is decoded once, in ID, and travels to EX, MEM and WB in the pipeline registers. The branch decision (`branch_logic`) needs the comparator flags, which exist only in EX, so it sits in the blu ([datapath.md](datapath.md#blu)).
+The controls are decoded in ID and travel to EX, MEM and WB in the pipeline registers. The branch decision (`branch_logic`) needs the comparator flags, which exist only in EX, so it sits in the blu ([datapath.md](datapath.md#blu)).
 
 ## control_unit
 
@@ -20,15 +20,17 @@ Every control is decoded once, in ID, and travels to EX, MEM and WB in the pipel
 |---|---|---|---|---|
 | `instruction` | in | 32 | Instruction in ID | ID |
 | `reg_write` | out | 1 | Write rd | WB |
-| `imm_src` | out | 3 | Immediate format: 000 I, 001 S, 010 B, 011 J, 100 U | ID |
-| `alu_src` | out | 1 | Operand b: 0 rs2, 1 imm | ID |
-| `a_sel` | out | 2 | Operand a: 00 zero, 01 rs1, 10 PC | ID |
+| `imm_src` | out | 3 | Immediate format: 000 I, 001 S, 010 B, 011 J, 100 U | not used, see below |
+| `alu_src` | out | 1 | Operand b: 0 rs2, 1 imm | not used |
+| `a_sel` | out | 2 | Operand a: 00 zero, 01 rs1, 10 PC | not used |
 | `result_src` | out | 2 | 00 ALU, 01 load, 10 PC + 4, 11 MDU | MEM |
 | `unit` | out | 5 | One-hot execution unit: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved (always 0); 00000 = none | EX |
 | `alu_op` | out | 10 | Decoded ALU control | EX |
 | `blu_op` | out | 4 | Branch / jump operation (see [uop_decoder](#uop_decoder)) | EX |
 | `lsu_op` | out | 4 | `{store, unsigned, size[1:0]}`; `[2:0]` = funct3 | EX, MEM |
 | `mdu_op` | out | 3 | funct3 of the M instruction | EX |
+
+**Early decode:** `pr_if_id` decodes the immediate format and the operand kinds from the same opcodes one stage earlier, so they are ready when ID starts. The core uses those; the three outputs above stay for reference and must agree with them.
 
 Fields used: `opcode = [6:0]`, `funct3 = [14:12]`, `funct7[5] = [30]`, `funct7[0] = [25]` (M extension).
 
@@ -51,7 +53,7 @@ Decodes the opcode, plus instruction[25] for R-type (M extension).
 | other | FENCE, SYSTEM, invalid | 0 | I | rs2 | zero | ALU |
 
 - Every output gets a default before the `case`: no latches, and unknown opcodes do nothing.
-- STORE puts rs2 in b (store data, forwarded in EX). LOAD and JALR put imm in b; the lsu and blu adders take imm from its own field.
+- STORE puts rs2 in b (store data). LOAD and JALR put imm in b; the lsu and blu adders take imm from its own field.
 - BRANCH and JAL set `imm_src` for the blu's PC + imm adder.
 - funct3 / funct7 validity is not checked.
 
@@ -63,7 +65,7 @@ Decodes the opcode, plus instruction[25] for R-type (M extension).
 | R (instruction[25] = 1) | mdu | 0 | funct (ALU result unused) |
 | LUI, AUIPC | alu | 0 | ADD |
 | LOAD, STORE | lsu | 0 | ADD (ALU result unused) |
-| BRANCH | blu | by funct3 | branch (ALU result unused, its less-than flag is used) |
+| BRANCH | blu | by funct3 | branch (ALU result unused, its subtraction is used) |
 | JAL | blu | 0001 | ADD (unused) |
 | JALR | blu | 1001 | ADD (unused) |
 | FENCE, SYSTEM, invalid | none | 0 | ADD |

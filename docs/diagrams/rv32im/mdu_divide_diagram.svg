@@ -12,9 +12,9 @@
 <rect width="2200" height="1160" fill="#fff"/>
 <rect x="10" y="10" width="2180" height="1140" fill="none" stroke="#000" stroke-width="1.5"/>
 <text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">mdu: divide unit (setup, divider, sign fix)</text>
-<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">funct3[2] = 1. The divide stays in EX while busy = 1 (hazard_unit holds IF, ID and EX). Cycle 1 (setup): rs1 / rs2 and their signs are registered unchanged.</text>
-<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Cycle 2 (negate): mag1_q / mag2_q are negated in place when negative, neg_q is set. Cycle 3: the divider starts (radix-2, 1 quotient bit per cycle).</text>
-<text x="30" y="92" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Done cycle: busy drops, div_res is the mdu result (captured in pr_ex_mem as mdu_res).</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">funct3[2] = 1. The divide stays in EX while busy = 1 (hazard_unit holds IF, ID and EX). Cycle 1 (setup): rs1 / rs2 are registered, a negative one inverted.</text>
+<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Cycle 2 (negate): 1 is added to an inverted operand, neg_q is set. Cycle 3: the divider starts (radix-2, 1 quotient bit per cycle).</text>
+<text x="30" y="92" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Done cycle: q or r goes into dres_q, inverted for a negative result. Sign cycle: 1 is added, busy drops, div_res is captured in pr_ex_mem.</text>
 <rect x="1800" y="16" width="384" height="62" fill="#fff" stroke="#666"/>
 <text x="1812" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
 <rect x="1812" y="41" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
@@ -30,15 +30,15 @@
 <line x1="2048" y1="68" x2="2070" y2="68" stroke="#1F6FB2" stroke-width="1.8"/>
 <text x="2075" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">feedback</text>
 <rect x="30" y="188" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="110.0" y="203.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">F1 output -&gt; rs1 [31:0]</text>
+<text x="110.0" y="203.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">ex_a -&gt; rs1 [31:0]</text>
 <rect x="30" y="288" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="110.0" y="303.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">F2 output -&gt; rs2 [31:0]</text>
+<text x="110.0" y="303.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">ex_b -&gt; rs2 [31:0]</text>
 <rect x="30" y="428" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="110.0" y="443.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">mdu_op -&gt; funct3</text>
 <rect x="30" y="528" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="110.0" y="543.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">valid (unit[3], no redirect)</text>
 <rect x="30" y="880" width="160" height="26" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="110.0" y="896.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy (to hazard_unit)</text>
+<text x="110.0" y="896.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">last (sets ex_busy to 0)</text>
 <rect x="30" y="1062" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="110.0" y="1077.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rst</text>
 <rect x="260" y="160" width="240" height="300" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
@@ -47,12 +47,12 @@
 <text x="380.0" y="281.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs1_neg = signed &amp; rs1[31]</text>
 <text x="380.0" y="292.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs2_neg = signed &amp; rs2[31]</text>
 <text x="380.0" y="304.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
-<text x="380.0" y="315.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 1: mag1_q, mag2_q = rs1, rs2</text>
-<text x="380.0" y="327.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 2: mag = (mag_q ^ m) - m,</text>
-<text x="380.0" y="338.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  m = {32{neg}} (in place)</text>
+<text x="380.0" y="315.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 1: mag = rsX ^ m,</text>
+<text x="380.0" y="327.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  m = {32{neg}}</text>
+<text x="380.0" y="338.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 2: mag = mag_q + neg</text>
 <text x="380.0" y="350.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
 <text x="380.0" y="361.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">neg_q = rem_q ? rs1_neg_q</text>
-<text x="380.0" y="373.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  : (rs1_neg_q ^ rs2_neg_q) &amp; (mag2_q != 0)</text>
+<text x="380.0" y="373.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  : signs differ and divisor not 0</text>
 <circle cx="812" cy="200" r="3" fill="#000000"/>
 <path d="M812,200 L812,135 L370,135 L370,160" fill="none" stroke="#1F6FB2" stroke-width="1.4" marker-end="url(#ah)"/>
 <text x="600" y="129" font-family="Helvetica" font-size="8.5" fill="#1F6FB2" text-anchor="start">mag1_q (cycle 2)</text>
@@ -68,13 +68,13 @@
 <rect x="260" y="520" width="240" height="150" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="380.0" y="576.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">divide control</text>
 <text x="380.0" y="589.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">is_div = valid &amp; funct3[2]</text>
-<text x="380.0" y="600.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">load: is_div &amp; ~mag_q</text>
-<text x="380.0" y="612.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">div_start = is_div &amp; mag_q &amp; ~done</text>
-<text x="380.0" y="623.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy = is_div &amp; ~done</text>
+<text x="380.0" y="600.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">last: busy is 0 in the next cycle</text>
+<text x="380.0" y="612.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: mag_q, not done, not fin_q</text>
+<text x="380.0" y="623.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy = is_div &amp; ~fin_q</text>
 <rect x="260" y="730" width="240" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="380.0" y="763.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">setup_q, mag_q</text>
 <text x="380.0" y="776.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">setup_q: after cycle 1</text>
-<text x="380.0" y="787.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">mag_q: after cycle 2; both cleared when done</text>
+<text x="380.0" y="787.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">mag_q: after cycle 2; both cleared at the end</text>
 <polygon points="264,808 271,798 278,808" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <path d="M330,670 L330,730" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="336" y="704" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">is_div</text>
@@ -83,11 +83,11 @@
 <path d="M260,640 L210,640 L210,893 L190,893" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <rect x="580" y="165" width="180" height="70" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="670.0" y="198.25" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">mag1_q</text>
-<text x="670.0" y="211.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs1, then |rs1| (dividend)</text>
+<text x="670.0" y="211.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">|rs1| after cycle 2 (dividend)</text>
 <polygon points="584,233 591,223 598,233" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <rect x="580" y="265" width="180" height="70" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="670.0" y="298.25" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">mag2_q</text>
-<text x="670.0" y="311.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs2, then |rs2| (divisor)</text>
+<text x="670.0" y="311.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">|rs2| after cycle 2 (divisor)</text>
 <polygon points="584,333 591,323 598,333" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <rect x="580" y="365" width="180" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="670.0" y="397.5" font-family="Helvetica" font-size="10.5" fill="#000" text-anchor="middle" font-weight="bold">signs, neg_q, rem_q</text>
@@ -133,7 +133,7 @@
 <path d="M1080,300 L1150,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="1390" y="160" width="210" height="340" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1495.0" y="270.75" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">radix-2 step</text>
-<text x="1495.0" y="283.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">next_r = {r or 0, dvd_q[31]}</text>
+<text x="1495.0" y="283.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">next_r = {r, dvd_q[31]}</text>
 <text x="1495.0" y="295.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
 <text x="1495.0" y="306.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">d1 = next_r - dvr_q</text>
 <text x="1495.0" y="318.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(one bit wider: top bit</text>
@@ -150,8 +150,8 @@
 <text x="1316" y="293" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">dvr_q</text>
 <rect x="1390" y="590" width="210" height="110" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="1495.0" y="631.75" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">q, r</text>
-<text x="1495.0" y="644.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: q 0 or ones, r dividend</text>
-<text x="1495.0" y="656.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(first step uses 0 for r)</text>
+<text x="1495.0" y="644.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: q = 0, r = 0</text>
+<text x="1495.0" y="656.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">early: outputs from the flags</text>
 <text x="1495.0" y="667.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">CALC: bit into q, new r</text>
 <polygon points="1394,698 1401,688 1408,698" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <path d="M1495,500 L1495,590" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
@@ -161,7 +161,7 @@
 <rect x="1150" y="640" width="200" height="130" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="1250.0" y="686.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">state, count</text>
 <text x="1250.0" y="699.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: count = 32 / 24 / 16 / 8</text>
-<text x="1250.0" y="710.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(early case: done next cycle)</text>
+<text x="1250.0" y="710.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">zero_q, less_q: early case</text>
 <text x="1250.0" y="722.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">CALC: count - 1</text>
 <text x="1250.0" y="733.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">done = 1 after the last</text>
 <polygon points="1154,768 1161,758 1168,768" fill="none" stroke="#82B366" stroke-width="1.2"/>
@@ -176,9 +176,9 @@
 <circle cx="520" cy="730" r="3" fill="#B85450"/>
 <path d="M520,730 L520,790 L500,790" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <rect x="1700" y="780" width="220" height="120" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="1810.0" y="832.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">sign fix (done cycle)</text>
-<text x="1810.0" y="845.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">sel = rem_q ? r : q</text>
-<text x="1810.0" y="857.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">div_res = (sel ^ m) - m, m = {32{neg_q}}</text>
+<text x="1810.0" y="832.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">sign fix (last 2 cycles)</text>
+<text x="1810.0" y="845.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">done: dres_q = (r or q) ^ m</text>
+<text x="1810.0" y="857.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">sign: div_res = dres_q + neg_q</text>
 <path d="M1495,700 L1495,840 L1700,840" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
 <text x="1501" y="830" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">q, r</text>
 <path d="M670,445 L670,1000 L1810,1000 L1810,900" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
@@ -193,14 +193,14 @@
 <circle cx="380" cy="1040" r="3" fill="#B85450"/>
 <path d="M380,1040 L1250,1040 L1250,770" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="1700" y="160.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">Cycles in EX:</text>
-<text x="1700" y="174.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">4 for x / 0 or |rs1| &lt; |rs2|</text>
-<text x="1700" y="189.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">otherwise 4 + count: 36, 28, 20</text>
-<text x="1700" y="203.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">or 12 (top byte of |rs1|)</text>
+<text x="1700" y="174.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">5 for x / 0 or |rs1| &lt; |rs2|</text>
+<text x="1700" y="189.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">otherwise 5 + count: 37, 29, 21</text>
+<text x="1700" y="203.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">or 13 (top byte of |rs1|)</text>
 <text x="1700" y="218.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start"></text>
 <text x="1700" y="232.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">Special cases (no trap):</text>
 <text x="1700" y="247.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">x / 0: DIV(U) all ones, REM(U) rs1</text>
 <text x="1700" y="261.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">-2^31 / -1: DIV -2^31, REM 0</text>
 <text x="1700" y="276.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start"></text>
-<text x="1700" y="290.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">The result is forwarded from</text>
-<text x="1700" y="305.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">pr_ex_mem: no stall after it.</text>
+<text x="1700" y="290.5" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">The result is forwarded from MEM:</text>
+<text x="1700" y="305.0" font-family="Helvetica" font-size="9.5" fill="#333" text-anchor="start">used by the next instruction, 1 stall.</text>
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmYjM3ODdhZi03Mzc3LTRkMjMtODllYy04OTE0ODY1Y2JjZmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaM+plPaSRS1YIFwyk0AQ9xAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplZmViNDkyMC01YzhlLTQ5ZTUtOWZkMi0wZGZkMTM1NTAxY2NscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+Xl8223fG5C8AV8DPyAjWQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggTLfhoA2bHvju8eqbuLp86oin76/7OkydDbn/JJc4iAqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOUSYWygSuEca8MUg06UtsEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICknaL44yXS2cfVAKojcZwzwb6Djspa9DuPxZJG1/9F0ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GV+OZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmZiMzc4N2FmLTczNzctNGQyMy04OWVjLTg5MTQ4NjVjYmNmZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjk5ZDdhNTNiLTI1MWUtNGU5Yi04YWM3LWI2MWUwYzZhM2ZkMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBMt+GgDZse+O7x6pu4unzqiKfvr/s6TJ0Nuf8klziICqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggCtpXvjuHLkpSZyUaTn3E2eYtxIZVA3eUD00FlYrvYZeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggkRbm+1ER2qvrFRg7t0ZM0RuCbXBq0fpoTF2aQVd1zNt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQC26/GwguD8bPouzYS/P2o4EnnMAy2roWu1FRNqsy8mj/yBBYilCZLV78VSiiq7wtsax0yN3oOf9X56I1rbPhWw=</c2pa:manifest></metadata></svg>

@@ -12,7 +12,7 @@
 <rect width="1500" height="900" fill="#fff"/>
 <rect x="10" y="10" width="1480" height="880" fill="none" stroke="#000" stroke-width="1.5"/>
 <text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">control_unit (ID) and branch_logic in the blu (EX)</text>
-<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Hardwired, combinational. Every control is decoded once in ID and carried to EX / MEM / WB in the pipeline registers.</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Hardwired, combinational. The controls are decoded in ID and carried to EX / MEM / WB. The immediate format and operand kinds come from pr_if_id, decoded one stage earlier.</text>
 <text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">controller gives the operand and write-back controls; uop_decoder the micro-op (which unit, and its operation). branch_logic needs the comparator flags (EX).</text>
 <rect x="982" y="16" width="502" height="62" fill="#fff" stroke="#666"/>
 <text x="994" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
@@ -83,9 +83,9 @@
 <path d="M580,300 L920,300 L920,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="600" y="294" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">a_sel [1:0]</text>
 <rect x="775" y="760" width="105" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="827.5" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">imm_generator</text>
+<text x="827.5" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">not used in the core</text>
 <rect x="885" y="760" width="110" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="940.0" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">operand a / b</text>
+<text x="940.0" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(same decode in pr_if_id)</text>
 <path d="M805,465 L1000,465" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="990" y="458" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">alu_op [9:0]</text>
 <path d="M510,540 L1000,540" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
@@ -115,14 +115,14 @@
 <text x="1165.0" y="515.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rs1 != rs2, two halves</text>
 <rect x="1250" y="320" width="180" height="130" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
 <text x="1340.0" y="366.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">branch_logic</text>
-<text x="1340.0" y="381.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">less-than, equality</text>
+<text x="1340.0" y="381.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">borrow, equality</text>
 <text x="1340.0" y="392.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">or jump, by blu_op;</text>
 <text x="1340.0" y="404.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">bit 0 inverts;</text>
 <text x="1340.0" y="415.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">no funct3 decode in EX</text>
 <path d="M1022,570 L1340,570 L1340,450" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="1030" y="563" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">blu_op</text>
 <path d="M1240,505 L1280,505 L1280,450" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
-<text x="1274" y="461" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="end">ne; lt from alu</text>
+<text x="1274" y="461" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="end">ne; borrow from alu</text>
 <path d="M1430,385 L1465,385 L1465,790 L1450,790" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="1459" y="640" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">taken</text>
 <rect x="1210" y="772" width="240" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>

@@ -6,17 +6,21 @@
 
 | Testbench | Module | Method | Result |
 |---|---|---|---|
-| `alu_tb.sv` | alu (through alu_ctrl) + shifter | Random and corner-case operands; for a shift the shifter result is checked (as the core combines them in MEM), for the rest the ALU result and `zero` | PASS |
+| `alu_tb.sv` | alu (through alu_ctrl) + shifter | Random and corner-case operands; for a shift the result of both shifter halves together is checked, for the rest the ALU result and `zero` | PASS |
 | `imm_generator_tb.sv` | imm_generator | All five formats | PASS, 5,017 checks |
 | `regfile_tb.sv` | regfile | Writes, reads, x0 | PASS |
 | `store_unit_tb.sv` | store_unit | Every size, offset, many values | PASS, ~25,640 checks |
 | `load_unit_tb.sv` | load_unit | Every load type and offset | PASS, ~10,029 checks |
-| `mdu_div_tb.sv` | mdu, divider | DIV / DIVU / REM / REMU, back to back: 15 dividends across the byte boundaries x 11 divisors x 4 operations, plus 4,000 random signed pairs; result and exact cycle count in EX (4, 12, 20, 28 or 36) against a reference model; rs1 / rs2 change during the hold | PASS, 9,320 checks |
-| `mdu_mul_tb.sv` | mdu | MUL / MULH / MULHSU / MULHU back to back: every pair of 12 edge values x 4 operations, then 6,000 random multiplies and divides mixed; result against a 64-bit reference, exactly 2 cycles in EX (divides: 4 to 36), rs1 / rs2 changed after the setup cycle | PASS |
+| `mdu_div_tb.sv` | mdu, divider | DIV / DIVU / REM / REMU, back to back: 15 dividends across the byte boundaries x 11 divisors x 4 operations, plus 4,000 random signed pairs; result and exact cycle count in EX (5, 13, 21, 29 or 37) against a reference model; dividends around +/- powers of two; rs1 / rs2 change during the hold | PASS, 13,160 checks |
+| `mdu_mul_tb.sv` | mdu | MUL / MULH / MULHSU / MULHU back to back: every pair of 12 edge values x 4 operations, then 6,000 random multiplies and divides mixed; result against a 64-bit reference, exactly 2 cycles in EX (divides: 5 to 37), rs1 / rs2 changed after the setup cycle | PASS, 13,152 checks |
 | `divider_equiv_tb.sv` | divider | Side by side with the previous divider (`divider_ref.sv`): `busy`, `done`, quotient, remainder compared every cycle; early cases, byte boundaries, random pairs, back to back, reset during a divide | PASS, 207,545 checks |
 | `branch_tb.sv` | uop_decoder, alu, blu | `taken`, target select and SLT / SLTU for every branch, jump and other instruction against a reference | PASS, 1,984,752 checks |
 
 Run: `.\tools\run_sim.ps1 <name>_tb`.
+
+**Extra check of the current core:** 60 random RV32IM programs gave the same results as an independent Python model of the instruction set. The model and the programs are not in the repository.
+
+**Changed test:** the divide takes one more cycle now, so the two mdu testbenches expect one more. No other expected value changed.
 
 ## Core programs (`core/sim/rv32_core_tb.sv`)
 
@@ -47,19 +51,19 @@ Each check puts its number in x31, computes a value and branches to `fail` on a 
 | 1-3 | Branch sanity (everything else relies on beq / bne) |
 | 4-27 | Every R-type and I-type ALU operation at edge values (overflow, shift by 0/31/33, signed vs unsigned) |
 | 28-30 | LUI, AUIPC, x0 stays 0 |
-| 31-38 | Forwarding: from EX, from MEM, from the register file, EX over MEM, both operands, into a branch |
+| 31-38 | Forwarding: 1 ahead, 2 ahead, from the register file, nearer over further, both operands, into a branch |
 | 39-45 | JAL / JALR link and target (offset, odd target, rd = rs1), wrong-path branches flushed, backward loop |
 | 46-55 | All six branches, taken and not taken, signed / unsigned boundaries |
 | 56-61 | Every load and store size and lane, sign and zero extension |
 | 62-75 | Load-use on rs1, rs2, both, store data, store address, load address, branch, JALR; load data from MEM; load into x0; EX over a load in MEM |
 | 76-78 | Link value read by the very next instruction at a JAL / JALR target |
-| 79-83 | Immediate bits that look like a register just written (addi, lui, auipc, lw): no false forwarding; a false load-use stall only costs a cycle |
-| 84-92 | Shifts (computed in MEM): SLL by register 0; SLLI / SRLI / SRAI by 31; SRAI / SRLI of a negative value by 4; SRA by register 0; register amounts 32 and -1 (only bits [4:0] count) |
+| 79-83 | Immediate bits that look like a register just written (addi, lui, auipc, lw): no false forwarding |
+| 84-92 | Shifts (finished in MEM): SLL by register 0; SLLI / SRLI / SRAI by 31; SRAI / SRLI of a negative value by 4; SRA by register 0; register amounts 32 and -1 (only bits [4:0] count) |
 | 93-104 | Shift result read by the next instruction as rs1, rs2, both, store data, store address, load address, branch operand, JALR base; 2 and 3 ahead; shift into shift back to back; shift into x0 |
 | 105-107 | Three wrong-path shifts behind a taken branch (must not write); shift -> load address -> use of the load (two stalls); load -> shift of the loaded value |
 | 108-109 | Wrong-path counter, x0 |
 
-**Does it catch bugs?** Injected one at a time into a cycle-accurate copy of the RTL, each of these faults made program7 fail: no load-use stall, no bubble, PC not held, MEM forwarding winning over EX, no EX or no MEM forwarding, missing flushes, forwarding x0, JALR keeping bit 0, SLT / SLTU swapped, SRA as SRL, SUB as ADD, XOR as OR, forwarding not masked by `a_sel` or `alu_src`, the link value taken from the ALU instead of PC + 4. Checks 76-83 also catch their target faults on their own. Lesson from writing them: an expected value built with `li` can carry the same bug as the instruction under test (same bit pattern), so those expected values are built from `addi` + shift.
+**Does it catch bugs?** Tested on an earlier version of the core. Injected one at a time into a cycle-accurate copy of the RTL, each of these faults made program7 fail: no load-use stall, no bubble, PC not held, MEM forwarding winning over EX, no EX or no MEM forwarding, missing flushes, forwarding x0, JALR keeping bit 0, SLT / SLTU swapped, SRA as SRL, SUB as ADD, XOR as OR, forwarding not masked by `a_sel` or `alu_src`, the link value taken from the ALU instead of PC + 4. Checks 76-83 also catch their target faults on their own. Lesson from writing them: an expected value built with `li` can carry the same bug as the instruction under test (same bit pattern), so those expected values are built from `addi` + shift.
 
 ### program8: M-extension test
 
@@ -82,15 +86,16 @@ riscv-tests rv32ui (riscv-software-src/riscv-tests, commit 61d7d48), compiled wi
 | **40 / 40 PASS** | add addi and andi auipc beq bge bgeu blt bltu bne fence jal jalr lb lbu lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori |
 | Excluded | fence_i (needs self-modifying code), ld_st (1,036 words, too big), ma_data (misaligned access) |
 
-Each test stops when its first ECALL reaches MEM and then reads x3 (gp): 1 means pass, 2n + 1 means case n failed. At that point the instruction right ahead of the ECALL is still in WB; the tests write gp at least three instructions before the ECALL, so the value read is final. The testbench prints, per test, the cycles, the retired instructions and the lost cycles: `PASS add  (n cycles, m instr, r redirect, l load-use, h hold)`. Retired = one per instruction that leaves EX for MEM; bubbles, a multiply / divide still running, wrong-path instructions, the two reset NOPs and anything after the ECALL are not counted; the ECALL is. Redirect counts `mem_taken` (3 cycles each), load-use counts late-result bubbles (load or shift, 1 cycle each), hold counts multiply / divide hold cycles. `run_official.ps1` adds them up.
+Each test stops when its first ECALL reaches MEM and then reads x3 (gp): 1 means pass, 2n + 1 means case n failed. At that point the instruction right ahead of the ECALL is still in WB; the tests write gp at least three instructions before the ECALL, so the value read is final. The testbench prints, per test, the cycles, the retired instructions and the lost cycles: `PASS add  (n cycles, m instr, r redirect, l load-use, h hold)`. Retired = one per instruction that leaves EX for MEM; bubbles, a multiply / divide still running, wrong-path instructions, the two reset NOPs and anything after the ECALL are not counted; the ECALL is. Redirect counts `mem_taken` (3 cycles each), load-use counts late-result bubbles (1 cycle each), hold counts multiply / divide hold cycles. `run_official.ps1` adds them up.
 
 | Core | Cycles | Instructions | CPI | Redirects (x 3) | Load-use | Hold | Other |
 |---|---|---|---|---|---|---|---|
-| v2.3 (`f06f74e`, shifts in MEM), and the same with E11 | **15,970** | 13,885 | **1.150** | 645 (1,935) | 70 | 0 | 80 |
+| **Current** (`e9bd5a9`) | **16,084** | 13,885 | **1.158** | 645 (1,935) | 186 | 0 | 78 |
+| v2.3 (`f06f74e`, shifts in MEM), and the same with E11 | 15,970 | 13,885 | 1.150 | 645 (1,935) | 70 | 0 | 80 |
 | 5 stages before v2.3 (shifts in EX) | 15,915 | 13,885 | 1.146 | 645 (1,935) | 15 | 0 | 80 |
 | v2.2 (4-stage) | 15,270 | 13,885 | 1.10 | - | - | - | - |
 
-In every test, cycles = instructions + 3 x redirects + load-use + 2 (pipeline fill and end), with no other cycles. The 55 extra load-use stalls are shift -> use pairs; a Python ISA model of the tests predicted the same 70 before the RTL was written. The tests are RV32I only, so multiply and divide latency do not enter these counts.
+In every test, cycles = instructions + 3 x redirects + load-use + 2 (pipeline fill and end), with no other cycles. One exception in the current core: `auipc` is 2 cycles below that sum. The current core has more late-result stalls because SLT results and byte / halfword loads arrive later than in E11. The tests are RV32I only, so multiply and divide latency do not enter these counts.
 
 Run: `.\core\tests\official\run_official.ps1`. Details: `core/tests/official/README.md`.
 

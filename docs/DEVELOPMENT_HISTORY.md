@@ -13,6 +13,7 @@ From the first module to the current core, with what each step gave. Numbers bef
 | 22 Dec | Forwarding in EX, execution units, micro-op decoder | `06035ee` |
 | 22 Dec | **Stage 4:** 60 MHz | `f06f74e` |
 | 23 Dec | **Stage 5:** timing closure, E11 | `bc7aa3a` |
+| 23 Dec | **Stage 6:** forwarding at the end of ID | `e9bd5a9` |
 
 ## Use an older version
 
@@ -114,8 +115,33 @@ Worst setup slack of the standalone core at 60 MHz with 0.794 ns uncertainty, th
 | E8 one compare for SLT and branches | +0.774 | -0.170 | +1.460 | Step |
 | E9 negates on the carry chain | +0.515 | +2.090 | +2.639 | Step |
 | E10 one shifter | +0.131 | +0.679 | +1.538 | Reverted |
-| **E11 second copy of the register numbers** | **+1.469** | **+2.211** | **+2.890** | **Current** |
+| **E11 second copy of the register numbers** | **+1.469** | **+2.211** | **+2.890** | **Kept** |
 | E12 split forwarding selects | +1.026 | +1.358 | +1.786 | Reverted |
 | E13 other compare form | +0.604 | +0.080 | +1.289 | Reverted |
 
-What each change was and why: [TIMING.md](TIMING.md).
+What each change was: [TIMING.md](TIMING.md#earlier-timing-work-e1-to-e13).
+
+## Stage 6: forwarding at the end of ID
+
+**Goal:** a core with at least +2.0 ns to spare in all three runs, now with 2.000 ns uncertainty, so there is room for what gets connected to it later.
+
+**Problem:** every calculation in EX first had to pass the forwarding mux. E11 did not reach the goal, and fixing single paths did not help, because they all shared that start.
+
+**Idea:** choose the final operand one stage earlier. EX then starts directly with its calculation.
+
+![Before and after](diagrams/five-stage/forwarding_before_after.svg)
+
+| Step (core alone, 2.000 ns uncertainty) | p0r0 | p1r0 | p1r1 |
+|---|---|---|---|
+| 1. Start: E11 | -0.430 | +0.275 | +2.109 |
+| 2. Forwarding moved to the end of ID, shift split over EX and MEM | +1.627 | +1.723 | +2.765 |
+| 3. Shorter leftovers: one adder for sums and compares, more decoding in IF, divide in smaller steps | +1.463 | +2.171 | +3.061 |
+| 4. Compare finished in one step, logic kept close together by placement rules | **+2.615** | **+2.907** | **+3.307** |
+
+**Price:** a result that is not ready at the end of EX now costs a stall when the next instruction uses it. The official tests take 0.7 % more cycles.
+
+Lessons:
+
+- When many paths share one slow part, move that part instead of trimming the paths one by one. Five single fixes were tried first and all were rejected.
+- Most of the remaining delay was wire. The core fills about a quarter of the chip, but the tool spread it over almost all columns. Without the placement rules the final core has +1.341 / +1.742 / +1.784 ns.
+- A stricter clock constraint did not make the tool find a better result.

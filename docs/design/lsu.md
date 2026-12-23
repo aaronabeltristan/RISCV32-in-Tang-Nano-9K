@@ -20,14 +20,14 @@ The two halves work in different stages: a store's request leaves EX; a load's d
 | `rst` | in | 1 | No read or write strobe during reset |
 | `valid` | in | 1 | EX: load or store in EX (`unit` bit 2), and no redirect in MEM |
 | `op` | in | 4 | EX: `lsu_op` = `{store, unsigned, size[1:0]}`; `[2:0]` = funct3 |
-| `rs1`, `rs2`, `imm` | in | 32 | EX: base (F1), store data (F2), offset (I or S) |
+| `rs1`, `rs2`, `imm` | in | 32 | EX: base (`ex_a`), store data (`ex_b`), offset (I or S) |
 | `dmem_addr` | out | 32 | EX: byte address rs1 + imm |
 | `dmem_wdata`, `dmem_byte_en` | out | 32, 4 | EX: store data in its lanes; lanes written (0000 = no store) |
 | `dmem_read` | out | 1 | EX: read strobe, load in EX |
 | `addr_lo` | out | 2 | EX: byte offset, to `pr_ex_mem` |
 | `mem_op`, `mem_addr_lo` | in | 3, 2 | MEM: size / sign and byte offset of the load (from `pr_ex_mem`) |
 | `dmem_rdata` | in | 32 | MEM: word read, one cycle after the request |
-| `load_data` | out | 32 | MEM: selected and extended load value (result mux input d1) |
+| `load_data` | out | 32 | MEM: selected and extended load value |
 
 A store is complete when its request leaves EX. A load or store on the wrong path (in EX while a redirect is in MEM) has `valid` = 0, so it sends no request.
 
@@ -54,7 +54,14 @@ The data is copied into every lane it could go to, and `byte_en` picks the lanes
 | 101 | LHU | addr_lo[1] ? [31:16] : [15:0] | zero |
 | other | - | - | `'x` |
 
-Example: byte 0xFD gives 0xFFFFFFFD with LB and 0x000000FD with LBU. A load followed by an instruction that uses its result stalls one cycle; the value is then forwarded from `pr_mem_wb`.
+Example: byte 0xFD gives 0xFFFFFFFD with LB and 0x000000FD with LBU.
+
+| Loaded value used by | LW | LB, LH, LBU, LHU |
+|---|---|---|
+| The next instruction | 1 stall | 2 stalls |
+| The one after it | 0 | 1 stall |
+
+LW can hand its word straight to the operand choice in ID, in the cycle it arrives. A byte or halfword still has to be selected and extended, so it is forwarded one cycle later, from `pr_mem_wb`.
 
 ## Not implemented
 

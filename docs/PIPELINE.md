@@ -1,10 +1,10 @@
 # Pipeline of the current core
 
-**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 0.794 ns setup uncertainty in all three place & route runs (+1.469 / +2.211 / +2.890 ns)
+**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.615 / +2.907 / +3.307 ns)
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
-The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends one request per cycle in EX and expects the read data exactly one cycle later. There is no ready or wait input. Every signal is shown in the detailed diagram:
+The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends one request per cycle in EX and expects the read data exactly one cycle later. There is no ready or wait input. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
 
 ![rv32_core detail](diagrams/five-stage/rv32_core_pipeline_diagram.svg)
 
@@ -31,69 +31,81 @@ Parameter `RESET_ADDR` (default 0): address of the first instruction.
 | Stage | Instances | Work |
 |---|---|---|
 | IF | `u_pc`, `u_if_pc_plus4`, `u_pc_mux` | PC register (holds on a stall), PC + 4, PC mux (PC + 4, or the redirect target from `pr_ex_mem`), then the reset select (`RESET_ADDR` during reset). Its output is the fetch address and the next PC |
-| pr_if_id | `u_pr_if_id` | Instruction and PC; a second copy of the rs1 / rs2 numbers (`id_rs1_cmp`, `id_rs2_cmp`) for `hazard_unit` and the WB bypass compares |
-| ID | `u_control`, `u_imm_gen`, `u_regfile`, WB bypass, `u_id_a_mux`, `u_id_b_mux` | Decode once (controls + micro-op); immediate; register read with the WB bypass; operand a (0 / rs1 / PC) and b (rs2 / imm); forwarding selects for EX |
-| pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, operands a / b, forwarding selects, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
-| EX | `u_ex_fwd_a`, `u_ex_fwd_b`, `u_alu`, `u_blu`, `u_lsu`, `u_mdu` | Forwarding F1 / F2, then the four execution units side by side (see below). The data request leaves here |
-| pr_ex_mem | `u_pr_ex_mem` | Instruction, ALU result, link (PC + 4), MDU result, load size / sign and byte offset, redirect (`taken`, `target`), shift operands (`sh_a`, `sh_amt`, `sh_op`, `is_shift`), `reg_write`, `result_src` |
-| MEM | `u_lsu` (MEM half), `u_shifter`, `u_result_mux` | Load lane select and extension on the word from the data memory; the shifter (shift instructions), whose result replaces the ALU result at input d0; result mux `mux4` (ALU or shift / load / PC + 4 / MDU); a redirect drives the PC mux |
+| pr_if_id | `u_pr_if_id` | Instruction and PC. Also decodes early, in IF: register number matches, operand kinds, immediate format, "late result" flag, register file addresses |
+| ID | `u_control`, `u_imm_gen`, `u_regfile`, `u_id_a_mux`, `u_id_b_mux` | Decode (controls + micro-op); immediate; register read; final operands a (0 / rs1 / PC) and b (rs2 / imm), forwarding included |
+| pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, final operands a / b, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
+| EX | `u_alu`, `u_blu`, `u_lsu`, `u_mdu`, `u_shifter_ex` | The four execution units side by side (see below) and the first half of a shift. The data request leaves here |
+| pr_ex_mem | `u_pr_ex_mem` | Instruction, ALU result, link (PC + 4; bit 0 holds the SLT result), MDU result, half-done shift, load size / sign and byte offset, redirect (`taken`, `target`), `reg_write`. The ALU, link, MDU and shift fields are 0 when their instruction is not in MEM |
+| MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension; second half of a shift; the result is the OR of all sources, because the unused ones are 0; a redirect drives the PC mux |
 | pr_mem_wb | `u_pr_mem_wb` | Result, `rd`, `reg_write` |
-| WB | `u_regfile` write port | Register file write; the same value reaches ID through the WB bypass |
-| all | `u_hazard_unit` | Forwarding selects, late-result stall (load or shift), multiply / divide hold, flushes |
+| WB | `u_regfile` write port | Register file write; the same value goes to the operand muxes in ID |
+| all | `u_hazard_unit` | Operand sources, late-result stall, multiply / divide hold, flushes |
 
 The 32-bit instruction travels through `pr_if_id`, `pr_id_ex` and `pr_ex_mem`: EX and MEM take `rd` (`[11:7]`) from their own copy.
 
 ### Execution units (EX)
 
-All four get the forwarded operands; the one-hot `unit` from `pr_id_ex` says which one owns the instruction ([datapath.md](design/datapath.md), [lsu.md](design/lsu.md), [mdu.md](design/mdu.md)).
+All four get the operands from `pr_id_ex`; the one-hot `unit` from `pr_id_ex` says which one owns the instruction ([datapath.md](design/datapath.md), [lsu.md](design/lsu.md), [mdu.md](design/mdu.md)).
 
 | Unit | Computes | Result |
 |---|---|---|
-| `alu` | Arithmetic, logic, compares, LUI / AUIPC. Shifts only have their operands captured here; the shifter runs in MEM | `alu_res` in `pr_ex_mem`; `lt` (less-than) to the blu; for a shift, `sh_a` / `sh_amt` / `sh_op` |
-| `blu` | Branch decision (`taken`: own equality compare, less-than from the alu), target (PC + imm, or (rs1 + imm) & ~1 for JALR), link PC + 4 | `taken`, `target`, `pc_plus4` in `pr_ex_mem` |
+| `alu` | Arithmetic, logic, compares, LUI / AUIPC. Shifts are done next to it: shift by 8s and 2s in EX, by 1 in MEM | `alu_res` in `pr_ex_mem`; add / subtract and logic also straight to ID; the parts of the less-than to the blu |
+| `blu` | Branch decision (`taken`: own equality compare, less-than from the alu subtraction), target (PC + imm, or (rs1 + imm) & ~1 for JALR), link PC + 4 | `taken`, `target`, `pc_plus4` in `pr_ex_mem` |
 | `lsu` | EX: address rs1 + imm, store lanes, data request. MEM: load lane select and extension | Data request; `load_data` in MEM |
-| `mdu` | Multiply (2 cycles: operands registered in the first) and divide (4, or 12 / 20 / 28 / 36 cycles) | `mdu_res` in `pr_ex_mem` |
+| `mdu` | Multiply (2 cycles: operands registered in the first) and divide (5, or 13 / 21 / 29 / 37 cycles) | `mdu_res` in `pr_ex_mem` |
 
 ## Hazard unit
 
 | Hazard | Detection | Action |
 |---|---|---|
-| Data | An instruction 1 or 2 ahead writes a register the instruction in ID reads | Forward in EX: from `pr_ex_mem` (1 ahead: `alu_res` or `mdu_res`) or `pr_mem_wb` (2 ahead: any result, including load data). 3 ahead: WB bypass in ID. The nearer producer wins; x0 is never forwarded |
-| Late result (load-use) | Load or shift in EX (`ex_late`) whose `rd` (not x0) equals rs1 or rs2 of the instruction in ID | Stall 1 cycle: PC and pr_if_id hold, bubble into pr_id_ex. Next cycle the load or shift is 2 ahead and its result comes from `pr_mem_wb` |
+| Data | An older instruction writes a register the instruction in ID reads | Forward at the end of ID from EX (1 ahead), MEM (2 ahead) or WB (3 ahead). The nearest producer wins; x0 is never forwarded |
+| Late result | The nearest producer is not ready yet (table below) | Hold PC and pr_if_id, bubble into pr_id_ex, until it is |
 | Multiply / divide hold | Multiply in its setup cycle, or divide in EX not finished (`ex_busy` from the mdu) | PC, pr_if_id and pr_id_ex hold; a bubble enters pr_ex_mem every held cycle (multiply: 1 cycle) |
 | Control | `mem_taken`: a taken branch, JAL or JALR, decided in EX and registered in `pr_ex_mem` | Flush pr_if_id, pr_id_ex and pr_ex_mem: 3-cycle penalty. The redirect wins over a stall. The wrong-path instruction in EX gets no data request and no divide start |
 
-Multiply and divide results are forwarded from `pr_ex_mem` like ALU results: no stall after them. A shift result is not in `pr_ex_mem` (the shifter runs in MEM), so a shift takes the late-result stall like a load. `hazard_unit` works on register numbers and controls only (no data).
+Stall cycles when an instruction uses the result of an older one:
+
+| Producer | Directly behind | One instruction in between |
+|---|---|---|
+| Add, subtract, logic, LUI, AUIPC | 0 | 0 |
+| Shift, SLT, multiply, divide, LW | 1 | 0 |
+| LB, LH, LBU, LHU | 2 | 1 |
+
+The register numbers are compared one stage early, in IF (`pr_if_id`), so `hazard_unit` only combines flags. An operand that is not a register never causes a stall.
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
-| `id_rs1`, `id_rs2` | in | 5 | Registers read in ID (the `id_rs1_cmp` / `id_rs2_cmp` copies from `pr_if_id`) |
-| `ex_rd`, `ex_reg_write`, `ex_late` | in | 5, 1, 1 | Register written by the instruction in EX; it writes; it is a load or a shift |
+| `rs1_ex`, `rs1_mem`, `rs1_wb` | in | 1 | Operand a of ID is a register written by the instruction in EX / MEM / WB (same for `rs2_*` and operand b) |
+| `rs1_use`, `rs2_use` | in | 1 | The operand is a register other than x0 |
+| `ex_late` | in | 1 | The result of the instruction in EX cannot be used yet |
+| `mem_late` | in | 1 | Byte or halfword load in MEM |
 | `ex_busy` | in | 1 | A multiply in its setup cycle, or a divide in EX not finished |
-| `mem_rd`, `mem_reg_write` | in | 5, 1 | Register written by the instruction in MEM |
 | `mem_taken` | in | 1 | Redirect in MEM |
-| `id_fwd_a`, `id_fwd_b` | out | 2 | Producer of rs1 / rs2: 01 = 1 ahead, 10 = 2 ahead, 00 = none |
-| `stall_pc`, `stall_if_id` | out | 1 | Load-use stall or divide hold (not during a redirect) |
+| `a_ex`, `a_mem`, `a_wb`, `a_rf` | out | 1 | Source of operand a, at most one is 1 (same for `b_*`) |
+| `stall_pc`, `stall_if_id` | out | 1 | Late result or multiply / divide hold (not during a redirect) |
 | `stall_id_ex` | out | 1 | Multiply / divide hold |
 | `flush_if_id` | out | 1 | Redirect |
-| `flush_id_ex` | out | 1 | Redirect, or load-use (not during a divide hold) |
-| `flush_ex_mem` | out | 1 | Redirect, or divide hold (one bubble per held cycle) |
-| `stall_ex_mem` | out | 1 | Tied 0 |
+| `flush_id_ex` | out | 1 | Redirect, or late result (not during a hold) |
+| `flush_ex_mem` | out | 1 | Redirect, or multiply / divide hold (one bubble per held cycle) |
 
-## Forwarding (EX)
+## Forwarding (end of ID)
 
-ID picks the operands and computes the forwarding selects; EX applies them with one 4:1 mux per operand. Every forwarding source is a register.
+`operand_mux` (one for a, one for b) gives the value that EX will use in the next cycle:
 
-| Select | Source | When |
-|---|---|---|
-| 00 | The field from `pr_id_ex` (register file after the WB bypass, PC, 0 or imm) | No producer 1 or 2 ahead, or the operand is PC / 0 / imm |
-| 01 | `pr_ex_mem` `alu_res` | ALU instruction 1 ahead |
-| 10 | `pr_ex_mem` `mdu_res` | Multiply or divide 1 ahead |
-| 11 | `pr_mem_wb` result | Any instruction 2 ahead, including a load |
+| Source | Used when the nearest producer is |
+|---|---|
+| ALU sum or logic result | In EX (1 ahead) |
+| Result in MEM, or the word read by LW | In MEM (2 ahead) |
+| `pr_mem_wb` result | In WB (3 ahead) |
+| Register file | Further ahead, or there is none |
+| PC (a) or immediate (b) | The operand is not a register |
+| None: 0 | x0, or LUI (a) |
 
-Operand a is forwarded only when `a_sel` = rs1, operand b only when `alu_src` = rs2: LUI, AUIPC and immediates have bits in the rs1 / rs2 fields that can look like a register just written, and the operand must stay 0, PC or the immediate.
+**Why in ID:** before, this choice was the first thing in EX, in front of every adder, compare and address. Now EX starts with its calculation. In ID the choice ends the cycle, and the add result, which arrives last, passes only the final step.
 
-The link value (PC + 4) of JAL / JALR is never forwarded from `pr_ex_mem`: when JAL / JALR reaches MEM, the instructions in IF, ID and EX are flushed, so the first instruction that reads `rd` is at least 4 behind.
+![Before and after](diagrams/five-stage/forwarding_before_after.svg)
+
+The link value (PC + 4) of JAL / JALR is never forwarded: when JAL / JALR reaches MEM, the instructions in IF, ID and EX are flushed, so the first instruction that reads `rd` is at least 4 behind.
 
 ## Datapath per instruction class
 
@@ -119,9 +131,9 @@ The core has 200 port bits and the package 71 user pins, so for timing it was pl
 
 ## Design notes
 
-- **Decode once, in ID:** `controller` gives the operand and write-back controls, `uop_decoder` the micro-op (which unit, and its operation). They travel with the instruction, so no decoder sits in EX ([control_unit.md](design/control_unit.md)).
+- **Decode before EX:** `controller` gives the write-back controls, `uop_decoder` the micro-op (which unit, and its operation); `pr_if_id` decodes the operand kinds and the immediate format one stage earlier. They travel with the instruction, so no decoder sits in EX ([control_unit.md](design/control_unit.md)).
 - **Redirect from MEM:** the branch decision is registered in `pr_ex_mem` before it reaches the PC mux, so fetch starts from a register. Cost: one more flushed instruction (3-cycle penalty).
 - **Fetch and stall:** the instruction memory reads `instruction_addr` on the edge that loads the PC (rising-edge fetch). During a stall the PC holds and `instruction_en` = 0, so the memory output keeps the word of the held PC.
 - **Reset:** reset is the last select on the fetch address, so a reset that arrives while a redirect is in MEM still fetches `RESET_ADDR` (a 1-cycle reset is enough; `rv32_core_tb` tests it). Pipeline registers reset to bubbles; `reg_write` and the lsu strobes are also gated with `~rst`.
 - **Read strobe:** `dmem_addr` changes every cycle; `dmem_read` marks real loads, so a device with read side effects can tell a real read from a passing address.
-- **Held operands:** during a divide hold the forwarding sources move on, so a unit that holds EX must read its operands in its first EX cycle (the mdu does, in its setup cycle).
+- **Held operands:** during a multiply or divide `pr_id_ex` holds the operands. The mdu reads them only in its setup cycle.

@@ -2,6 +2,14 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-23 (later): forwarding at the end of ID
+
+- The operands are final before EX: forwarding moved from the start of EX to the end of ID (`operand_mux`).
+- Core alone at 60 MHz with 2.000 ns uncertainty: worst setup slack +2.615 / +2.907 / +3.307 ns in three runs (before: -0.430 / +0.275 / +2.109). It needs the placement rules in [docs/TIMING.md](docs/TIMING.md#repeat-the-measurement).
+- Cost: 1 stall when the next instruction uses an SLT, multiply or divide result; 1 more for byte and halfword loads; 1 more cycle per divide. Official tests: 15,970 -> 16,084 cycles, CPI 1.150 -> 1.158.
+- One adder / subtractor for sums and compares; shifts start in EX and finish in MEM.
+- `mux3` and `mux4` removed. `mdu_div_tb` and `mdu_mul_tb` expect the new divide time; `mdu_div_tb` also tests dividends around powers of two.
+
 ## 2026-12-23: timing margin
 
 - Core alone at 60 MHz with 0.794 ns uncertainty: worst setup slack +1.469 / +2.211 / +2.890 ns in three runs (before: +0.194 / +0.056 / +0.913). No instruction takes a different number of cycles.

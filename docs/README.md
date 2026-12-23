@@ -14,4 +14,4 @@
 | [TIMING.md](TIMING.md) | Timing closure of the current core, and its limits |
 | [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) | How the core got here, what each step gave, commits |
 
-Diagrams (editable SVG) are in `diagrams/`: `five-stage/` and `rv32im/` show the current core; `single-cycle/` and `four-stage/` are historical.
+Diagrams (editable SVG) are in `diagrams/`: `five-stage/` and `rv32im/` show the current core; `single-cycle/`, `four-stage/` and `five-stage-e11/` are historical.

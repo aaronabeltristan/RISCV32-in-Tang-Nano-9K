@@ -6,9 +6,9 @@ Top module `rv32_core`: RV32I and M, 5 stages. One instruction port and one data
 |---|---|
 | `rtl/rv32_core.sv` | The five stages wired together |
 | `rtl/control_unit/` | Decoders |
-| `rtl/datapath/` | PC, pipeline registers, register file, immediates, muxes |
+| `rtl/datapath/` | PC, pipeline registers, register file, immediates, operand choice with forwarding |
 | `rtl/execution_units/` | `alu`, `blu` (branches), `lsu` (loads, stores), `mdu` (multiply, divide) |
-| `rtl/hazard/` | Forwarding, stalls, flushes |
+| `rtl/hazard/` | Forwarding selects, stalls, flushes |
 | `sim/` | Unit testbenches and the core program test; memory models for them in `sim/memory/` |
 | `tests/official/` | The rv32ui tests |
 

@@ -22,7 +22,7 @@ Unprivileged RV32I and M, little-endian, 32 registers, no compressed instruction
 | Group | Instructions | Cycles in EX |
 |---|---|---|
 | Multiply | MUL MULH MULHSU MULHU | 2 |
-| Divide | DIV DIVU REM REMU | 4 for x / 0 or \|rs1\| < \|rs2\|, else 12, 20, 28 or 36 |
+| Divide | DIV DIVU REM REMU | 5 for x / 0 or \|rs1\| < \|rs2\|, else 13, 21, 29 or 37 |
 
 Divide by zero and -2^31 / -1 give the results the specification requires, without a trap.
 
