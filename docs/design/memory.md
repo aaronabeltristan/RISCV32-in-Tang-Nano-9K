@@ -33,6 +33,27 @@
 | `WORDS` | 2048 | Number of 32-bit words, a power of two |
 | `INIT0` .. `INIT3` | `""` | Hex files of byte 0 (bits 7:0) .. byte 3 (bits 31:24), one byte per line |
 
+## Memory map
+
+| Addresses | Size | Use |
+|---|---|---|
+| 0x0000-0x0FFF | 4 KB | Code and constants. The core starts at 0x0000 |
+| 0x1000-0x1FFF | 4 KB | Data from 0x1000 up, stack from 0x2000 down |
+| 0x1000_0000 and up | | Reserved: keep it free. The memory repeats there today |
+
+**Why a fixed border at 0x1000:** the address of the first data word does not depend on the size of the program, so a program written by hand can use it directly. Price: code space that is not used is not available for data.
+
+The map is a rule for programs, not hardware. A program sets `sp` to 0x2000 itself, and nothing stops a store into the code or a stack that grows into the data.
+
+## Load a program
+
+```powershell
+.\tools\rv32_assembler.ps1 program\program11.S      # program11.hex, one word per line
+.\tools\split_hex.ps1 program\program11.hex         # build\program11_byte0.hex .. byte3.hex
+```
+
+The four files are `INIT0` .. `INIT3`. Both scripts stop if the program is larger than 4 KB. Only code and constants in `.text` are loaded; a program writes the start values of its data itself.
+
 ## Behaviour
 
 | Case | Result |
@@ -47,8 +68,8 @@
 
 ## Limits
 
-- **The memory map is not settled.** Code and data share the 8 KB, and nothing protects the code from a store. The test programs in this repository assume separate memories.
-- **Loading a program** needs one hex file per byte. There is no script for that yet.
+- **Nothing protects the code from a store**, and an address above 0x1FFF is not reported: the memory repeats.
+- **Programs 2, 7, 8 and 10 and the official tests need separate memories.** Programs 2, 7 and 8 store at addresses where their own code is, program 10 is larger than 8 KB, and the data of the official tests is at 0x10000.
 - **Placement:** the timing result depends on where the four block RAMs are placed, see [TIMING.md](../TIMING.md#adding-the-memory).
 
-Size: 4 of the 26 block RAMs of the chip. Test: `.\tools\run_sim.ps1 main_memory_tb`, see [VERIFICATION.md](../VERIFICATION.md).
+Size: 4 of the 26 block RAMs of the chip. Tests: `main_memory_tb` (the memory alone) and `core_memory_tb` (the core running program11 from it), see [VERIFICATION.md](../VERIFICATION.md).

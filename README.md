@@ -69,9 +69,9 @@ Source: the RTL in this repository, Gowin V1.9.12.04. The core alone was measure
 | Folder | Contains |
 |---|---|
 | [`core/`](core/README.md) | RTL, testbenches, official tests |
-| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory` and their testbench |
+| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory` and their testbenches |
 | [`docs/`](docs/README.md) | Documents and diagrams |
-| `program/` | Assembly programs for `rv32_core_tb` |
-| `tools/` | Scripts: simulate, assemble, read timing reports |
+| `program/` | Assembly programs for `rv32_core_tb` and `core_memory_tb` |
+| `tools/` | Scripts: simulate, assemble, split a program for the memory, read timing reports |
 
 Changes: [CHANGELOG.md](CHANGELOG.md).

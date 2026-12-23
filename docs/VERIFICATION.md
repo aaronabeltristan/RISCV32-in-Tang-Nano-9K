@@ -20,7 +20,16 @@ Run: `.\tools\run_sim.ps1 <name>_tb`.
 
 **Memory:** `main_memory_tb` compares both ports with a model: byte writes, reads, hold of the instruction word. PASS, 104,098 checks; two faults put in on purpose are found. Run: `.\tools\run_sim.ps1 main_memory_tb`.
 
-**Core with the memory:** 30 random programs with code and data in one `main_memory` gave the same results as the Python model. The programs in this repository still run with the two separate memory models of `core/sim/memory/`.
+**Core with the memory:** 30 random programs with code and data in one `main_memory` gave the same results as the Python model.
+
+`core_memory_tb` runs `program11` with code, data and stack in one `main_memory`. The program has 17 checks: loads from the code region, the border at 0x1000, byte and halfword stores, every data word, a recursive function on the stack, and the code unchanged at the end. The testbench also checks every cycle that fetches, stores and loads stay in their region of the [memory map](design/memory.md#memory-map). PASS, 23,030 checks, 18,875 cycles; six faults put in on purpose are found. Run:
+
+```powershell
+.\tools\split_hex.ps1 program\program11.hex
+.\tools\run_sim.ps1 core_memory_tb
+```
+
+The other programs still run with the two separate memory models of `core/sim/memory/`.
 
 **Extra check of the current core:** 60 random RV32IM programs gave the same results as an independent Python model of the instruction set. The model and the programs are not in the repository.
 

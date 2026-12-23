@@ -2,6 +2,12 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: memory map
+
+- Code at 0x0000-0x0FFF, data from 0x1000 up, stack from 0x2000 down. A rule for programs; no RTL change.
+- New `tools/split_hex.ps1`: writes the four byte files that `main_memory` loads.
+- New `program11` and `core_memory_tb`: the core runs with code, data and stack in one `main_memory`.
+
 ## 2026-12-24: documents for the memory
 
 - New page [docs/design/memory.md](docs/design/memory.md) with a diagram.
