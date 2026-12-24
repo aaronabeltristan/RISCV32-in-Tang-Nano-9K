@@ -67,7 +67,7 @@ Tried and rejected: byte select moved to WB, a second base register for the addr
 - **The results need the placement rules, and hold for exactly this RTL.** Other placements of the same circuit give other numbers: the core alone in a narrower window (columns 10-37) has only +1.589 / +1.909 / +2.424 ns, and of the 13 placements tried for this RTL with the memory, 2 reached +2.0 ns in all three runs. All 13 met timing.
 - Any RTL change, and anything connected to the core, needs new runs. Expect the placement to be searched again.
 - No peripherals are included.
-- This core has not run on the FPGA. A clean report is not the last check: see [mdu.md](design/mdu.md#multiply).
+- On the FPGA only `program11` has run (see [VERIFICATION.md](VERIFICATION.md#on-the-fpga)). A clean report is not the last check: see [mdu.md](design/mdu.md#multiply).
 
 ## Repeat the measurement
 

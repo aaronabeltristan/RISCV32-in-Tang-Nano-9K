@@ -2,6 +2,10 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: first run on the FPGA
+
+- The current core with the 8 KB `main_memory` runs `program11` on the Tang Nano 9K at 60 MHz; a program with a wrong check is reported as failed. Details: [docs/VERIFICATION.md](docs/VERIFICATION.md#on-the-fpga).
+
 ## 2026-12-24: memory map
 
 - Code at 0x0000-0x0FFF, data from 0x1000 up, stack from 0x2000 down. A rule for programs; no RTL change.

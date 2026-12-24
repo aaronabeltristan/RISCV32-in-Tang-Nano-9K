@@ -12,6 +12,7 @@ A 32-bit RISC-V processor core in SystemVerilog, written to learn CPU design by 
 | Interface | One instruction port, one data port; read data must arrive exactly one cycle after the request |
 | Timing, core alone | 60 MHz with at least +2.8 ns of slack in all three place & route runs, at 2.000 ns uncertainty |
 | Timing, with 8 KB of block RAM | At least +2.2 ns, same conditions |
+| On the FPGA | Runs `program11` from the 8 KB block RAM at 60 MHz; multiply, divide and shifts of this version not run there yet |
 | Size, with timing harness | 2,178 logic, 981 registers, 1 DSP multiplier |
 
 ## How it works
