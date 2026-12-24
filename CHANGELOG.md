@@ -7,6 +7,22 @@ What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HIST
 - Renamed: file, module and instance. No change in the logic, same cycle counts.
 - New section and diagram in [docs/PIPELINE.md](docs/PIPELINE.md#register-number-compare-operand_comparator): why the register numbers are compared in IF, and what ID does with the flags.
 
+## 2026-12-25: clearer signal names and diagrams
+
+Names that looked alike but meant different things. No change in the logic, same cycle counts.
+
+| Old | New | Meaning |
+|---|---|---|
+| `rs1_ex`, `rs1_mem`, `rs1_wb` (and `rs2_*`) | `match_rs1_ex`, ... | An older instruction writes the register that ID reads |
+| `rs1_use`, `rs2_use` | `reads_rs1`, `reads_rs2` | ID reads this register |
+| `a_ex`, `a_mem`, `a_wb`, `a_rf` (and `b_*`) | `sel_a_ex`, ... | Where the operand is taken from |
+| `a_sel` (controller) | `a_src` | Kind of operand a, like `alu_src` for b |
+| `dvd_q`, `dvr_q`, `dvd_norm` (divider) | `dividend_q`, `divisor_q`, `dividend_norm` | |
+| `mag_q` (mdu) | `mag_done_q` | Flag; `mag1_q` and `mag2_q` are the values |
+
+- The operands themselves keep their names: `id_a`, `id_b`, `ex_a`, `ex_b`.
+- Diagrams use the new names and full words. The core overview now shows the match flags going through `hazard_unit`; before, the arrow went straight to `operand_mux`.
+
 ## 2026-12-24: folder for the interconnect
 
 - `data_interconnect` and its testbench moved from `memory/` to `bus/`, its description to [docs/design/bus.md](docs/design/bus.md). No change in the logic. `run_sim.ps1` also finds testbenches in `bus/sim`.

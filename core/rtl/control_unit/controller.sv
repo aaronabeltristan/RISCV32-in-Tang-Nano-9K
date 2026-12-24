@@ -9,7 +9,7 @@
 // operation of each unit come from uop_decoder.
 //
 // Control table ("-" = default, not used)
-//   opcode  reg_wr imm  alu_src a_sel   result
+//   opcode  reg_wr imm  alu_src a_src   result
 //   R       1      -    rdata2  rdata1  ALU
 //   R, M:   funct7 = 0000001 (funct7[0] = instruction[25] = 1)
 //    M      1      -    rdata2  rdata1  MDU
@@ -29,7 +29,7 @@
 //   - All outputs get a default before the case: no latches, and any
 //     unknown opcode (FENCE, ECALL, EBREAK, invalid) does nothing.
 //   - BRANCH and JAL set imm_src for the blu's PC + imm adder.
-//   - a_sel / alu_src name the operand kinds. rv32_core takes them, and imm_src,
+//   - a_src / alu_src name the operand kinds. rv32_core takes them, and imm_src,
 //     from early_decode, which decodes the same opcodes one stage earlier; both must
 //     agree. A store has rs2 in b (store data); the lsu / blu adders take imm
 //     from its own field.
@@ -41,7 +41,7 @@ module controller (
     output logic       reg_write,   // write rd
     output logic [2:0] imm_src,     // immediate format for imm_generator
     output logic       alu_src,     // B: 0 = rdata2, 1 = imm
-    output logic [1:0] a_sel,       // A: see A_* below
+    output logic [1:0] a_src,       // A: see A_* below
     output logic [1:0] result_src   // write-back source: see RES_* below
 );
 
@@ -69,36 +69,36 @@ module controller (
         reg_write  = 1'b0;
         imm_src    = IMM_I;
         alu_src    = B_RDATA2;
-        a_sel      = A_ZERO;
+        a_src      = A_ZERO;
         result_src = RES_ALU;
 
         case (opcode)
             OP_R: begin                     // rd = rs1 op rs2
                 reg_write = 1'b1;
-                a_sel     = A_RDATA1;
+                a_src     = A_RDATA1;
                 alu_src   = B_RDATA2;
                 if (funct7_0) result_src = RES_MDU;   // M extension: result from the mdu
             end
             OP_I_ALU: begin                 // rd = rs1 op imm
                 reg_write = 1'b1;
-                a_sel     = A_RDATA1;
+                a_src     = A_RDATA1;
                 alu_src   = B_IMM;
                 imm_src   = IMM_I;
             end
             OP_LOAD: begin                  // rd = mem[rs1 + imm]
                 reg_write  = 1'b1;
-                a_sel      = A_RDATA1;
+                a_src      = A_RDATA1;
                 alu_src    = B_IMM;
                 imm_src    = IMM_I;
                 result_src = RES_LOAD;
             end
             OP_STORE: begin                 // mem[rs1 + imm] = rs2
-                a_sel     = A_RDATA1;
+                a_src     = A_RDATA1;
                 alu_src   = B_RDATA2;      // b carries rs2 (store data); the lsu adder adds imm
                 imm_src   = IMM_S;
             end
             OP_BRANCH: begin                // compare rs1, rs2; target = PC + imm
-                a_sel     = A_RDATA1;
+                a_src     = A_RDATA1;
                 alu_src   = B_RDATA2;
                 imm_src   = IMM_B;          // for the PC + imm adder
             end
@@ -109,20 +109,20 @@ module controller (
             end
             OP_JALR: begin                  // rd = PC + 4; PC = (rs1 + imm) & ~1
                 reg_write  = 1'b1;
-                a_sel      = A_RDATA1;
+                a_src      = A_RDATA1;
                 alu_src    = B_IMM;
                 imm_src    = IMM_I;
                 result_src = RES_PC4;
             end
             OP_LUI: begin                   // rd = imm (upper 20 bits)
                 reg_write = 1'b1;
-                a_sel     = A_ZERO;         // 0 + imm
+                a_src     = A_ZERO;         // 0 + imm
                 alu_src   = B_IMM;
                 imm_src   = IMM_U;
             end
             OP_AUIPC: begin                 // rd = PC + imm (upper 20 bits)
                 reg_write = 1'b1;
-                a_sel     = A_PC;
+                a_src     = A_PC;
                 alu_src   = B_IMM;
                 imm_src   = IMM_U;
             end

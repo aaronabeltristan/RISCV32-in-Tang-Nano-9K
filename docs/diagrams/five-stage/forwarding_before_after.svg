@@ -13,7 +13,7 @@
 <rect x="10" y="10" width="1180" height="410" fill="none" stroke="#000" stroke-width="1.5"/>
 <text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">Why forwarding moved: the longest path in EX</text>
 <text x="30" y="64" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Before, every value in EX had to pass the forwarding mux first. Now that choice is made at the end of ID, in the cycle before.</text>
-<text x="60" y="115" font-family="Helvetica" font-size="13" fill="#000" text-anchor="start" font-weight="bold">Before (E11): one clock cycle in EX</text>
+<text x="60" y="115" font-family="Helvetica" font-size="13" fill="#000" text-anchor="start" font-weight="bold">Before (older version E11): one clock cycle in EX</text>
 <rect x="60" y="130" width="150" height="70" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
 <text x="135.0" y="162" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">pr_id_ex</text>
 <text x="135.0" y="178" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">operands, selects</text>

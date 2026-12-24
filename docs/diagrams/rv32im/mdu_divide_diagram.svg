@@ -49,7 +49,7 @@
 <text x="380.0" y="304.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
 <text x="380.0" y="315.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 1: mag = rsX ^ m,</text>
 <text x="380.0" y="327.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  m = {32{neg}}</text>
-<text x="380.0" y="338.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 2: mag = mag_q + neg</text>
+<text x="380.0" y="338.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cycle 2: mag = old mag + neg</text>
 <text x="380.0" y="350.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
 <text x="380.0" y="361.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">neg_q = rem_q ? rs1_neg_q</text>
 <text x="380.0" y="373.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">  : signs differ and divisor not 0</text>
@@ -69,17 +69,18 @@
 <text x="380.0" y="576.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">divide control</text>
 <text x="380.0" y="589.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">is_div = valid &amp; funct3[2]</text>
 <text x="380.0" y="600.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">last: busy is 0 in the next cycle</text>
-<text x="380.0" y="612.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: mag_q, not done, not fin_q</text>
+<text x="380.0" y="612.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: mag_done_q, not done, not fin_q</text>
 <text x="380.0" y="623.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy = is_div &amp; ~fin_q</text>
 <rect x="260" y="730" width="240" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="380.0" y="763.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">setup_q, mag_q</text>
+<text x="380.0" y="763.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">setup_q, mag_done_q</text>
 <text x="380.0" y="776.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">setup_q: after cycle 1, if go = 1</text>
-<text x="380.0" y="787.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">mag_q: after cycle 2; both cleared at the end</text>
+<text x="380.0" y="787.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">mag_done_q: after cycle 2; both cleared at the end</text>
 <polygon points="264,808 271,798 278,808" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <path d="M330,670 L330,730" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="336" y="704" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">is_div</text>
 <path d="M430,730 L430,670" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
-<text x="436" y="704" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">setup_q, mag_q</text>
+<text x="436" y="698" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">setup_q,</text>
+<text x="436" y="710" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">mag_done_q</text>
 <path d="M260,640 L210,640 L210,893 L190,893" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <rect x="580" y="165" width="180" height="70" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="670.0" y="198.25" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">mag1_q</text>
@@ -112,7 +113,7 @@
 <text x="975.0" y="328.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">shift 0 / 8 / 16 / 24,</text>
 <text x="975.0" y="339.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">count 32 / 24 / 16 / 8</text>
 <text x="975.0" y="351.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
-<text x="975.0" y="362.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">dvd_norm = dividend &lt;&lt; shift</text>
+<text x="975.0" y="362.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">dividend_norm = dividend &lt;&lt; shift</text>
 <text x="975.0" y="374.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
 <text x="975.0" y="385.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">early: divisor = 0</text>
 <text x="975.0" y="397.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">or dividend &lt; divisor</text>
@@ -121,21 +122,21 @@
 <path d="M760,300 L870,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
 <text x="768" y="293" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">divisor</text>
 <rect x="1150" y="160" width="160" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="1230.0" y="193.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">dvd_q</text>
-<text x="1230.0" y="206.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">start: dvd_norm</text>
+<text x="1230.0" y="193.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">dividend_q</text>
+<text x="1230.0" y="206.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">start: dividend_norm</text>
 <text x="1230.0" y="217.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">CALC: shift left 1</text>
 <polygon points="1154,238 1161,228 1168,238" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <rect x="1150" y="270" width="160" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="1230.0" y="298.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">dvr_q</text>
+<text x="1230.0" y="298.5" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">divisor_q</text>
 <text x="1230.0" y="311.5" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">divisor</text>
 <polygon points="1154,328 1161,318 1168,328" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <path d="M1080,200 L1150,200" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M1080,300 L1150,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="1390" y="160" width="210" height="340" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1495.0" y="270.75" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">radix-2 step</text>
-<text x="1495.0" y="283.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">next_r = {r, dvd_q[31]}</text>
+<text x="1495.0" y="283.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">next_r = {r, dividend_q[31]}</text>
 <text x="1495.0" y="295.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
-<text x="1495.0" y="306.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">d1 = next_r - dvr_q</text>
+<text x="1495.0" y="306.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">d1 = next_r - divisor_q</text>
 <text x="1495.0" y="318.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(one bit wider: top bit</text>
 <text x="1495.0" y="329.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">= borrow)</text>
 <text x="1495.0" y="341.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
@@ -145,9 +146,9 @@
 <text x="1495.0" y="387.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one subtraction</text>
 <text x="1495.0" y="398.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">per cycle</text>
 <path d="M1310,200 L1390,200" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
-<text x="1316" y="193" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">dvd_q[31]</text>
+<text x="1316" y="193" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">dividend_q[31]</text>
 <path d="M1310,300 L1390,300" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
-<text x="1316" y="293" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">dvr_q</text>
+<text x="1316" y="293" font-family="Helvetica" font-size="8.5" fill="#333" text-anchor="start">divisor_q</text>
 <rect x="1390" y="590" width="210" height="110" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="1495.0" y="631.75" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">q, r</text>
 <text x="1495.0" y="644.75" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">start: q = 0, r = 0</text>

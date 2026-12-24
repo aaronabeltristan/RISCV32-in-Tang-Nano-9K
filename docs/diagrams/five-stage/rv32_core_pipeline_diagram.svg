@@ -14,6 +14,7 @@
 <text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">rv32_core: every signal between the stages</text>
 <text x="30" y="64" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Signal names follow rv32_core.sv. The operands leave ID final (id_a, id_b); every unit in EX starts from pr_id_ex.</text>
 <text x="30" y="79" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Not drawn: clock, reset, and the stall / flush wires (table below). Reset loads a bubble into every pipeline register and RESET_ADDR into the PC.</text>
+<text x="30" y="94" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Name prefixes: if_ id_ ex_ mem_ wb_ = the stage the signal is in; match_ = a register number match (yes / no); sel_ = where an operand is taken from; ex_a, ex_b = the 32-bit operands.</text>
 <rect x="1535" y="16" width="610" height="62" fill="#fff" stroke="#666"/>
 <text x="1547" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
 <rect x="1547" y="41" width="13" height="13" fill="url(#g_comb)" stroke="#D6B656"/>
@@ -81,7 +82,7 @@
 <rect x="40" y="690" width="180" height="85" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
 <text x="130.0" y="717.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">early_decode</text>
 <text x="130.0" y="732.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">opcode, funct3 -&gt;</text>
-<text x="130.0" y="745.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">operand kinds, late flag,</text>
+<text x="130.0" y="745.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">operand type, late flag,</text>
 <text x="130.0" y="758.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">immediate format</text>
 <rect x="110" y="820" width="257" height="100" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="238.5" y="848.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_comparator</text>
@@ -153,13 +154,13 @@
 <polyline points="367,780 850,780" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <rect x="655" y="805" width="165" height="160" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
 <text x="737.5" y="843.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">hazard_unit</text>
-<text x="737.5" y="858.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">nearest producer wins</text>
-<text x="737.5" y="871.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">a_ex, a_mem, a_wb, a_rf</text>
-<text x="737.5" y="884.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">b_ex, b_mem, b_wb, b_rf</text>
+<text x="737.5" y="858.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">nearest older writer wins:</text>
+<text x="737.5" y="871.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">sel_a_ex, _mem, _wb, _rf</text>
+<text x="737.5" y="884.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">sel_b_ex, _mem, _wb, _rf</text>
 <text x="737.5" y="897.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
-<text x="737.5" y="910.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_use, ex_busy, mem_wait,</text>
-<text x="737.5" y="923.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">mem_taken -&gt; stalls</text>
-<text x="737.5" y="936.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">and flushes (below)</text>
+<text x="737.5" y="910.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">late result, ex_busy,</text>
+<text x="737.5" y="923.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">mem_wait, mem_taken -&gt;</text>
+<text x="737.5" y="936.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">stalls, flushes (below)</text>
 <polyline points="367,840 655,840" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <polyline points="500,762 500,900 367,900" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <circle cx="500" cy="762" r="3" fill="#B85450"/>
@@ -255,12 +256,12 @@
 <rect x="1530" y="610" width="145" height="80" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1602.5" y="641.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">lsu (MEM half)</text>
 <text x="1602.5" y="656.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit:</text>
-<text x="1602.5" y="669.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">lane, sign bit</text>
+<text x="1602.5" y="669.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">bytes, sign bit</text>
 <rect x="1718" y="255" width="62" height="310" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="1749.0" y="394.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">OR</text>
-<text x="1749.0" y="409.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">fields are</text>
-<text x="1749.0" y="422.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">0 when</text>
-<text x="1749.0" y="435.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">not used</text>
+<text x="1749.0" y="394.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">result</text>
+<text x="1749.0" y="409.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">OR of all;</text>
+<text x="1749.0" y="422.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">a unit not</text>
+<text x="1749.0" y="435.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">used gives 0</text>
 <polyline points="1477,283 1718,283" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,428 1718,428" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="1477,520 1530,520" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -285,7 +286,7 @@
 <polyline points="1720,1140 1720,957" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <polyline points="1652,932 820,932" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <rect x="1975" y="478" width="165" height="84" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="2057.5" y="504.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">OR, register write</text>
+<text x="2057.5" y="504.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">register write</text>
 <text x="2057.5" y="519.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_other | wb_load |</text>
 <text x="2057.5" y="532.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">extension (wb_fill)</text>
 <text x="2057.5" y="545.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wb_rf_write</text>
@@ -364,10 +365,10 @@
 <text x="640" y="1093" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_rd, ex_fwd_ok -&gt; operand_comparator</text>
 <text x="640" y="1109" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_busy -&gt; operand_comparator</text>
 <text x="900" y="867" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">id_unit[3] (mdu): sets ex_busy</text>
-<text x="374" y="834" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">rs1_ex, _mem, _wb, _use</text>
-<text x="374" y="854" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">rs2_ex, _mem, _wb, _use</text>
-<text x="660" y="456" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">a_ex .. a_rf</text>
-<text x="748" y="800" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">b_ex .. b_rf</text>
+<text x="374" y="834" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">match_rs1_*, reads_rs1</text>
+<text x="374" y="854" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">match_rs2_*, reads_rs2</text>
+<text x="660" y="456" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">sel_a_* (4)</text>
+<text x="748" y="800" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">sel_b_* (4)</text>
 <text x="877" y="318" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_a</text>
 <text x="877" y="608" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_b</text>
 <text x="877" y="724" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_imm32</text>
@@ -399,7 +400,7 @@
 <text x="885" y="847" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_instruction (rd), ex_reg_write, ex_fwd_ok; link / mdu / shift / load flags</text>
 <text x="868" y="880" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_late_ok</text>
 <text x="900" y="905" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_busy</text>
-<text x="900" y="955" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_load_sub (mem_late), mem_taken</text>
+<text x="900" y="955" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_load_sub (byte / half load), mem_taken</text>
 <text x="1502" y="278" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_alu_res</text>
 <text x="1502" y="423" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_link (PC + 4; bit 0: slt)</text>
 <text x="1500" y="478" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_sh_part, _fill, _amt0, _left</text>
@@ -416,9 +417,9 @@
 <text x="1927" y="453" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_load, wb_fill</text>
 <text x="1960" y="847" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_rd, wb_reg_write</text>
 <text x="1960" y="600" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_result</text>
-<text x="900" y="997" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_sum: 1 ahead, add / subtract (ex_alu_op[0] = 1)</text>
-<text x="900" y="1013" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_logic: 1 ahead, and / or / xor</text>
-<text x="900" y="1029" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_fwd: 2 ahead, all but loads</text>
-<text x="900" y="1045" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">dmem_rdata_fast: 2 ahead, LW that did not wait</text>
-<text x="900" y="1061" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_result, wb_rd, wb_rf_write: 3 ahead, and register write</text>
+<text x="900" y="997" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_sum: from EX, add / subtract (ex_alu_op[0] = 1)</text>
+<text x="900" y="1013" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_logic: from EX, and / or / xor</text>
+<text x="900" y="1029" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_fwd: from MEM, all but loads</text>
+<text x="900" y="1045" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">dmem_rdata_fast: from MEM, LW that did not wait</text>
+<text x="900" y="1061" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">wb_result, wb_rd, wb_rf_write: from WB, and register write</text>
 </svg>

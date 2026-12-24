@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------------
 // Micro-op decoder (ID): which execution unit runs the instruction and what
 // that unit does. One micro-op per instruction (no cracking). The operand and
-// write-back controls (reg_write, imm_src, a_sel, alu_src, result_src) come
+// write-back controls (reg_write, imm_src, a_src, alu_src, result_src) come
 // from controller.
 //   alu_decoder  alu_kind + funct3 + funct7[5] + opcode[5] -> ALU operation code
 //   alu_ctrl     ALU operation code -> alu_op (decoded ALU control)

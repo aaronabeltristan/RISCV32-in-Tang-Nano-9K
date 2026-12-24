@@ -42,9 +42,9 @@
 <rect x="290" y="395" width="530" height="265" rx="12" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="7,5"/>
 <text x="304" y="417" font-family="Helvetica" font-size="12" fill="#B85450" text-anchor="start" font-weight="bold">uop_decoder</text>
 <rect x="310" y="430" width="200" height="210" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
-<text x="410.0" y="504.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">unit / op decode</text>
+<text x="410.0" y="504.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">unit and operation decode</text>
 <text x="410.0" y="518.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">opcode, funct3, instr[25]</text>
-<text x="410.0" y="530.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; unit (one-hot)</text>
+<text x="410.0" y="530.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; unit (one bit per unit)</text>
 <text x="410.0" y="541.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; blu_op (4 bits)</text>
 <text x="410.0" y="553.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; lsu_op {store, funct3}</text>
 <text x="410.0" y="564.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; mdu_op = funct3</text>
@@ -81,11 +81,10 @@
 <path d="M580,270 L895,270 L895,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="600" y="264" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">alu_src</text>
 <path d="M580,300 L920,300 L920,760" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
-<text x="600" y="294" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">a_sel [1:0]</text>
-<rect x="775" y="760" width="105" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="827.5" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">not used in the core</text>
-<rect x="885" y="760" width="110" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="940.0" y="785.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(same in early_decode)</text>
+<text x="600" y="294" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">a_src [1:0]</text>
+<rect x="775" y="760" width="220" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="885" y="779" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">not used in the core:</text>
+<text x="885" y="792" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">early_decode gives them one stage earlier</text>
 <path d="M805,465 L1000,465" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
 <text x="990" y="458" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="end">alu_op [9:0]</text>
 <path d="M510,540 L1000,540" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>

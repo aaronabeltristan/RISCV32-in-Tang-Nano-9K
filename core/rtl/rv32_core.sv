@@ -89,7 +89,7 @@
 //               no memory request and no divide start (gated with ~mem_taken)
 //
 // Encodings (must match control_unit)
-//   a_sel, alu_src   outputs of controller, not used here: early_decode decodes
+//   a_src, alu_src   outputs of controller, not used here: early_decode decodes
 //               the operand kinds from the opcode one stage earlier
 //   unit        one-hot: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved; 0 = none
 //   alu_op      see alu_ctrl.sv
@@ -260,10 +260,10 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic        wb_rf_write;        // register write enable (WB writes the register file)
 
     // ---------- hazard unit ----------
-    logic        rs1_ex, rs1_mem, rs1_wb, rs1_use;    // register number matches (operand_comparator)
-    logic        rs2_ex, rs2_mem, rs2_wb, rs2_use;
-    logic        a_ex, a_mem, a_wb, a_rf;            // operand sources
-    logic        b_ex, b_mem, b_wb, b_rf;
+    logic        match_rs1_ex, match_rs1_mem, match_rs1_wb, reads_rs1;  // register number matches (operand_comparator)
+    logic        match_rs2_ex, match_rs2_mem, match_rs2_wb, reads_rs2;
+    logic        sel_a_ex, sel_a_mem, sel_a_wb, sel_a_rf;                // operand sources
+    logic        sel_b_ex, sel_b_mem, sel_b_wb, sel_b_rf;
     logic        stall_pc;
     logic        stall_if_id;
     logic        stall_id_ex;
@@ -347,29 +347,29 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
 
     // register number matches: compared in IF, registered for ID
     operand_comparator u_operand_comparator (
-        .clk      (clk),
-        .rst      (rst),
-        .stall    (stall_if_id),
-        .ex_busy  (ex_busy),
-        .mem_wait (mem_wait),
-        .if_rs1   (if_instruction[19:15]),
-        .if_rs2   (if_instruction[24:20]),
-        .if_a_reg (if_a_reg),
-        .if_b_reg (if_b_reg),
-        .id_rd    (id_instruction[11:7]),
-        .ex_rd    (ex_rd),
-        .mem_rd   (mem_rd),
-        .id_ok    (id_fwd_ok),
-        .ex_ok    (ex_fwd_ok),
-        .mem_ok   (mem_fwd_ok),
-        .rs1_ex   (rs1_ex),
-        .rs1_mem  (rs1_mem),
-        .rs1_wb   (rs1_wb),
-        .rs1_use  (rs1_use),
-        .rs2_ex   (rs2_ex),
-        .rs2_mem  (rs2_mem),
-        .rs2_wb   (rs2_wb),
-        .rs2_use  (rs2_use)
+        .clk           (clk),
+        .rst           (rst),
+        .stall         (stall_if_id),
+        .ex_busy       (ex_busy),
+        .mem_wait      (mem_wait),
+        .if_rs1        (if_instruction[19:15]),
+        .if_rs2        (if_instruction[24:20]),
+        .if_a_reg      (if_a_reg),
+        .if_b_reg      (if_b_reg),
+        .id_rd         (id_instruction[11:7]),
+        .ex_rd         (ex_rd),
+        .mem_rd        (mem_rd),
+        .id_ok         (id_fwd_ok),
+        .ex_ok         (ex_fwd_ok),
+        .mem_ok        (mem_fwd_ok),
+        .match_rs1_ex  (match_rs1_ex),
+        .match_rs1_mem (match_rs1_mem),
+        .match_rs1_wb  (match_rs1_wb),
+        .reads_rs1     (reads_rs1),
+        .match_rs2_ex  (match_rs2_ex),
+        .match_rs2_mem (match_rs2_mem),
+        .match_rs2_wb  (match_rs2_wb),
+        .reads_rs2     (reads_rs2)
     );
 
     // =====================================================================
@@ -380,7 +380,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .reg_write   (id_reg_write),
         .imm_src     (),             // from early_decode, through pr_if_id
         .alu_src     (),             // operand kinds come from early_decode
-        .a_sel       (),
+        .a_src       (),
         .result_src  (id_result_src),
         .unit        (id_unit),
         .alu_op      (id_alu_op),
@@ -423,12 +423,12 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .wb_result (wb_result),
         .rf        (id_rf_raw1),
         .other     (id_pc),
-        .s_arith   (a_ex & ex_alu_op[0]),
-        .s_logic   (a_ex),
-        .s_mem     (a_mem),
-        .s_load    (a_mem & mem_load_w),
-        .s_wb      (a_wb),
-        .s_rf      (a_rf),
+        .s_arith   (sel_a_ex & ex_alu_op[0]),
+        .s_logic   (sel_a_ex),
+        .s_mem     (sel_a_mem),
+        .s_load    (sel_a_mem & mem_load_w),
+        .s_wb      (sel_a_wb),
+        .s_rf      (sel_a_rf),
         .s_other   (id_a_pc),
         .y         (id_a)
     );
@@ -441,12 +441,12 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .wb_result (wb_result),
         .rf        (id_rf_raw2),
         .other     (id_imm32),
-        .s_arith   (b_ex & ex_alu_op[0]),
-        .s_logic   (b_ex),
-        .s_mem     (b_mem),
-        .s_load    (b_mem & mem_load_w),
-        .s_wb      (b_wb),
-        .s_rf      (b_rf),
+        .s_arith   (sel_b_ex & ex_alu_op[0]),
+        .s_logic   (sel_b_ex),
+        .s_mem     (sel_b_mem),
+        .s_load    (sel_b_mem & mem_load_w),
+        .s_wb      (sel_b_wb),
+        .s_rf      (sel_b_rf),
         .s_other   (~id_b_reg),
         .y         (id_b)
     );
@@ -709,35 +709,35 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // after a taken branch / jump
     // =====================================================================
     hazard_unit u_hazard_unit (
-        .rs1_ex       (rs1_ex),
-        .rs1_mem      (rs1_mem),
-        .rs1_wb       (rs1_wb),
-        .rs1_use       (rs1_use),
-        .rs2_ex       (rs2_ex),
-        .rs2_mem      (rs2_mem),
-        .rs2_wb       (rs2_wb),
-        .rs2_use       (rs2_use),
-        .ex_late      (ex_late_ok),
-        .mem_late     (mem_load_sub | (mem_load_w & mem_waited)),
-        .ex_busy      (ex_busy),
-        .mem_wait     (mem_wait),
-        .mem_taken    (mem_taken),
-        .a_ex         (a_ex),
-        .a_mem        (a_mem),
-        .a_wb         (a_wb),
-        .a_rf         (a_rf),
-        .b_ex         (b_ex),
-        .b_mem        (b_mem),
-        .b_wb         (b_wb),
-        .b_rf         (b_rf),
-        .stall_pc     (stall_pc),
-        .stall_if_id  (stall_if_id),
-        .stall_id_ex  (stall_id_ex),
-        .stall_ex_mem (stall_ex_mem),
-        .stall_mem_wb (stall_mem_wb),
-        .flush_if_id  (flush_if_id),
-        .flush_id_ex  (flush_id_ex),
-        .flush_ex_mem (flush_ex_mem)
+        .match_rs1_ex  (match_rs1_ex),
+        .match_rs1_mem (match_rs1_mem),
+        .match_rs1_wb  (match_rs1_wb),
+        .reads_rs1     (reads_rs1),
+        .match_rs2_ex  (match_rs2_ex),
+        .match_rs2_mem (match_rs2_mem),
+        .match_rs2_wb  (match_rs2_wb),
+        .reads_rs2     (reads_rs2),
+        .ex_late       (ex_late_ok),
+        .mem_late      (mem_load_sub | (mem_load_w & mem_waited)),
+        .ex_busy       (ex_busy),
+        .mem_wait      (mem_wait),
+        .mem_taken     (mem_taken),
+        .sel_a_ex      (sel_a_ex),
+        .sel_a_mem     (sel_a_mem),
+        .sel_a_wb      (sel_a_wb),
+        .sel_a_rf      (sel_a_rf),
+        .sel_b_ex      (sel_b_ex),
+        .sel_b_mem     (sel_b_mem),
+        .sel_b_wb      (sel_b_wb),
+        .sel_b_rf      (sel_b_rf),
+        .stall_pc      (stall_pc),
+        .stall_if_id   (stall_if_id),
+        .stall_id_ex   (stall_id_ex),
+        .stall_ex_mem  (stall_ex_mem),
+        .stall_mem_wb  (stall_mem_wb),
+        .flush_if_id   (flush_if_id),
+        .flush_id_ex   (flush_id_ex),
+        .flush_ex_mem  (flush_ex_mem)
     );
 
 endmodule

@@ -46,11 +46,11 @@
 <rect x="225" y="200" width="22" height="435" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
 <path d="M230,633 l6,-10 l6,10 z" fill="none" stroke="#7A5A8C"/>
 <text x="236" y="176" font-family="Helvetica" font-size="12" fill="#5B3A78" text-anchor="middle" font-weight="bold">pr_if_id</text>
-<text x="236" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">instr, pc, controls</text>
+<text x="236" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">instruction, pc, controls</text>
 <rect x="540" y="200" width="22" height="480" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
 <path d="M545,678 l6,-10 l6,10 z" fill="none" stroke="#7A5A8C"/>
 <text x="551" y="176" font-family="Helvetica" font-size="12" fill="#5B3A78" text-anchor="middle" font-weight="bold">pr_id_ex</text>
-<text x="551" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">final a, b; imm, pc, uop</text>
+<text x="551" y="190" font-family="Helvetica" font-size="9" fill="#5B3A78" text-anchor="middle">operands, imm, pc, operation</text>
 <rect x="870" y="200" width="22" height="480" rx="4" fill="url(#g_pr)" stroke="#9673A6" stroke-width="1.5"/>
 <path d="M875,678 l6,-10 l6,10 z" fill="none" stroke="#7A5A8C"/>
 <text x="881" y="176" font-family="Helvetica" font-size="12" fill="#5B3A78" text-anchor="middle" font-weight="bold">pr_ex_mem</text>
@@ -69,14 +69,25 @@
 <path d="M46,407 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <rect x="40" y="470" width="150" height="90" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
 <text x="115.0" y="519.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">instruction memory</text>
-<rect x="40" y="585" width="150" height="48" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
-<text x="115.0" y="606.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">early_decode</text>
-<text x="115.0" y="621.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">kinds, format, late</text>
-<rect x="40" y="650" width="207" height="55" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="143.5" y="668.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_comparator</text>
-<text x="143.5" y="683.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">register numbers compared</text>
-<text x="143.5" y="696.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">in IF, flags kept for ID</text>
-<path d="M46,702 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
+<rect x="40" y="585" width="150" height="62" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="115.0" y="607.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">early_decode</text>
+<text x="115.0" y="622.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">operand type, immediate</text>
+<text x="115.0" y="635.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">format, late result</text>
+<rect x="40" y="675" width="207" height="60" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="143.5" y="696.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_comparator</text>
+<text x="143.5" y="711.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">compares register numbers in IF;</text>
+<text x="143.5" y="724.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">match flags ready in ID</text>
+<path d="M46,732 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
+<rect x="290" y="675" width="120" height="60" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
+<text x="350.0" y="696.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">hazard_unit</text>
+<text x="350.0" y="711.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">nearest writer</text>
+<text x="350.0" y="724.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">wins, or ID waits</text>
+<polyline points="247,705 290,705" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="200" y="750" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">8 match flags</text>
+<polyline points="350,675 350,635" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="356" y="658" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">selects</text>
+<polyline points="350,735 350,755" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="350" y="767" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="middle">stalls, flushes</text>
 <polyline points="115,280 115,330" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="121" y="304" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">next PC</text>
 <polyline points="165,330 165,280" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -88,14 +99,14 @@
 <polyline points="190,515 225,515" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="194" y="508" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">instr</text>
 <polyline points="115,560 115,585" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="190,609 225,609" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<polyline points="190,616 225,616" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <rect x="290" y="200" width="200" height="90" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
 <text x="390.0" y="236.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">control_unit</text>
 <text x="390.0" y="251.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">controller: write-back controls</text>
-<text x="390.0" y="264.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">uop_decoder: unit + operation</text>
+<text x="390.0" y="264.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">uop_decoder: unit, operation</text>
 <polyline points="247,245 290,245" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="490,245 540,245" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
-<text x="500" y="238" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">uop</text>
+<text x="494" y="238" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">operation</text>
 <rect x="290" y="320" width="200" height="55" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="390.0" y="345.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">imm_generator</text>
 <text x="390.0" y="360.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">I / S / B / J / U</text>
@@ -106,20 +117,17 @@
 <text x="390.0" y="461.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">write in WB</text>
 <path d="M296,477 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <polyline points="247,430 290,430" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="252" y="424" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">rs</text>
+<text x="249" y="424" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">rs1, rs2</text>
 <rect x="290" y="525" width="200" height="110" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="390.0" y="558.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_mux (a and b)</text>
-<text x="390.0" y="573.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">nearest producer wins:</text>
-<text x="390.0" y="586.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">EX sum / logic, MEM, WB,</text>
-<text x="390.0" y="599.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">else register file, PC, imm</text>
-<text x="390.0" y="612.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">-&gt; final operands</text>
+<text x="390.0" y="564.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_mux (a and b)</text>
+<text x="390.0" y="579.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">value from EX, MEM or WB,</text>
+<text x="390.0" y="592.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">else from the register file,</text>
+<text x="390.0" y="605.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">or PC / immediate</text>
 <polyline points="390,480 390,525" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="490,347 512,347 512,545 490,545" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="516" y="440" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">imm</text>
 <polyline points="490,580 540,580" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="498" y="573" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">a, b</text>
-<polyline points="247,675 278,675 278,600 290,600" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
-<text x="200" y="722" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">matches</text>
 <polyline points="562,235 610,235" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="566" y="228" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">a, b</text>
 <rect x="610" y="200" width="210" height="70" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
@@ -147,7 +155,7 @@
 <polyline points="820,510.0 870,510.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <rect x="610" y="570" width="210" height="70" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="715.0" y="596.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">lsu (EX half)</text>
-<text x="715.0" y="611.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">address, store lanes</text>
+<text x="715.0" y="611.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">address, store bytes</text>
 <text x="715.0" y="624.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">-&gt; data request</text>
 <polyline points="588,605.0 610,605.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="588" cy="605.0" r="3" fill="#000"/>
@@ -163,7 +171,7 @@
 <text x="1030.0" y="368.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">not used</text>
 <rect x="930" y="430" width="200" height="65" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1030.0" y="460.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">lsu (MEM half)</text>
-<text x="1030.0" y="475.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit: lane, sign bit</text>
+<text x="1030.0" y="475.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">load_unit: picks the bytes</text>
 <rect x="930" y="560" width="200" height="80" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
 <text x="1030.0" y="604.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">data memory</text>
 <polyline points="892,240 930,240" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -184,19 +192,19 @@
 <text x="1302.5" y="355.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">result or load</text>
 <path d="M1246,367 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <polyline points="1202,342 1240,342" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="845,235 845,735 345,735 345,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="845,235 845,765 430,765 430,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="845" cy="235" r="3" fill="#D97B00"/>
-<text x="600" y="729" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">alu result (1 ahead)</text>
-<polyline points="1155,342 1155,765 385,765 385,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="600" y="759" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">from EX: alu result</text>
+<polyline points="1155,342 1155,795 450,795 450,635" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="1155" cy="342" r="3" fill="#D97B00"/>
-<text x="920" y="759" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">MEM result or LW word (2 ahead), not byte / half loads</text>
-<polyline points="1302,370 1302,795 425,795 425,635" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
-<polyline points="425,795 268,795 268,455 290,455" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
-<circle cx="425" cy="795" r="3" fill="#2E7D32"/>
-<text x="980" y="789" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start">wb_result (3 ahead) and register write</text>
-<rect x="1430" y="200" width="240" height="330" rx="6" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
-<text x="1550.0" y="284.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">hazard_unit</text>
-<text x="1550.0" y="299.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">picks the operand sources</text>
+<text x="860" y="789" font-family="Helvetica" font-size="10" fill="#D97B00" text-anchor="start">from MEM: result or LW word (not byte / half loads)</text>
+<polyline points="1302,370 1302,825 470,825 470,635" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="470,825 268,825 268,455 290,455" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#ah)"/>
+<circle cx="470" cy="825" r="3" fill="#2E7D32"/>
+<text x="860" y="819" font-family="Helvetica" font-size="10" fill="#2E7D32" text-anchor="start">from WB: wb_result, also written to the register file</text>
+<rect x="1430" y="200" width="240" height="330" rx="6" fill="url(#g_port)" stroke="#000" stroke-width="1.5"/>
+<text x="1550.0" y="284.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">What hazard_unit decides</text>
+<text x="1550.0" y="299.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">where each operand comes from</text>
 <text x="1550.0" y="312.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
 <text x="1550.0" y="325.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">late result: ID waits</text>
 <text x="1550.0" y="338.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">shift, slt, MUL, DIV, LW: 1 cycle</text>
@@ -209,6 +217,6 @@
 <text x="1550.0" y="429.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
 <text x="1550.0" y="442.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">redirect: flush if_id, id_ex,</text>
 <text x="1550.0" y="455.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">ex_mem; wins over a stall</text>
-<text x="40" y="840" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Costs: taken branch / JAL / JALR 3 cycles. An add, subtract or logic result can be used by the next instruction without a stall. A byte or halfword load also costs 1 cycle with one instruction in between.</text>
-<text x="40" y="858" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">The link value is never forwarded: when JAL / JALR reaches MEM the instructions in IF, ID and EX are flushed.</text>
+<text x="40" y="855" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Costs: taken branch / JAL / JALR 3 cycles. An add, subtract or logic result can be used by the next instruction without a stall. A byte or halfword load also costs 1 cycle with one instruction in between.</text>
+<text x="40" y="873" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">The link value is never forwarded: when JAL / JALR reaches MEM the instructions in IF, ID and EX are flushed.</text>
 </svg>

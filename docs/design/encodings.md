@@ -4,7 +4,7 @@ Defined as `localparam`s or bit positions in more than one file; they must stay 
 
 | Signal | Width | Encoding | Defined in |
 |---|---|---|---|
-| `a_sel` | 2 | 00 = 0, 01 = rs1, 10 = PC, 11 unused | controller only; `early_decode` gives the same kinds (`a_pc`) |
+| `a_src` | 2 | 00 = 0, 01 = rs1, 10 = PC, 11 unused | controller only; `early_decode` gives the same kinds (`a_pc`) |
 | `alu_src` | 1 | 0 = rs2, 1 = imm | controller only; `early_decode`: `b_reg` = 1 for rs2 |
 | `imm_src` | 3 | 000 I, 001 S, 010 B, 011 J, 100 U | early_decode, controller, imm_generator |
 | `unit` | 5 | one-hot: bit 0 alu, 1 blu, 2 lsu, 3 mdu, 4 reserved | uop_decoder, rv32_core |
@@ -15,4 +15,4 @@ Defined as `localparam`s or bit positions in more than one file; they must stay 
 | `lsu_op` | 4 | {store, unsigned, size[1:0]} | uop_decoder, lsu, rv32_core (load detection) |
 | `result_src` | 2 | 00 ALU, 01 load data, 10 PC + 4, 11 MDU | controller, rv32_core (10 selects the link field) |
 
-Forwarding uses one select per source (`a_ex`, `a_mem`, `a_wb`, `a_rf`, the same for b), so it has no encoding.
+Forwarding uses one select per source (`sel_a_ex`, `sel_a_mem`, `sel_a_wb`, `sel_a_rf`, the same for b), so it has no encoding.

@@ -92,14 +92,14 @@ Stall cycles when an instruction uses the result of an older one:
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
-| `rs1_ex`, `rs1_mem`, `rs1_wb` | in | 1 | Operand a of ID is a register written by the instruction in EX / MEM / WB (same for `rs2_*` and operand b) |
-| `rs1_use`, `rs2_use` | in | 1 | The operand is a register other than x0 |
+| `match_rs1_ex`, `match_rs1_mem`, `match_rs1_wb` | in | 1 | Operand a of ID is a register written by the instruction in EX / MEM / WB (same for `rs2_*` and operand b) |
+| `reads_rs1`, `reads_rs2` | in | 1 | The operand is a register other than x0 |
 | `ex_late` | in | 1 | The result of the instruction in EX cannot be used yet |
 | `mem_late` | in | 1 | Byte or halfword load in MEM, or LW that waited |
 | `ex_busy` | in | 1 | A multiply in its setup cycle, or a divide in EX not finished |
 | `mem_wait` | in | 1 | The load or store in MEM is not finished |
 | `mem_taken` | in | 1 | Redirect in MEM |
-| `a_ex`, `a_mem`, `a_wb`, `a_rf` | out | 1 | Source of operand a, at most one is 1 (same for `b_*`) |
+| `sel_a_ex`, `sel_a_mem`, `sel_a_wb`, `sel_a_rf` | out | 1 | Source of operand a, at most one is 1 (same for `b_*`) |
 | `stall_pc`, `stall_if_id` | out | 1 | Late result, multiply / divide hold or memory wait (not during a redirect) |
 | `stall_id_ex` | out | 1 | Multiply / divide hold or memory wait |
 | `stall_ex_mem`, `stall_mem_wb` | out | 1 | Memory wait |
@@ -117,14 +117,14 @@ Stall cycles when an instruction uses the result of an older one:
 
 | Flag (a / b) | 1 = the register that ID reads |
 |---|---|
-| `rs1_ex` / `rs2_ex` | is written by the instruction in EX |
-| `rs1_mem` / `rs2_mem` | is written by the instruction in MEM |
-| `rs1_wb` / `rs2_wb` | is written by the instruction in WB |
-| `rs1_use` / `rs2_use` | is a register other than x0 |
+| `match_rs1_ex` / `match_rs2_ex` | is written by the instruction in EX |
+| `match_rs1_mem` / `match_rs2_mem` | is written by the instruction in MEM |
+| `match_rs1_wb` / `match_rs2_wb` | is written by the instruction in WB |
+| `reads_rs1` / `reads_rs2` | is a register other than x0 |
 
 **Why early:** ID ends with choosing the operand, and that path is one of the longest. With the compare in front of it, it would be longer still. The results would be the same, so this is only for the clock speed. It was changed together with other steps, so its own share of the timing gain is not known.
 
-**Why the compare looks one stage too young:** `rs1_ex` is compared with the instruction in ID, because one cycle later that instruction is in EX.
+**Why the compare looks one stage too young:** `match_rs1_ex` is compared with the instruction in ID, because one cycle later that instruction is in EX.
 
 **What the flags do in each cycle:**
 
@@ -142,8 +142,8 @@ Only holding them during a stall would be wrong: the older instruction moves on,
 | Cycle | `lw` | `add` | What happens |
 |---|---|---|---|
 | 1 | ID | IF | The compare finds x5 |
-| 2 | EX | ID | `rs1_ex` = 1. The word is not loaded yet, so `hazard_unit` stalls `add` |
-| 3 | MEM | ID | The flag has moved: `rs1_mem` = 1. `operand_mux` takes the loaded word |
+| 2 | EX | ID | `match_rs1_ex` = 1. The word is not loaded yet, so `hazard_unit` stalls `add` |
+| 3 | MEM | ID | The flag has moved: `match_rs1_mem` = 1. `operand_mux` takes the loaded word |
 | 4 | WB | EX | `add` calculates with the new x5 |
 
 | | `operand_comparator` | `hazard_unit` |

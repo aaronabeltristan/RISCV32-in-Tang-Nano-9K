@@ -80,7 +80,7 @@ Each check puts its number in x31, computes a value and branches to `fail` on a 
 | 105-107 | Three wrong-path shifts behind a taken branch (must not write); shift -> load address -> use of the load (two stalls); load -> shift of the loaded value |
 | 108-109 | Wrong-path counter, x0 |
 
-**Does it catch bugs?** Tested on an earlier version of the core. Injected one at a time into a cycle-accurate copy of the RTL, each of these faults made program7 fail: no load-use stall, no bubble, PC not held, MEM forwarding winning over EX, no EX or no MEM forwarding, missing flushes, forwarding x0, JALR keeping bit 0, SLT / SLTU swapped, SRA as SRL, SUB as ADD, XOR as OR, forwarding not masked by `a_sel` or `alu_src`, the link value taken from the ALU instead of PC + 4. Checks 76-83 also catch their target faults on their own. Lesson from writing them: an expected value built with `li` can carry the same bug as the instruction under test (same bit pattern), so those expected values are built from `addi` + shift.
+**Does it catch bugs?** Tested on an earlier version of the core. Injected one at a time into a cycle-accurate copy of the RTL, each of these faults made program7 fail: no load-use stall, no bubble, PC not held, MEM forwarding winning over EX, no EX or no MEM forwarding, missing flushes, forwarding x0, JALR keeping bit 0, SLT / SLTU swapped, SRA as SRL, SUB as ADD, XOR as OR, forwarding not masked by `a_src` or `alu_src`, the link value taken from the ALU instead of PC + 4. Checks 76-83 also catch their target faults on their own. Lesson from writing them: an expected value built with `li` can carry the same bug as the instruction under test (same bit pattern), so those expected values are built from `addi` + shift.
 
 ### program8: M-extension test
 

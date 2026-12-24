@@ -90,7 +90,7 @@
 <text x="218" y="589" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dmem_rdata</text>
 <polyline points="385,540 210,540" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="385" cy="540" r="3" fill="#1F6FB5"/>
-<text x="218" y="534" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dmem_rdata_fast (bare)</text>
+<text x="218" y="534" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dmem_rdata_fast (direct)</text>
 <polyline points="650,400 650,390 360,390 360,490 210,490" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
 <text x="218" y="484" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">dmem_ready = ~dev_valid</text>
 <text x="40" y="672" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">dmem_rdata_fast is the memory word with nothing in between, because it is on one of the longest paths of the core. The core uses it only for an access that did not wait.</text>

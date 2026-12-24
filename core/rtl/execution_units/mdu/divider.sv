@@ -17,15 +17,15 @@
 //                       24 bits): count = 32 - skip = 32, 24, 16 or 8
 //                       iterations, then CALC.
 //
-// Every start goes to CALC and loads all registers in the same way: dvd_q,
-// dvr_q, count, r = 0, q = 0, and the two compare flags zero_q (divisor = 0) and
+// Every start goes to CALC and loads all registers in the same way: dividend_q,
+// divisor_q, count, r = 0, q = 0, and the two compare flags zero_q (divisor = 0) and
 // less_q (dividend < divisor). If a flag is set, the first CALC cycle is the
 // done cycle, and the outputs come from the flags and the dividend, which the
 // mdu still holds, instead of q and r.
 //
 // Byte skip: the highest non-zero byte of the dividend picks the shift and
 // the iteration count:
-//   dividend[31:24]  [23:16]  [15:8]   skip_sel  skip  dvd_norm            count
+//   dividend[31:24]  [23:16]  [15:8]   skip_sel  skip  dividend_norm       count
 //   not 0            -        -        0         0     dividend            32
 //   0                not 0    -        1         8     dividend << 8       24
 //   0                0        not 0    2         16    dividend << 16      16
@@ -80,8 +80,8 @@ module divider (
 
     logic        state;
     logic [5:0]  count;                 // iterations left
-    logic [31:0] dvd_q;                 // dividend, shifted left 1 per iteration
-    logic [31:0] dvr_q;                 // divisor
+    logic [31:0] dividend_q;            // dividend, shifted left 1 per iteration
+    logic [31:0] divisor_q;             // divisor
     logic [31:0] q;                     // quotient, one bit shifted in per iteration
     logic [31:0] r;                     // partial remainder (< divisor after the first iteration)
 
@@ -97,7 +97,7 @@ module divider (
     // ---------- start: byte-aligned skip of the dividend's leading zero bytes ----------
     logic        nz3, nz2, nz1;         // dividend byte 3 / 2 / 1 is not 0
     logic [1:0]  skip_sel;              // leading zero bytes to skip (0-3)
-    logic [31:0] dvd_norm;              // dividend << (8 * skip_sel)
+    logic [31:0] dividend_norm;         // dividend << (8 * skip_sel)
     logic [5:0]  init_count;            // 32 - 8 * skip_sel
 
     assign {nz3, nz2, nz1} = dividend_nz;
@@ -107,10 +107,10 @@ module divider (
 
     // 4-way select by skip_sel (written with assign: iverilog does not support
     // constant part-selects inside always_comb)
-    assign dvd_norm   = (skip_sel == 2'd0) ? dividend
-                      : (skip_sel == 2'd1) ? {dividend[23:0], 8'd0}
-                      : (skip_sel == 2'd2) ? {dividend[15:0], 16'd0}
-                      :                      {dividend[7:0], 24'd0};
+    assign dividend_norm = (skip_sel == 2'd0) ? dividend
+                         : (skip_sel == 2'd1) ? {dividend[23:0], 8'd0}
+                         : (skip_sel == 2'd2) ? {dividend[15:0], 16'd0}
+                         :                      {dividend[7:0], 24'd0};
 
     assign init_count = (skip_sel == 2'd0) ? 6'd32
                       : (skip_sel == 2'd1) ? 6'd24
@@ -121,8 +121,8 @@ module divider (
     logic [32:0] next_r;                // {r, next dividend bit}
     logic [33:0] d1;                    // [33] = borrow
 
-    assign next_r = {r, dvd_q[31]};
-    assign d1 = {1'b0, next_r} - {2'b00, dvr_q};
+    assign next_r = {r, dividend_q[31]};
+    assign d1 = {1'b0, next_r} - {2'b00, divisor_q};
 
     // ready for a new start: idle, or in the done cycle of an early case
     logic ready;
@@ -157,15 +157,15 @@ module divider (
     always_ff @(posedge clk) begin
         if (ready) begin
             if (start) begin
-                dvd_q <= dvd_norm;
-                dvr_q <= divisor;
+                dividend_q <= dividend_norm;
+                divisor_q  <= divisor;
                 r     <= 32'd0;
                 q     <= 32'd0;
             end
         end else begin
             r     <= d1[33] ? next_r[31:0] : d1[31:0];
             q     <= {q[30:0], ~d1[33]};
-            dvd_q <= dvd_q << 1;
+            dividend_q <= dividend_q << 1;
         end
     end
 

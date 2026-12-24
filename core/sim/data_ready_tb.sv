@@ -92,7 +92,7 @@ module data_ready_system (
         end else begin
             // not behind a taken branch: that instruction is flushed anyway
             if (core.mem_waited && core.mem_load_w && !core.mem_wait && !core.ex_busy && !core.ex_taken &&
-                (core.a_mem || core.b_mem) && !((core.a_ex || core.b_ex) && core.ex_late_ok))
+                (core.sel_a_mem || core.sel_b_mem) && !((core.sel_a_ex || core.sel_b_ex) && core.ex_late_ok))
                 extra <= extra + 1;
             if (busy && left != 0) begin
                 left   <= left - 1;

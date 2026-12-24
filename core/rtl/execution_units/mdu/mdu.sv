@@ -123,7 +123,7 @@ module mdu (
     logic        is_div;                // a divide is in EX
     logic        div_signed;            // DIV, REM
     logic        rs1_neg_q, rs2_neg_q;  // signed operand is negative
-    logic        mag_q;                 // the negate cycle of this divide is done
+    logic        mag_done_q;            // the negate cycle of this divide is done
     logic [31:0] mag1_q, mag2_q;        // rs1, rs2 after the setup cycle; |rs1|, |rs2| after the negate cycle
     logic [3:1]  nz_q;                  // byte k of |rs1| is not 0
     logic        neg_q;                 // negate the selected divider output
@@ -161,7 +161,7 @@ module mdu (
             rs1_neg_q <= rs1_neg;
             rs2_neg_q <= rs2_neg;
             rem_q     <= funct3[1];
-        end else if (is_div && !mag_q) begin    // negate cycle
+        end else if (is_div && !mag_done_q) begin // negate cycle
             // divisor = 0 keeps its sign positive; an inverted -1 is 0 here too, so
             // the sign flag is checked as well
             mag1_q    <= mag1_q + {31'd0, rs1_neg_q};
@@ -179,13 +179,13 @@ module mdu (
     end
 
     always_ff @(posedge clk) begin
-        if (rst || fin_q) mag_q <= 1'b0;        // fin_q: this divide leaves EX now
-        else              mag_q <= is_div & setup_q;
+        if (rst || fin_q) mag_done_q <= 1'b0;   // fin_q: this divide leaves EX now
+        else              mag_done_q <= is_div & setup_q;
     end
 
     // start once the negate cycle is done; the divider samples start only in
     // IDLE, and in the done and sign-fix cycles (IDLE again) start must be low
-    assign div_start = is_div & mag_q & ~div_done & ~fin_q;
+    assign div_start = is_div & mag_done_q & ~div_done & ~fin_q;
     assign busy      = (is_div & ~fin_q) | (is_mul & ~setup_q);
 
     assign last      = (is_mul & ~setup_q) | div_done;

@@ -85,12 +85,12 @@ Unsigned radix-2 restoring divider, one quotient bit per cycle, with a byte-alig
 | Phase | Work |
 |---|---|
 | Start, early case | divisor = 0: quotient all ones, remainder = dividend. dividend < divisor: quotient 0, remainder = dividend. Done next cycle (latency 1): the outputs come from two flags (`zero_q`, `less_q`) and the dividend |
-| Every start | Byte skip (table below) loads `dvd_q` and `count`; `dvr_q` = divisor; `r` = 0; `q` = 0. The early-case compares go only into the two flags |
-| Each CALC cycle | next_r = {r, dvd_q[31]}; d1 = next_r - dvr_q, one bit wider than next_r (top bit = borrow). Borrow 0: bit 1, r = d1; borrow 1: bit 0, r = next_r. The bit is shifted into q; dvd_q shifts left 1 |
+| Every start | Byte skip (table below) loads `dividend_q` and `count`; `divisor_q` = divisor; `r` = 0; `q` = 0. The early-case compares go only into the two flags |
+| Each CALC cycle | next_r = {r, dividend_q[31]}; d1 = next_r - divisor_q, one bit wider than next_r (top bit = borrow). Borrow 0: bit 1, r = d1; borrow 1: bit 0, r = next_r. The bit is shifted into q; dividend_q shifts left 1 |
 
 **Byte skip:**
 
-| dividend[31:24] | [23:16] | [15:8] | Shift | `dvd_q` | count | Latency |
+| dividend[31:24] | [23:16] | [15:8] | Shift | `dividend_q` | count | Latency |
 |---|---|---|---|---|---|---|
 | not 0 | - | - | 0 | dividend | 32 | 33 |
 | 0 | not 0 | - | 8 | dividend << 8 | 24 | 25 |
@@ -119,7 +119,7 @@ One subtraction per cycle, from registers: one carry chain and a 2:1 select per 
 | Radix-4 iteration (before radix-2) | `r` -> three carry chains -> select -> `r`: -2.040 ns in one run, 68% of it wire |
 | Fmax with the registered multiply, radix-4, 60 MHz without uncertainty (one run) | 60.272 MHz, worst setup slack +0.075 ns |
 | Fmax of the core with the 1-cycle multiply (after place & route, shifts still in EX) | 57.0-60.9 MHz over three place-and-route runs against the 50.143 MHz clock, 0 failing endpoints; no divider path among the 25 worst |
-| Divider, start path | The byte skip replaced a leading-zero search and a 32-bit shift in the start cycle (the dividend -> `dvd_q` path went from 8 to 5-6 logic levels) |
+| Divider, start path | The byte skip replaced a leading-zero search and a 32-bit shift in the start cycle (the dividend -> `dividend_q` path went from 8 to 5-6 logic levels) |
 | Multiply before core integration | DSP combinational with half select and two muxes: 117 MHz |
 
 **Why the setup cycle:** the first version started the divider in the first EX cycle, with the negate, leading-zero count and shift all in front of it. That build reached only 41.92 MHz. Registering the magnitudes inside the mdu first fixed it for one more cycle per divide. Details: [DEVELOPMENT_HISTORY.md](../DEVELOPMENT_HISTORY.md).

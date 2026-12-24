@@ -17,7 +17,7 @@
 //   reg_write    out  1   write rd
 //   imm_src      out  3   immediate format (000 I, 001 S, 010 B, 011 J, 100 U)
 //   alu_src      out  1   operand b: 0 = rs2, 1 = imm
-//   a_sel        out  2   operand a: 00 = 0, 01 = rs1, 10 = PC
+//   a_src        out  2   operand a: 00 = 0, 01 = rs1, 10 = PC
 //   result_src   out  2   write-back: 00 ALU, 01 load, 10 PC + 4, 11 MDU
 //   unit         out  5   one-hot execution unit: bit 0 alu, 1 blu, 2 lsu,
 //                         3 mdu, 4 reserved (see uop_decoder.sv)
@@ -32,7 +32,7 @@ module control_unit (
     output logic        reg_write,
     output logic [2:0]  imm_src,
     output logic        alu_src,
-    output logic [1:0]  a_sel,
+    output logic [1:0]  a_src,
     output logic [1:0]  result_src,
     output logic [4:0]  unit,
     output logic [9:0]  alu_op,
@@ -47,7 +47,7 @@ module control_unit (
         .reg_write  (reg_write),
         .imm_src    (imm_src),
         .alu_src    (alu_src),
-        .a_sel      (a_sel),
+        .a_src      (a_src),
         .result_src (result_src)
     );
 

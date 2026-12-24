@@ -9,8 +9,12 @@
 //
 // Operand sources (used by the two operand_mux in ID): the nearest older
 // instruction that writes the register wins, because it is newer. The match flags
-// come from operand_comparator and are 0 when the instruction ahead writes no register or
-// x0, and for a bubble.
+// come from operand_comparator and are 0 when the instruction ahead writes no register
+// or x0, and for a bubble.
+//
+// Names: match_rs1_ex = the instruction in EX writes the rs1 that ID reads,
+//        reads_rs1    = ID reads rs1 (not x0),
+//        sel_a_ex     = operand a is taken from EX (_mem, _wb; _rf = register file)
 //
 //   producer now in   result usable in ID when it is
 //   EX                an add / subtract or logic instruction (also LUI, AUIPC)
@@ -35,8 +39,8 @@
 // =============================================================================
 module hazard_unit (
     // register number matches of the instruction in ID (from operand_comparator)
-    input  logic       rs1_ex, rs1_mem, rs1_wb, rs1_use,
-    input  logic       rs2_ex, rs2_mem, rs2_wb, rs2_use,
+    input  logic       match_rs1_ex, match_rs1_mem, match_rs1_wb, reads_rs1,
+    input  logic       match_rs2_ex, match_rs2_mem, match_rs2_wb, reads_rs2,
     // instructions ahead: result late
     input  logic       ex_late,
     input  logic       mem_late,
@@ -45,8 +49,8 @@ module hazard_unit (
     input  logic       mem_taken,
 
     // operand sources, one-hot or none
-    output logic       a_ex, a_mem, a_wb, a_rf,
-    output logic       b_ex, b_mem, b_wb, b_rf,
+    output logic       sel_a_ex, sel_a_mem, sel_a_wb, sel_a_rf,
+    output logic       sel_b_ex, sel_b_mem, sel_b_wb, sel_b_rf,
 
     // pipeline control
     output logic       stall_pc,
@@ -58,19 +62,19 @@ module hazard_unit (
     output logic       flush_id_ex,
     output logic       flush_ex_mem
 );
-    assign a_ex  = rs1_ex;
-    assign a_mem = rs1_mem & ~rs1_ex;
-    assign a_wb  = rs1_wb  & ~rs1_mem & ~rs1_ex;
-    assign a_rf  = rs1_use & ~rs1_wb & ~rs1_mem & ~rs1_ex;
+    assign sel_a_ex  = match_rs1_ex;
+    assign sel_a_mem = match_rs1_mem & ~match_rs1_ex;
+    assign sel_a_wb  = match_rs1_wb  & ~match_rs1_mem & ~match_rs1_ex;
+    assign sel_a_rf  = reads_rs1     & ~match_rs1_wb & ~match_rs1_mem & ~match_rs1_ex;
 
-    assign b_ex  = rs2_ex;
-    assign b_mem = rs2_mem & ~rs2_ex;
-    assign b_wb  = rs2_wb  & ~rs2_mem & ~rs2_ex;
-    assign b_rf  = rs2_use & ~rs2_wb & ~rs2_mem & ~rs2_ex;
+    assign sel_b_ex  = match_rs2_ex;
+    assign sel_b_mem = match_rs2_mem & ~match_rs2_ex;
+    assign sel_b_wb  = match_rs2_wb  & ~match_rs2_mem & ~match_rs2_ex;
+    assign sel_b_rf  = reads_rs2     & ~match_rs2_wb & ~match_rs2_mem & ~match_rs2_ex;
 
     // late result: the source of an operand is not ready yet
     logic load_use;
-    assign load_use = ((a_ex | b_ex) & ex_late) | ((a_mem | b_mem) & mem_late);
+    assign load_use = ((sel_a_ex | sel_b_ex) & ex_late) | ((sel_a_mem | sel_b_mem) & mem_late);
 
     logic redirect;
     assign redirect = mem_taken;
