@@ -4,7 +4,7 @@ What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HIST
 
 ## 2026-12-25: guide to the whole repository
 
-- New [docs/GUIDE.html](docs/GUIDE.html): all 35 modules, their connections, cycle tables from simulation, control signals, encodings, tests, and what to check after a change. Open it in a browser.
+- New [guide](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/GUIDE.html) (`docs/GUIDE.html`): all 35 modules, their connections, cycle tables from simulation, control signals, encodings, tests, and what to check after a change. Published with GitHub Pages from `docs/`.
 - The diagrams of the current core use full names (Arithmetic Logic Unit), with the module name in small print.
 - Comments and documents corrected; no change in the logic:
   - JAL, FENCE and SYSTEM count as reading rs1, so they can wait without need.

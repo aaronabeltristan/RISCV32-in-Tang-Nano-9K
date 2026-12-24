@@ -26,6 +26,8 @@ A 32-bit RISC-V processor core in SystemVerilog, written to learn CPU design by 
 | Multiply | DSP block, 2 cycles in EX |
 | Divide | Radix-2, skips leading zero bytes: 5, 13, 21, 29 or 37 cycles in EX |
 
+**Guide with figures, module by module: [open it in the browser](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/GUIDE.html).**
+
 Details: [pipeline and hazards](docs/PIPELINE.md), [multiply and divide](docs/design/mdu.md), [all documents](docs/README.md).
 
 ## Development
