@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 
 // =============================================================================
-// Module : operand_match
-// File   : core/rtl/hazard/operand_match.sv
+// Module : operand_comparator
+// File   : core/rtl/hazard/operand_comparator.sv
 // -----------------------------------------------------------------------------
 // Finds which older instructions write the registers that the instruction in ID
 // reads. The compares are done one stage early, in IF; the flags are registered
@@ -35,7 +35,7 @@
 // so they never give a wrong result; a match with a late producer costs one
 // extra stall cycle (rare).
 // =============================================================================
-module operand_match (
+module operand_comparator (
     input  logic       clk,
     input  logic       rst,
     input  logic       stall,

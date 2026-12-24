@@ -14,7 +14,7 @@ core/rtl/datapath/pr_id_ex.sv
 core/rtl/datapath/pr_ex_mem.sv
 core/rtl/datapath/pr_mem_wb.sv
 core/rtl/hazard/hazard_unit.sv
-core/rtl/hazard/operand_match.sv
+core/rtl/hazard/operand_comparator.sv
 core/rtl/datapath/mux2.sv
 core/rtl/datapath/operand_mux.sv
 core/rtl/execution_units/blu/jalr_mask.sv

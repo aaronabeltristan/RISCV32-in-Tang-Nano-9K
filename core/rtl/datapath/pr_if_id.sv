@@ -5,7 +5,7 @@
 // File   : core/rtl/datapath/pr_if_id.sv
 // -----------------------------------------------------------------------------
 // Pipeline register between IF and ID. Registers only; the controls come from
-// early_decode, the register number matches are kept in operand_match.
+// early_decode, the register number matches are kept in operand_comparator.
 //
 // Ports
 //   clk              in   1   clock

@@ -73,7 +73,7 @@
 <text x="115.0" y="606.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">early_decode</text>
 <text x="115.0" y="621.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">kinds, format, late</text>
 <rect x="40" y="650" width="207" height="55" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="143.5" y="668.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_match</text>
+<text x="143.5" y="668.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_comparator</text>
 <text x="143.5" y="683.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">register numbers compared</text>
 <text x="143.5" y="696.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">in IF, flags kept for ID</text>
 <path d="M46,702 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>

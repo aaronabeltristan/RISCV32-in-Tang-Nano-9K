@@ -47,7 +47,7 @@
 //        reads on the edge (read enable off during a stall: PC and fetched
 //        word hold)
 //        early_decode: operand kinds, immediate format, late flag for ID;
-//        operand_match: register number matches for ID
+//        operand_comparator: register number matches for ID
 //   ID   control_unit decodes the other controls: controller (reg_write,
 //        result_src) and uop_decoder (micro-op: unit one-hot + alu_op / blu_op /
 //        lsu_op / mdu_op); immediate; register file read; operand_mux picks the
@@ -74,7 +74,7 @@
 //               operands and every EX unit starts from registers. Sources: EX
 //               (add / subtract, logic), MEM (all but byte / halfword loads),
 //               WB, register file. The nearest producer wins; x0 is never
-//               forwarded. Register numbers are compared in IF (operand_match).
+//               forwarded. Register numbers are compared in IF (operand_comparator).
 //   late result the instruction in ID waits when its producer is not ready:
 //               1 cycle behind a shift, slt, multiply, divide or LW, 2 behind a
 //               byte / halfword load
@@ -260,7 +260,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic        wb_rf_write;        // register write enable (WB writes the register file)
 
     // ---------- hazard unit ----------
-    logic        rs1_ex, rs1_mem, rs1_wb, rs1_use;    // register number matches (operand_match)
+    logic        rs1_ex, rs1_mem, rs1_wb, rs1_use;    // register number matches (operand_comparator)
     logic        rs2_ex, rs2_mem, rs2_wb, rs2_use;
     logic        a_ex, a_mem, a_wb, a_rf;            // operand sources
     logic        b_ex, b_mem, b_wb, b_rf;
@@ -346,7 +346,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     );
 
     // register number matches: compared in IF, registered for ID
-    operand_match u_operand_match (
+    operand_comparator u_operand_comparator (
         .clk      (clk),
         .rst      (rst),
         .stall    (stall_if_id),

@@ -84,7 +84,7 @@
 <text x="130.0" y="745.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">operand kinds, late flag,</text>
 <text x="130.0" y="758.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">immediate format</text>
 <rect x="110" y="820" width="257" height="100" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="238.5" y="848.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_match</text>
+<text x="238.5" y="848.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">operand_comparator</text>
 <text x="238.5" y="863.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">IF: if_rs1, if_rs2 compared with</text>
 <text x="238.5" y="876.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">id_rd, ex_rd, mem_rd</text>
 <text x="238.5" y="889.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">8 flags, registered for ID</text>
@@ -316,7 +316,7 @@
 <text x="510" y="1172" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">Effect</text>
 <text x="40" y="1189" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">stall_pc, stall_if_id</text>
 <text x="230" y="1189" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">late result, ex_busy or mem_wait</text>
-<text x="510" y="1189" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">PC, pr_if_id hold; operand_match shifts (mem_wait: holds)</text>
+<text x="510" y="1189" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">PC, pr_if_id hold; operand_comparator shifts (mem_wait: holds)</text>
 <text x="40" y="1206" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">stall_id_ex</text>
 <text x="230" y="1206" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">ex_busy or mem_wait</text>
 <text x="510" y="1206" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start">pr_id_ex holds</text>
@@ -360,9 +360,9 @@
 <text x="388" y="758" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">id_instruction</text>
 <text x="388" y="776" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">id_late</text>
 <text x="388" y="896" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">id_rd, id_fwd_ok</text>
-<text x="640" y="1077" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_rd, mem_fwd_ok -&gt; operand_match</text>
-<text x="640" y="1093" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_rd, ex_fwd_ok -&gt; operand_match</text>
-<text x="640" y="1109" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_busy -&gt; operand_match</text>
+<text x="640" y="1077" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">mem_rd, mem_fwd_ok -&gt; operand_comparator</text>
+<text x="640" y="1093" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_rd, ex_fwd_ok -&gt; operand_comparator</text>
+<text x="640" y="1109" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">ex_busy -&gt; operand_comparator</text>
 <text x="900" y="867" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">id_unit[3] (mdu): sets ex_busy</text>
 <text x="374" y="834" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">rs1_ex, _mem, _wb, _use</text>
 <text x="374" y="854" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">rs2_ex, _mem, _wb, _use</text>

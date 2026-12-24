@@ -2,6 +2,11 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-25: `operand_match` is now `operand_comparator`
+
+- Renamed: file, module and instance. No change in the logic, same cycle counts.
+- New section and diagram in [docs/PIPELINE.md](docs/PIPELINE.md#register-number-compare-operand_comparator): why the register numbers are compared in IF, and what ID does with the flags.
+
 ## 2026-12-24: folder for the interconnect
 
 - `data_interconnect` and its testbench moved from `memory/` to `bus/`, its description to [docs/design/bus.md](docs/design/bus.md). No change in the logic. `run_sim.ps1` also finds testbenches in `bus/sim`.

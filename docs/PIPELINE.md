@@ -46,7 +46,7 @@ With one memory that always answers in the next cycle, tie `dmem_ready` to 1 and
 |---|---|---|
 | IF | `u_pc`, `u_if_pc_plus4`, `u_pc_mux`, `u_early_decode` | PC register (holds on a stall), PC + 4, PC mux (PC + 4, or the redirect target from `pr_ex_mem`), then the reset select (`RESET_ADDR` during reset). Its output is the fetch address and the next PC. `early_decode`: operand kinds, immediate format, "late result" flag |
 | pr_if_id | `u_pr_if_id` | Instruction, PC, the controls from `early_decode`, register file addresses |
-| IF -> ID | `u_operand_match` | Compares the register numbers in IF and keeps the match flags for ID |
+| IF -> ID | `u_operand_comparator` | Compares the register numbers in IF and keeps the match flags for ID |
 | ID | `u_control`, `u_imm_gen`, `u_regfile`, `u_id_a_mux`, `u_id_b_mux` | Decode (controls + micro-op); immediate; register read; final operands a (0 / rs1 / PC) and b (rs2 / imm), forwarding included |
 | pr_id_ex | `u_pr_id_ex` | Instruction, PC, imm, final operands a / b, micro-op (`unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`), `reg_write`, `result_src` |
 | EX | `u_alu`, `u_blu`, `u_lsu`, `u_mdu`, `u_shifter_ex` | The four execution units side by side (see below) and the first half of a shift. The data request leaves here |
@@ -88,7 +88,7 @@ Stall cycles when an instruction uses the result of an older one:
 | LB, LH, LBU, LHU | 2 | 1 |
 | LW that had to wait | 2, after the wait | 1, after the wait |
 
-The register numbers are compared one stage early, in IF, by `operand_match`, so `hazard_unit` only combines flags. During a stall the older instructions move on, and `operand_match` moves the flags along with them. An operand that is not a register never causes a stall.
+`hazard_unit` compares no register numbers. It gets finished flags from [`operand_comparator`](#register-number-compare-operand_comparator). An operand that is not a register never causes a stall.
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
@@ -106,6 +106,53 @@ The register numbers are compared one stage early, in IF, by `operand_match`, so
 | `flush_if_id` | out | 1 | Redirect |
 | `flush_id_ex` | out | 1 | Redirect, or late result (not during a hold or a wait) |
 | `flush_ex_mem` | out | 1 | Redirect, or multiply / divide hold (one bubble per held cycle, not during a wait) |
+
+## Register number compare (`operand_comparator`)
+
+![operand_comparator and hazard_unit](diagrams/five-stage/operand_comparator_diagram.svg)
+
+**What it does:** it finds out whether an older instruction, still in the pipeline, writes a register that the new instruction reads. It compares register numbers, not the values in them.
+
+**Where:** the numbers are compared once, in IF. The result is 8 flags of 1 bit, stored at the end of IF. **ID has no register number compare**: `hazard_unit` only combines the flags.
+
+| Flag (a / b) | 1 = the register that ID reads |
+|---|---|
+| `rs1_ex` / `rs2_ex` | is written by the instruction in EX |
+| `rs1_mem` / `rs2_mem` | is written by the instruction in MEM |
+| `rs1_wb` / `rs2_wb` | is written by the instruction in WB |
+| `rs1_use` / `rs2_use` | is a register other than x0 |
+
+**Why early:** ID ends with choosing the operand, and that path is one of the longest. With the compare in front of it, it would be longer still. The results would be the same, so this is only for the clock speed. It was changed together with other steps, so its own share of the timing gain is not known.
+
+**Why the compare looks one stage too young:** `rs1_ex` is compared with the instruction in ID, because one cycle later that instruction is in EX.
+
+**What the flags do in each cycle:**
+
+| Case | Flags |
+|---|---|
+| Normal | Load the new compares |
+| The instruction in ID waits (stall) | Move along with the older instructions: EX, MEM, WB. While a multiply or divide stays in EX, its flag stays too |
+| Memory wait | Hold, because nothing moves |
+| Reset | 0 |
+
+Only holding them during a stall would be wrong: the older instruction moves on, and the flag would point to the stage it has left.
+
+**Example:** `lw x5, 0(x1)` followed by `add x6, x5, x3`, with a memory that does not wait:
+
+| Cycle | `lw` | `add` | What happens |
+|---|---|---|---|
+| 1 | ID | IF | The compare finds x5 |
+| 2 | EX | ID | `rs1_ex` = 1. The word is not loaded yet, so `hazard_unit` stalls `add` |
+| 3 | MEM | ID | The flag has moved: `rs1_mem` = 1. `operand_mux` takes the loaded word |
+| 4 | WB | EX | `add` calculates with the new x5 |
+
+| | `operand_comparator` | `hazard_unit` |
+|---|---|---|
+| Question | Who writes the registers I read? | Which value do I take, or do I wait? |
+| Stage | IF, flags ready in ID | ID |
+| Built from | Compares and 8 registers | Logic only |
+
+**Price:** the flags are not cleared by a flush. The result is never wrong, but in rare cases an instruction waits one cycle more than needed.
 
 ## Forwarding (end of ID)
 

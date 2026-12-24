@@ -65,7 +65,7 @@ rv32_core                core/rtl/rv32_core.sv
 |   `-- mux2             rtl/datapath/mux2.sv            (PC mux)
 |-- early_decode         rtl/control_unit/early_decode.sv (IF)
 |-- pr_if_id             rtl/datapath/pr_if_id.sv
-|-- operand_match        rtl/hazard/operand_match.sv      (compares in IF, flags for ID)
+|-- operand_comparator   rtl/hazard/operand_comparator.sv (compares in IF, flags for ID)
 |-- ID
 |   |-- control_unit     rtl/control_unit/control_unit.sv
 |   |   |-- controller   rtl/control_unit/controller.sv
