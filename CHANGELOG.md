@@ -2,6 +2,10 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: folder for the interconnect
+
+- `data_interconnect` and its testbench moved from `memory/` to `bus/`, its description to [docs/design/bus.md](docs/design/bus.md). No change in the logic. `run_sim.ps1` also finds testbenches in `bus/sim`.
+
 ## 2026-12-24: the data port can wait
 
 - New core input `dmem_ready`: while a load or store is not finished, every stage holds. New input `dmem_rdata_fast`: the word of a memory that never waits, for forwarding. With one memory: tie the first to 1 and connect the second like `dmem_rdata`.

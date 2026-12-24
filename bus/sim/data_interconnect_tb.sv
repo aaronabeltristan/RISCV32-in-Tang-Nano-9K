@@ -2,7 +2,7 @@
 
 // =============================================================================
 // Module : data_interconnect_tb
-// File   : memory/sim/data_interconnect_tb.sv
+// File   : bus/sim/data_interconnect_tb.sv
 // -----------------------------------------------------------------------------
 // data_interconnect with main_memory and a device that waits 0 to 6 cycles.
 // Random loads and stores to both, sent as rv32_core sends them: a new request at

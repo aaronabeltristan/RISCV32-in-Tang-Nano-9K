@@ -29,6 +29,7 @@ How the core changed from version to version. The current core in detail: [PIPEL
 | 5-stage E11, historical | [core](diagrams/five-stage-e11/rv32_core_block_diagram.svg), [every signal](diagrams/five-stage-e11/rv32_core_pipeline_diagram.svg), [datapath](diagrams/five-stage-e11/datapath_diagram.svg) |
 | 5-stage, current | [core](diagrams/five-stage/rv32_core_block_diagram.svg), [every signal](diagrams/five-stage/rv32_core_pipeline_diagram.svg), [what changed](diagrams/five-stage/forwarding_before_after.svg), [datapath](diagrams/five-stage/datapath_diagram.svg), [control](diagrams/five-stage/control_unit_diagram.svg), [load / store](diagrams/five-stage/lsu_diagram.svg), [multiply](diagrams/rv32im/mdu_multiply_diagram.svg), [divide](diagrams/rv32im/mdu_divide_diagram.svg) |
 | Memory | [main_memory](diagrams/memory/main_memory_diagram.svg) |
+| Interconnect | [data_interconnect](diagrams/bus/data_interconnect_diagram.svg) |
 
 The historical diagrams describe their own version.
 

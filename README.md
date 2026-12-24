@@ -71,7 +71,8 @@ Source: the RTL of this repository, for the last two rows of commit `2f995f6`, G
 | Folder | Contains |
 |---|---|
 | [`core/`](core/README.md) | RTL, testbenches, official tests |
-| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory`, `data_interconnect` and their testbenches |
+| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory` and their testbenches |
+| [`bus/`](docs/design/bus.md) | `data_interconnect` and its testbench |
 | [`docs/`](docs/README.md) | Documents and diagrams |
 | `program/` | Assembly programs for `rv32_core_tb` and `core_memory_tb` |
 | `tools/` | Scripts: simulate, assemble, split a program for the memory, read timing reports |

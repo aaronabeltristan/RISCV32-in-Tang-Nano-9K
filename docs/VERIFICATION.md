@@ -1,6 +1,6 @@
 # Verification
 
-**Folders:** `core/sim/`, `memory/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. On the FPGA, programs 7, 8 and 11 pass at 60 MHz
+**Folders:** `core/sim/`, `memory/sim/`, `bus/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. On the FPGA, programs 7, 8 and 11 pass at 60 MHz
 
 ## Unit testbenches
 

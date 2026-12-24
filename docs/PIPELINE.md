@@ -4,7 +4,7 @@
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
-The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends a request in EX and gets the answer in MEM, one cycle later or, with `dmem_ready` = 0, after a wait. [memory.md](design/memory.md) describes the memory and the interconnect that fit. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
+The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends a request in EX and gets the answer in MEM, one cycle later or, with `dmem_ready` = 0, after a wait. [memory.md](design/memory.md) and [bus.md](design/bus.md) describe the memory and the interconnect that fit. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
 
 ![rv32_core detail](diagrams/five-stage/rv32_core_pipeline_diagram.svg)
 

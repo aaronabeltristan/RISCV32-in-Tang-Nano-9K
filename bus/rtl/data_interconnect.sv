@@ -2,7 +2,7 @@
 
 // =============================================================================
 // Module : data_interconnect
-// File   : memory/rtl/data_interconnect.sv
+// File   : bus/rtl/data_interconnect.sv
 // -----------------------------------------------------------------------------
 // Sits between the data port of rv32_core and main_memory, and sends every request
 // to the memory or to a second port, by address bit 28:
