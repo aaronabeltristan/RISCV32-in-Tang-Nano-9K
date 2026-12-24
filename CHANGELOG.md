@@ -4,7 +4,9 @@ What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HIST
 
 ## 2026-12-24: first run on the FPGA
 
-- The current core with the 8 KB `main_memory` runs `program11` on the Tang Nano 9K at 60 MHz; a program with a wrong check is reported as failed. Details: [docs/VERIFICATION.md](docs/VERIFICATION.md#on-the-fpga).
+- The current core with the 8 KB `main_memory` runs `program11` on the Tang Nano 9K at 60 MHz; a program with a wrong check is reported as failed.
+- Programs 7 and 8 (109 and 129 checks) pass there too, with their data moved to 0x1000: all 45 instructions the core executes have run on the chip.
+- Details: [docs/VERIFICATION.md](docs/VERIFICATION.md#on-the-fpga).
 
 ## 2026-12-24: memory map
 

@@ -1,6 +1,6 @@
 # Verification
 
-**Folders:** `core/sim/`, `memory/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. On the FPGA, `program11` passes at 60 MHz
+**Folders:** `core/sim/`, `memory/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. On the FPGA, programs 7, 8 and 11 pass at 60 MHz
 
 ## Unit testbenches
 
@@ -116,25 +116,29 @@ Run: `.\core\tests\official\run_official.ps1`. Details: `core/tests/official/REA
 
 ## On the FPGA
 
-2026-12-24, Tang Nano 9K, 60 MHz, `rv32_core` with the 8 KB `main_memory` (commit `3ddf0c1`):
+2026-12-24, Tang Nano 9K, 60 MHz, `rv32_core` with the 8 KB `main_memory` (RTL of commit `3ddf0c1`):
 
 | Program | Expected | LED seen |
 |---|---|---|
 | `program11` | LED on | On: PASS |
 | `program11` with one expected value made wrong on purpose | LED off | Off: PASS |
+| `program7`, 109 checks | LED on | On: PASS |
+| `program8`, 129 checks | LED on | On: PASS |
 
-The LED turns on when the core stores 0x600DC0DE at 0x1000. `program11` does that only after its 17 checks have passed, and the second program shows that it stays off when a check fails.
+The LED turns on when the core stores 0x600DC0DE at 0x1000. A program does that only after all its checks have passed, and the second row shows that it stays off when a check fails.
+
+Programs 7 and 8 ran as copies with their data at 0x1000 instead of 0x200 and the pass value at 0x1000; 5 and 3 instruction words differ from the files in `program/`. The logic was the same for all four, only the memory contents changed.
 
 The bitstreams came from the 1 / 1 place & route run of the test design: +2.537 ns worst setup slack at 2.000 ns uncertainty, 0 violations. The other two runs gave +1.655 and +1.472 ns. The test design is not part of this repository.
 
-**What it shows:** the 17 instructions of `program11` work on the chip: ADD, ADDI, XORI, LUI, AUIPC, LB, LBU, LHU, LW, SB, SH, SW, BEQ, BNE, BGEU, JAL and JALR, with code, data and stack in one memory. **What it does not show:** every other instruction, such as multiply, divide, shifts, SLT, SUB and LH, and other boards or temperatures.
+**What it shows:** every instruction the core executes, 45 in total (37 of RV32I and all 8 of RV32M), works on the chip, with code, data and stack in one memory. The checks also cover forwarding, stalls and wrong-path instructions. **What it does not show:** FENCE, ECALL and EBREAK (no operation in this core), the official tests, which ran in simulation only, and other boards or temperatures.
 
 ## Not verified yet
 
 | Area | Reason |
 |---|---|
 | ECALL / EBREAK traps | Not implemented |
-| The other instructions of the current core on the FPGA (multiply, divide, shifts, SLT, SUB, ...) | `program11` does not use them; they are tested in simulation |
+| Official tests on the FPGA | Run in simulation only |
 | Misaligned accesses | Not supported |
 
 ## Older versions

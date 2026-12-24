@@ -1,6 +1,6 @@
 # Memory
 
-**Folder:** `memory/` | **Status:** Done in simulation and timing; runs `program11` on the FPGA at 60 MHz
+**Folder:** `memory/` | **Status:** Done in simulation and timing; runs programs 7, 8 and 11 on the FPGA at 60 MHz
 
 ![main_memory](../diagrams/memory/main_memory_diagram.svg)
 
