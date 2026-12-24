@@ -22,7 +22,8 @@ An instruction right after a multiply or divide that uses its result waits one c
 | Port | Dir | Width | Description |
 |---|---|---|---|
 | `clk`, `rst` | in | 1 | Clock, synchronous reset (active high) |
-| `valid` | in | 1 | The instruction in EX is an mdu instruction (`unit` bit 3), and no redirect is in MEM |
+| `valid` | in | 1 | The instruction in EX is an mdu instruction (`unit` bit 3) |
+| `go` | in | 1 | It may start: no redirect in MEM and no memory wait |
 | `rs1`, `rs2` | in | 32 | Operands from `pr_id_ex` |
 | `funct3` | in | 3 | `mdu_op` from `pr_id_ex` |
 | `busy` | out | 1 | A multiply in its setup cycle, or a divide not finished: hold IF, ID and EX |
@@ -106,7 +107,7 @@ One subtraction per cycle, from registers: one carry chain and a 2:1 select per 
 |---|---|---|
 | `mdu_res` in `pr_ex_mem` | mdu | Forwarded from MEM to ID; 1 stall when the next instruction uses it |
 | `ex_busy` | core, from mdu `last` | Hold PC, pr_if_id, pr_id_ex; bubble into pr_ex_mem every held cycle |
-| `valid` gated with `~mem_taken` | core | A divide on the wrong path (in EX while a redirect is in MEM) does not start |
+| `go` = `~mem_taken & ~mem_wait` | core | Nothing starts on the wrong path (in EX while a redirect is in MEM) or while the access in MEM waits |
 
 ## Timing and cost
 

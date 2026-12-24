@@ -51,7 +51,7 @@
 <polyline points="262,249 262,539 400,539" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <circle cx="262" cy="249" r="3" fill="#D97B00"/>
 <rect x="40" y="264" width="160" height="28" rx="6" fill="url(#g_port)" stroke="#000" stroke-width="1.5"/>
-<text x="120.0" y="283.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">LW word (MEM)</text>
+<text x="120.0" y="283.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dmem_rdata_fast: LW (MEM)</text>
 <polyline points="200,278 278,278" fill="none" stroke="#D97B00" stroke-width="1.5"/>
 <polyline points="278,278 278,271 400,271" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
 <polyline points="278,271 278,561 400,561" fill="none" stroke="#D97B00" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -160,5 +160,5 @@
 <polyline points="720,270 720,205 800,205" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="40" y="760" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">Register numbers are compared one stage early, in IF (operand_match); hazard_unit only combines the result flags.</text>
 <text x="40" y="778" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">A forwarded value never replaces PC, 0 or an immediate: the match flags are 0 when the operand is not a register.</text>
-<text x="40" y="796" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">If the nearest producer is not ready (shift, slt, multiply, divide, load), ID waits and a bubble enters EX.</text>
+<text x="40" y="796" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">If the nearest producer is not ready (shift, slt, multiply, divide, load), ID waits and a bubble enters EX. While the memory is not ready, every stage holds.</text>
 </svg>

@@ -27,7 +27,18 @@
 //   dmem_wdata        out 32   store data, already placed in its byte lanes (EX)
 //   dmem_byte_en      out  4   byte-lane write enables, 0000 = no store (EX)
 //   dmem_read         out  1   read strobe: 1 for a load in EX (0 during reset)
-//   dmem_rdata        in  32   read word, one cycle after the request (used in MEM)
+//   dmem_ready        in   1   1 = the load or store requested before is finished and
+//                              dmem_rdata is valid, 0 = wait. Looked at only
+//                              from the cycle after the request; tie it to 1
+//                              for a memory that answers in one cycle
+//   dmem_rdata        in  32   read word, valid when dmem_ready = 1: at the earliest
+//                              one cycle after the request (used in MEM)
+//   dmem_rdata_fast   in  32   the same word straight from the memory that never
+//                              waits. Only used for an access that did not
+//                              wait. With one memory: connect both to it
+//
+// Every cycle with dmem_read = 1 or dmem_byte_en != 0 is one new request. The next
+// request comes at the earliest in the cycle in which the one before is finished.
 //
 // Stages
 //   IF   PC register, PC + 4, PC mux (PC + 4 / redirect target from MEM),
@@ -67,6 +78,9 @@
 //   late result the instruction in ID waits when its producer is not ready:
 //               1 cycle behind a shift, slt, multiply, divide or LW, 2 behind a
 //               byte / halfword load
+//   wait        a load or store in MEM that is not finished (dmem_ready = 0): all
+//               stages hold; the instruction in EX makes no request and starts
+//               no multiply or divide until then
 //   hold        while a multiply or divide runs (mdu busy): hold PC, pr_if_id
 //               and pr_id_ex, bubbles into pr_ex_mem
 //   redirect    taken decided in EX, registered in pr_ex_mem, acts in MEM:
@@ -111,7 +125,9 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     output logic [31:0] dmem_wdata,
     output logic [3:0]  dmem_byte_en,
     output logic        dmem_read,
-    input  logic [31:0] dmem_rdata
+    input  logic        dmem_ready,
+    input  logic [31:0] dmem_rdata,
+    input  logic [31:0] dmem_rdata_fast
 );
 
     // Pipeline: IF | pr_if_id | ID | pr_id_ex | EX | pr_ex_mem | MEM | pr_mem_wb | WB
@@ -229,6 +245,10 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic [31:0] mem_fwd;            // result of the instruction in MEM, except loads
     logic [2:0]  mem_lsu_op;         // pr_ex_mem: {unsigned, size} of a load
     logic [1:0]  mem_addr_lo;        // pr_ex_mem: load byte offset (lsu adder)
+    logic        mem_access;         // pr_ex_mem: a load or store is in MEM
+    logic        mem_wait;           // it is not finished: every stage holds
+    logic        mem_waited;         // it has waited: its word is not in dmem_rdata_fast
+    logic        ex_go;              // the instruction in EX may start (memory request, mdu)
     logic        mem_taken;          // pr_ex_mem: redirect (drives the PC mux)
     logic [31:0] mem_target;         // pr_ex_mem: redirect target
     logic        mem_rf_write;       // MEM instruction writes rd (to pr_mem_wb and forwarding)
@@ -247,6 +267,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     logic        stall_pc;
     logic        stall_if_id;
     logic        stall_id_ex;
+    logic        stall_ex_mem;
+    logic        stall_mem_wb;
     logic        flush_if_id;
     logic        flush_id_ex;
     logic        flush_ex_mem;
@@ -329,6 +351,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .rst      (rst),
         .stall    (stall_if_id),
         .ex_busy  (ex_busy),
+        .mem_wait (mem_wait),
         .if_rs1   (if_instruction[19:15]),
         .if_rs2   (if_instruction[24:20]),
         .if_a_reg (if_a_reg),
@@ -396,7 +419,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .ex_arith  (ex_sum),
         .ex_logic  (ex_logic),
         .mem_fwd   (mem_fwd),
-        .load_w    (dmem_rdata),
+        .load_w    (dmem_rdata_fast),
         .wb_result (wb_result),
         .rf        (id_rf_raw1),
         .other     (id_pc),
@@ -414,7 +437,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .ex_arith  (ex_sum),
         .ex_logic  (ex_logic),
         .mem_fwd   (mem_fwd),
-        .load_w    (dmem_rdata),
+        .load_w    (dmem_rdata_fast),
         .wb_result (wb_result),
         .rf        (id_rf_raw2),
         .other     (id_imm32),
@@ -507,13 +530,16 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .link         (ex_pc_plus4)
     );
 
+    // nothing starts on the wrong path or while the access in MEM waits
+    assign ex_go = ~mem_taken & ~mem_wait;
+
     // load / store unit. EX half: own rs1 + imm adder, store_unit and the
     // data request (the memory captures it at the rising edge). MEM half:
     // load_unit on the word that comes back one cycle later, with the load's
     // size / sign and byte offset carried in pr_ex_mem (lsu_op, addr_lo).
     lsu u_lsu (
         .rst          (rst),
-        .valid        (ex_unit[U_LSU] & ~mem_taken),   // no request on the wrong path
+        .valid        (ex_unit[U_LSU] & ex_go),
         .op           (ex_lsu_op),
         .rs1          (ex_a),
         .rs2          (ex_b),
@@ -539,6 +565,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // the instruction and with it ex_busy.
     always_ff @(posedge clk) begin
         if (rst || flush_id_ex) ex_busy <= 1'b0;
+        else if (mem_wait)      ex_busy <= ex_busy;
         else if (!stall_id_ex)  ex_busy <= id_unit[U_MDU];
         else                    ex_busy <= ~ex_mdu_last;
     end
@@ -546,7 +573,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     mdu u_mdu (
         .clk    (clk),
         .rst    (rst),
-        .valid  (ex_unit[U_MDU] & ~mem_taken),   // no divide start on the wrong path
+        .valid  (ex_unit[U_MDU]),
+        .go     (ex_go),
         .rs1    (ex_a),
         .rs2    (ex_b),
         .funct3 (ex_mdu_op),
@@ -574,11 +602,13 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .clk             (clk),
         .rst             (rst),
         .pipeline_flush  (flush_ex_mem),
+        .pipeline_stall  (stall_ex_mem),
         .ex_is_link      (ex_result_src == 2'b10),
         .ex_is_mdu       (ex_unit[U_MDU]),
         .ex_is_shift     (ex_is_shift),
         .ex_is_load_w    (ex_is_load & (ex_lsu_op[1:0] == 2'b10)),
         .ex_is_load_sub  (ex_is_load & (ex_lsu_op[1:0] != 2'b10)),
+        .ex_access       (ex_unit[U_LSU]),
         .ex_instruction  (ex_instruction),
         .ex_alu_res      (ex_alu_res),
         .ex_pc_plus4     (ex_pc_plus4),
@@ -603,6 +633,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .mem_sh_left     (mem_sh_left),
         .mem_load_w      (mem_load_w),
         .mem_load_sub    (mem_load_sub),
+        .mem_access      (mem_access),
         .mem_lsu_op      (mem_lsu_op),
         .mem_addr_lo     (mem_addr_lo),
         .mem_target      (mem_target),
@@ -619,6 +650,14 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
     // =====================================================================
     assign mem_rd       = mem_instruction[11:7];
     assign mem_rf_write = mem_reg_write & ~rst;
+    assign mem_wait     = mem_access & ~dmem_ready;
+
+    // a word that waited is forwarded from WB only, so that nothing stands between
+    // the memory and the operand muxes
+    always_ff @(posedge clk) begin
+        if (rst) mem_waited <= 1'b0;
+        else     mem_waited <= mem_wait;
+    end
 
     // load data: lsu MEM half (instance in EX above)
 
@@ -640,7 +679,7 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .clk            (clk),
         .rst            (rst),
         .pipeline_flush (1'b0),
-        .pipeline_stall (1'b0),
+        .pipeline_stall (stall_mem_wb),
         .mem_fwd        (mem_fwd),
         .mem_load_data  (mem_load_data),
         .mem_load_sign  (mem_load_sign),
@@ -679,8 +718,9 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .rs2_wb       (rs2_wb),
         .rs2_use       (rs2_use),
         .ex_late      (ex_late_ok),
-        .mem_late     (mem_load_sub),
+        .mem_late     (mem_load_sub | (mem_load_w & mem_waited)),
         .ex_busy      (ex_busy),
+        .mem_wait     (mem_wait),
         .mem_taken    (mem_taken),
         .a_ex         (a_ex),
         .a_mem        (a_mem),
@@ -693,6 +733,8 @@ module rv32_core #(parameter logic [31:0] RESET_ADDR = 32'h0000_0000) (
         .stall_pc     (stall_pc),
         .stall_if_id  (stall_if_id),
         .stall_id_ex  (stall_id_ex),
+        .stall_ex_mem (stall_ex_mem),
+        .stall_mem_wb (stall_mem_wb),
         .flush_if_id  (flush_if_id),
         .flush_id_ex  (flush_id_ex),
         .flush_ex_mem (flush_ex_mem)

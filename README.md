@@ -9,11 +9,10 @@ A 32-bit RISC-V processor core in SystemVerilog, written to learn CPU design by 
 | Instructions | RV32I (ECALL and EBREAK do not trap, FENCE is a no-operation) and all 8 of RV32M |
 | Pipeline | IF, ID, EX, MEM, WB; in order, one instruction per cycle at best |
 | CPI | 1.158 on the 40 official rv32ui tests |
-| Interface | One instruction port, one data port; read data must arrive exactly one cycle after the request |
-| Timing, core alone | 60 MHz with at least +2.8 ns of slack in all three place & route runs, at 2.000 ns uncertainty |
-| Timing, with 8 KB of block RAM | At least +2.2 ns, same conditions |
-| On the FPGA | All 45 instructions it executes tested at 60 MHz, running from the 8 KB block RAM |
-| Size, with timing harness | 2,178 logic, 981 registers, 1 DSP multiplier |
+| Interface | One instruction port, one data port; an answer takes one cycle, or longer when `dmem_ready` = 0 |
+| Timing, with interconnect and 8 KB of block RAM | 60 MHz with at least +2.4 ns of slack in all three place & route runs, at 2.000 ns uncertainty |
+| On the FPGA | All 45 instructions it executes tested at 60 MHz, with the interconnect, the 8 KB block RAM and a device |
+| Size, with interconnect, memory and a small test device | 2,141 logic, 805 registers, 1 DSP multiplier, 4 block RAMs |
 
 ## How it works
 
@@ -60,17 +59,19 @@ What is tested: [verification](docs/VERIFICATION.md).
 
 | Place / route option | 0 / 0 | 1 / 0 | 1 / 1 |
 |---|---|---|---|
-| Core alone, worst setup slack at 60 MHz, 2.000 ns uncertainty | +2.847 ns | +3.185 ns | +3.390 ns |
-| Core + 8 KB `main_memory`, same conditions | +2.295 ns | +2.298 ns | +2.573 ns |
+| **Core + `data_interconnect` + 8 KB `main_memory` + test device**, worst setup slack at 60 MHz, 2.000 ns uncertainty | **+2.402 ns** | **+2.555 ns** | **+2.767 ns** |
+| The same in a harness whose device can wait | +1.573 ns | +1.683 ns | +1.917 ns |
+| Before the interconnect (`2f995f6`): core + memory | +2.295 ns | +2.298 ns | +2.573 ns |
+| Before the interconnect: core alone | +2.847 ns | +3.185 ns | +3.390 ns |
 
-Source: the RTL in this repository, Gowin V1.9.12.04. The core alone was measured between registers. **Both results need the placement rules in [TIMING.md](docs/TIMING.md#repeat-the-measurement)**. The Gowin project is not part of this repository. They are valid for exactly this RTL: see the [limits](docs/TIMING.md#limits).
+Source: the RTL of this repository, for the last two rows of commit `2f995f6`, Gowin V1.9.12.04. The core alone was measured between registers. **All results need the placement rules in [TIMING.md](docs/TIMING.md#repeat-the-measurement)**. The Gowin project is not part of this repository. They are valid for exactly that RTL: see the [limits](docs/TIMING.md#limits).
 
 ## Folders
 
 | Folder | Contains |
 |---|---|
 | [`core/`](core/README.md) | RTL, testbenches, official tests |
-| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory` and their testbenches |
+| [`memory/`](docs/design/memory.md) | `dpbram`, `main_memory`, `data_interconnect` and their testbenches |
 | [`docs/`](docs/README.md) | Documents and diagrams |
 | `program/` | Assembly programs for `rv32_core_tb` and `core_memory_tb` |
 | `tools/` | Scripts: simulate, assemble, split a program for the memory, read timing reports |

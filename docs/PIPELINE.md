@@ -1,10 +1,10 @@
 # Pipeline of the current core
 
-**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; the standalone core meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs (+2.847 / +3.185 / +3.390 ns)
+**Folders:** `core/rtl/`, `core/rtl/hazard/` | **Modules:** `rv32_core`, `hazard_unit` | **Status:** Done: 5-stage RV32IM pipeline (IF, ID, EX, MEM, WB). Simulations pass; with the 8 KB memory and the interconnect it meets 60 MHz with 2.000 ns setup uncertainty in all three place & route runs, with +2.4 ns left with a device that answers at once and +1.5 ns with one that can wait ([TIMING.md](TIMING.md))
 
 ![rv32_core overview](diagrams/five-stage/rv32_core_block_diagram.svg)
 
-The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends one request per cycle in EX and expects the read data exactly one cycle later. There is no ready or wait input. [memory.md](design/memory.md) describes a memory that fits. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
+The processor itself: control, datapath and hazard unit, but no memories. The instruction port connects to the instruction memory; the data port sends a request in EX and gets the answer in MEM, one cycle later or, with `dmem_ready` = 0, after a wait. [memory.md](design/memory.md) describes the memory and the interconnect that fit. Every signal between the stages is shown in the detailed diagram; the operand path alone is in the [datapath diagram](diagrams/five-stage/datapath_diagram.svg).
 
 ![rv32_core detail](diagrams/five-stage/rv32_core_pipeline_diagram.svg)
 
@@ -22,9 +22,23 @@ The processor itself: control, datapath and hazard unit, but no memories. The in
 | `dmem_wdata` | out | 32 | Store data, placed in its byte lanes (EX) |
 | `dmem_byte_en` | out | 4 | Byte-lane write enables; 0000 = no store (EX) |
 | `dmem_read` | out | 1 | Read strobe: 1 for a load in EX (0 during reset) |
-| `dmem_rdata` | in | 32 | Read word, one cycle after the request (used in MEM) |
+| `dmem_ready` | in | 1 | 1 = the load or store requested before is finished, 0 = wait. Looked at from the cycle after the request |
+| `dmem_rdata` | in | 32 | Read word, valid when `dmem_ready` = 1 (used in MEM) |
+| `dmem_rdata_fast` | in | 32 | The same word straight from the memory that never waits; used only for an access that did not wait |
 
 Parameter `RESET_ADDR` (default 0): address of the first instruction.
+
+### Data port: request and answer
+
+| Cycle | Core | Memory or device |
+|---|---|---|
+| Request | EX: `dmem_read` = 1 or `dmem_byte_en` != 0, with address and data, for one cycle | Takes the request at the end of the cycle |
+| Wait (0 or more) | MEM: every stage holds, no new request | `dmem_ready` = 0 |
+| Finish | MEM: takes `dmem_rdata`; the next request can leave EX in this cycle | `dmem_ready` = 1 |
+
+With one memory that always answers in the next cycle, tie `dmem_ready` to 1 and connect its word to both `dmem_rdata` and `dmem_rdata_fast`.
+
+**Why two read inputs:** the word of a block RAM arrives late, and forwarding it to ID is one of the longest paths of the core. Even the select between memory and device in front of it was too much. So the memory word goes there directly, and a load that waited is forwarded one stage later, from WB.
 
 ## Stages
 
@@ -40,7 +54,7 @@ Parameter `RESET_ADDR` (default 0): address of the first instruction.
 | MEM | `u_lsu` (MEM half), `u_shifter_mem` | Load lane select and extension bit; second half of a shift; the other results are joined by an OR, because the unused ones are 0; a redirect drives the PC mux |
 | pr_mem_wb | `u_pr_mem_wb` | Loaded data and its extension bits, result of everything else (each 0 when not used), `rd`, `reg_write` |
 | WB | `u_regfile` write port | Loaded data or the other result, joined by an OR, and the extension bits; register file write; the same value goes to the operand muxes in ID |
-| all | `u_hazard_unit` | Operand sources, late-result stall, multiply / divide hold, flushes |
+| all | `u_hazard_unit` | Operand sources, late-result stall, multiply / divide hold, memory wait, flushes |
 
 The 32-bit instruction travels through `pr_if_id`, `pr_id_ex` and `pr_ex_mem`: EX and MEM take `rd` (`[11:7]`) from their own copy.
 
@@ -62,6 +76,7 @@ All four get the operands from `pr_id_ex`; the one-hot `unit` from `pr_id_ex` sa
 | Data | An older instruction writes a register the instruction in ID reads | Forward at the end of ID from EX (1 ahead), MEM (2 ahead) or WB (3 ahead). The nearest producer wins; x0 is never forwarded |
 | Late result | The nearest producer is not ready yet (table below) | Hold PC and pr_if_id, bubble into pr_id_ex, until it is |
 | Multiply / divide hold | Multiply in its setup cycle, or divide in EX not finished (`ex_busy` from the mdu) | PC, pr_if_id and pr_id_ex hold; a bubble enters pr_ex_mem every held cycle (multiply: 1 cycle) |
+| Memory wait | A load or store in MEM and `dmem_ready` = 0 (`mem_wait`) | Every stage holds, nothing is flushed. The instruction in EX makes no request and starts no multiply or divide |
 | Control | `mem_taken`: a taken branch, JAL or JALR, decided in EX and registered in `pr_ex_mem` | Flush pr_if_id, pr_id_ex and pr_ex_mem: 3-cycle penalty. The redirect wins over a stall. The wrong-path instruction in EX gets no data request and no divide start |
 
 Stall cycles when an instruction uses the result of an older one:
@@ -71,6 +86,7 @@ Stall cycles when an instruction uses the result of an older one:
 | Add, subtract, logic, LUI, AUIPC | 0 | 0 |
 | Shift, SLT, multiply, divide, LW | 1 | 0 |
 | LB, LH, LBU, LHU | 2 | 1 |
+| LW that had to wait | 2, after the wait | 1, after the wait |
 
 The register numbers are compared one stage early, in IF, by `operand_match`, so `hazard_unit` only combines flags. During a stall the older instructions move on, and `operand_match` moves the flags along with them. An operand that is not a register never causes a stall.
 
@@ -79,15 +95,17 @@ The register numbers are compared one stage early, in IF, by `operand_match`, so
 | `rs1_ex`, `rs1_mem`, `rs1_wb` | in | 1 | Operand a of ID is a register written by the instruction in EX / MEM / WB (same for `rs2_*` and operand b) |
 | `rs1_use`, `rs2_use` | in | 1 | The operand is a register other than x0 |
 | `ex_late` | in | 1 | The result of the instruction in EX cannot be used yet |
-| `mem_late` | in | 1 | Byte or halfword load in MEM |
+| `mem_late` | in | 1 | Byte or halfword load in MEM, or LW that waited |
 | `ex_busy` | in | 1 | A multiply in its setup cycle, or a divide in EX not finished |
+| `mem_wait` | in | 1 | The load or store in MEM is not finished |
 | `mem_taken` | in | 1 | Redirect in MEM |
 | `a_ex`, `a_mem`, `a_wb`, `a_rf` | out | 1 | Source of operand a, at most one is 1 (same for `b_*`) |
-| `stall_pc`, `stall_if_id` | out | 1 | Late result or multiply / divide hold (not during a redirect) |
-| `stall_id_ex` | out | 1 | Multiply / divide hold |
+| `stall_pc`, `stall_if_id` | out | 1 | Late result, multiply / divide hold or memory wait (not during a redirect) |
+| `stall_id_ex` | out | 1 | Multiply / divide hold or memory wait |
+| `stall_ex_mem`, `stall_mem_wb` | out | 1 | Memory wait |
 | `flush_if_id` | out | 1 | Redirect |
-| `flush_id_ex` | out | 1 | Redirect, or late result (not during a hold) |
-| `flush_ex_mem` | out | 1 | Redirect, or multiply / divide hold (one bubble per held cycle) |
+| `flush_id_ex` | out | 1 | Redirect, or late result (not during a hold or a wait) |
+| `flush_ex_mem` | out | 1 | Redirect, or multiply / divide hold (one bubble per held cycle, not during a wait) |
 
 ## Forwarding (end of ID)
 
@@ -96,7 +114,7 @@ The register numbers are compared one stage early, in IF, by `operand_match`, so
 | Source | Used when the nearest producer is |
 |---|---|
 | ALU sum or logic result | In EX (1 ahead) |
-| Result in MEM, or the word read by LW | In MEM (2 ahead) |
+| Result in MEM, or the word of an LW that did not wait (`dmem_rdata_fast`) | In MEM (2 ahead) |
 | `pr_mem_wb` result | In WB (3 ahead) |
 | Register file | Further ahead, or there is none |
 | PC (a) or immediate (b) | The operand is not a register |
@@ -136,5 +154,5 @@ The core has 200 port bits and the package 71 user pins, so for timing it was pl
 - **Redirect from MEM:** the branch decision is registered in `pr_ex_mem` before it reaches the PC mux, so fetch starts from a register. Cost: one more flushed instruction (3-cycle penalty).
 - **Fetch and stall:** the instruction memory reads `instruction_addr` on the edge that loads the PC (rising-edge fetch). During a stall the PC holds and `instruction_en` = 0, so the memory output keeps the word of the held PC.
 - **Reset:** reset is the last select on the fetch address, so a reset that arrives while a redirect is in MEM still fetches `RESET_ADDR` (a 1-cycle reset is enough; `rv32_core_tb` tests it). Pipeline registers reset to bubbles; `reg_write` and the lsu strobes are also gated with `~rst`.
-- **Read strobe:** `dmem_addr` changes every cycle; `dmem_read` marks real loads, so a device with read side effects can tell a real read from a passing address.
+- **Read strobe:** `dmem_addr` changes every cycle; `dmem_read` marks real loads, so a device with read side effects can tell a real read from a passing address. Each request is there for exactly one cycle, also around a wait.
 - **Held operands:** during a multiply or divide `pr_id_ex` holds the operands. The mdu reads them only in its setup cycle.

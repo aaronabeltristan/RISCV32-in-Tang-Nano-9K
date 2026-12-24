@@ -4,8 +4,8 @@
 // Module : hazard_unit
 // File   : core/rtl/hazard/hazard_unit.sv
 // -----------------------------------------------------------------------------
-// Operand sources, late-result stall, multiply / divide hold and flushes for
-// the 5-stage pipeline. Only register flags and controls, no data.
+// Operand sources, late-result stall, multiply / divide hold, data memory wait
+// and flushes for the 5-stage pipeline. Only register flags and controls, no data.
 //
 // Operand sources (used by the two operand_mux in ID): the nearest older
 // instruction that writes the register wins, because it is newer. The match flags
@@ -14,7 +14,7 @@
 //
 //   producer now in   result usable in ID when it is
 //   EX                an add / subtract or logic instruction (also LUI, AUIPC)
-//   MEM               anything but a byte or halfword load
+//   MEM               anything but a byte or halfword load, or a load that had to wait
 //   WB                always
 // Otherwise the instruction in ID waits (late result) and a bubble enters EX:
 //   producer                              directly behind   one in between
@@ -26,6 +26,9 @@
 //
 // Hold: while a multiply or divide runs (ex_busy), IF, ID and EX hold and MEM
 // gets bubbles.
+// Wait: while the load or store in MEM is not finished (mem_wait), every stage
+// holds and nothing is flushed. A redirect cannot happen in that time, because the
+// instruction in MEM is not a branch or jump.
 // Redirect: taken branch, JAL or JALR, decided in EX, registered in pr_ex_mem,
 // acts from MEM. The three younger instructions are flushed; it wins over every
 // stall, because the stalling instruction is wrong-path.
@@ -38,6 +41,7 @@ module hazard_unit (
     input  logic       ex_late,
     input  logic       mem_late,
     input  logic       ex_busy,
+    input  logic       mem_wait,
     input  logic       mem_taken,
 
     // operand sources, one-hot or none
@@ -48,6 +52,8 @@ module hazard_unit (
     output logic       stall_pc,
     output logic       stall_if_id,
     output logic       stall_id_ex,
+    output logic       stall_ex_mem,
+    output logic       stall_mem_wb,
     output logic       flush_if_id,
     output logic       flush_id_ex,
     output logic       flush_ex_mem
@@ -70,11 +76,13 @@ module hazard_unit (
     assign redirect = mem_taken;
 
     logic hold;
-    assign hold         = (load_use | ex_busy) & ~redirect;
+    assign hold         = (load_use | ex_busy | mem_wait) & ~redirect;
     assign stall_pc     = hold;
     assign stall_if_id  = hold;
-    assign stall_id_ex  = ex_busy & ~redirect;
-    assign flush_id_ex  = redirect | (load_use & ~ex_busy);
+    assign stall_id_ex  = (ex_busy | mem_wait) & ~redirect;
+    assign stall_ex_mem = mem_wait;
+    assign stall_mem_wb = mem_wait;
+    assign flush_id_ex  = redirect | (load_use & ~ex_busy & ~mem_wait);
     assign flush_if_id  = redirect;
-    assign flush_ex_mem = redirect | ex_busy;
+    assign flush_ex_mem = redirect | (ex_busy & ~mem_wait);
 endmodule

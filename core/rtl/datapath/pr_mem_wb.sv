@@ -13,7 +13,7 @@
 //   clk              in   1   clock
 //   rst              in   1   synchronous reset, active high
 //   pipeline_flush   in   1   1 = load a bubble (tied 0 for now)
-//   pipeline_stall   in   1   1 = hold (tied 0 for now)
+//   pipeline_stall   in   1   1 = hold (the memory is not ready)
 //   mem_fwd          in  32   result of everything but loads
 //   mem_load_data    in  32   loaded value, extension bits still 0 (load_unit)
 //   mem_load_sign    in   1   its extension bit

@@ -13,6 +13,7 @@
 //   rst              in   1   synchronous reset, active high (all flags 0)
 //   stall            in   1   1 = the instruction in ID stays (as pr_if_id)
 //   ex_busy          in   1   the instruction in EX stays too (multiply, divide)
+//   mem_wait         in   1   every stage stays: the flags hold
 //   if_rs1, if_rs2   in   5   register numbers of the instruction in IF
 //   if_a_reg, if_b_reg   in  1   its operand a / b is a register (early_decode)
 //   id_rd, ex_rd, mem_rd in  5   destination registers now in ID, EX, MEM
@@ -39,6 +40,7 @@ module operand_match (
     input  logic       rst,
     input  logic       stall,
     input  logic       ex_busy,
+    input  logic       mem_wait,
 
     // instruction in IF
     input  logic [4:0] if_rs1,
@@ -62,6 +64,8 @@ module operand_match (
         if (rst) begin
             {rs1_ex, rs1_mem, rs1_wb, rs1_use} <= 4'b0000;
             {rs2_ex, rs2_mem, rs2_wb, rs2_use} <= 4'b0000;
+        end else if (mem_wait) begin
+            // hold
         end else if (stall) begin
             rs1_ex  <= rs1_ex &  ex_busy;
             rs1_mem <= rs1_ex & ~ex_busy;

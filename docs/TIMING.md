@@ -1,24 +1,26 @@
 # Timing of the core at 60 MHz
 
-**Result:** with 2.000 ns setup uncertainty, every place & route run has at least +2.8 ns of worst setup slack for the core alone, and at least +2.2 ns with 8 KB of block RAM. 0 setup and 0 hold violations, TNS 0.
+**Result:** with 2.000 ns setup uncertainty, the core with the interconnect, 8 KB of block RAM and a small device has at least +2.4 ns of worst setup slack in every place & route run. In a harness whose device can wait it is at least +1.5 ns. 0 setup and 0 hold violations, TNS 0. Before the core could wait, it was +2.2 ns with the memory and +2.8 ns alone.
 
 | Worst setup slack (ns) | p0r0 | p1r0 | p1r1 |
 |---|---|---|---|
 | E11 (`bc7aa3a`), core alone, no placement rules | -0.430 | +0.275 | +2.109 |
-| **Core alone** | **+2.847** | **+3.185** | **+3.390** |
-| **Core + `main_memory` (8 KB)** | **+2.295** | **+2.298** | **+2.573** |
+| Core alone (`2f995f6`) | +2.847 | +3.185 | +3.390 |
+| Core + `main_memory`, 8 KB (`2f995f6`) | +2.295 | +2.298 | +2.573 |
+| Core that can wait + `data_interconnect` + `main_memory`, in a harness | +1.573 | +1.683 | +1.917 |
+| **The same with a device that answers at once** (ran on the FPGA) | **+2.402** | **+2.555** | **+2.767** |
 
 p0r0 = place 0 / route 0, p1r0 = 1 / 0, p1r1 = 1 / 1.
 
-| | Core alone | Core + memory |
-|---|---|---|
-| Fmax, uncertainty included (MHz) | 72.363 / 74.176 / 75.322 | 69.582 / 69.597 / 70.952 |
-| Worst hold slack (ns) | +0.536 | +0.708 |
-| Logic, harness included | 2,178 (1,709 LUT, 277 ALU, 32 RAM16) | 2,217 (1,748 LUT, 277 ALU, 32 RAM16) |
-| Registers | 981 | 950 |
-| DSP / block RAM | 1 MULT36X36 / 0 | 1 MULT36X36 / 4 |
+| | Core alone (`2f995f6`) | Core + memory (`2f995f6`) | With interconnect, harness |
+|---|---|---|---|
+| Fmax, uncertainty included (MHz) | 72.363 / 74.176 / 75.322 | 69.582 / 69.597 / 70.952 | 66.254 / 66.737 / 67.799 |
+| Worst hold slack (ns) | +0.536 | +0.708 | +0.561 |
+| Logic, harness included | 2,178 (1,709 LUT, 277 ALU, 32 RAM16) | 2,217 (1,748 LUT, 277 ALU, 32 RAM16) | 2,230 (1,761 LUT, 277 ALU, 32 RAM16) |
+| Registers | 981 | 950 | 989 |
+| DSP / block RAM | 1 MULT36X36 / 0 | 1 MULT36X36 / 4 | 1 MULT36X36 / 4 |
 
-The harness around the core differs between the two, so their sizes cannot be subtracted.
+The harness around the core differs between them, so their sizes cannot be subtracted.
 
 ## What changed
 
@@ -34,7 +36,7 @@ The harness around the core differs between the two, so their sizes cannot be su
 | Divide: sign handling in smaller steps | One more cycle per divide, no long path |
 | Placement rules | The core stays together, so wires stay short |
 
-The five stages, the memory interface and the 3-cycle branch penalty are unchanged. The cost in cycles is in [PIPELINE.md](PIPELINE.md#hazard-unit), the steps with their numbers in [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md#stage-6-forwarding-at-the-end-of-id).
+The five stages and the 3-cycle branch penalty are unchanged. The cost in cycles is in [PIPELINE.md](PIPELINE.md#hazard-unit), the steps with their numbers in [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md#stage-6-forwarding-at-the-end-of-id).
 
 ## Adding the memory
 
@@ -52,7 +54,29 @@ A block RAM gives its data about 3.5 ns after the clock edge, a register after 0
 
 Tried and rejected: byte select moved to WB, a second base register for the address, other orders in `operand_mux`. They made other paths longer. Not forwarding LW from MEM also reached +2.0 ns, but costs a stall.
 
-## Longest paths now
+## Adding the interconnect
+
+`dmem_ready` can stop every stage, and the address now decides between memory and device. Both touch paths that had nothing to spare.
+
+| Step (2.000 ns uncertainty, best placement of each) | p0r0 | p1r0 | p1r1 |
+|---|---|---|---|
+| 1. `dmem_ready` and the read select from logic | +0.963 | +1.363 | +1.828 |
+| 2. The answer of the device goes through a register | +0.699 | +1.558 | +1.608 |
+| 3. The memory word goes to forwarding directly (`dmem_rdata_fast`) | **+1.573** | **+1.683** | **+1.917** |
+
+**Why step 3 helps:** one select in front of the memory word was enough to make it the longest path. A load that waited takes the way through WB instead, at most one more stall.
+
+**Price:** an access to a device waits at least one cycle. An access to the memory costs nothing extra.
+
+Tried and rejected: clearing the memory output instead of blocking it (Gowin builds that from logic, not from the reset of the block RAM), and a separate calculation of address bit 28. Both gave violations. Selecting the device by bit 16 instead of 28 gave +2.281 / +1.616 / +2.659 in its best placement, but no clear gain over all placements.
+
+**With a real device:** the harness drives the device port from a pin, so nothing can be simplified. A register with six outputs that answers at once needs less, and the same placement gives **+2.402 / +2.555 / +2.767 ns** (2,141 logic, 805 registers, 4 block RAMs). Six placements were tried; all met timing, two have more than +2.0 ns in all three runs.
+
+**The goal with the interconnect is +1.5 ns.** A device that can wait brings the wait logic back, and every device that is added moves the placement again.
+
+## Longest paths before the interconnect
+
+Measured with commit `2f995f6`.
 
 | Build | Run | Slack | Path |
 |---|---|---|---|
@@ -64,9 +88,9 @@ Tried and rejected: byte select moved to WB, a second base register for the addr
 
 ## Limits
 
-- **The results need the placement rules, and hold for exactly this RTL.** Other placements of the same circuit give other numbers: the core alone in a narrower window (columns 10-37) has only +1.589 / +1.909 / +2.424 ns, and of the 13 placements tried for this RTL with the memory, 2 reached +2.0 ns in all three runs. All 13 met timing.
+- **The results need the placement rules, and hold for exactly this RTL.** Other placements of the same circuit give other numbers: the core alone in a narrower window (columns 10-37) has only +1.589 / +1.909 / +2.424 ns, and of the 13 placements tried for this RTL with the memory, 2 reached +2.0 ns in all three runs. All 13 met timing. With the interconnect, 8 placements were tried; all met timing, one has more than +1.5 ns in all three runs.
 - Any RTL change, and anything connected to the core, needs new runs. Expect the placement to be searched again.
-- No peripherals are included.
+- Only one small device is included; a larger system needs new runs.
 - Programs 7, 8 and 11 pass on the FPGA (see [VERIFICATION.md](VERIFICATION.md#on-the-fpga)), on one board and with one placement. A clean report is not the last check: see [mdu.md](design/mdu.md#multiply).
 
 ## Repeat the measurement
@@ -81,7 +105,7 @@ create_generated_clock -name clk_sys -source [get_ports {sys_clk}] -master_clock
 set_clock_uncertainty -setup 2.000 -from [get_clocks {clk_sys}] -to [get_clocks {clk_sys}]
 ```
 
-**Placement rules**, in the `.cst` file. The first part keeps the logic inside rows 5-22, columns 8-41:
+**Placement rules**, in the `.cst` file. The first part keeps the logic inside rows 5-22, columns 8-41. For the version with the interconnect it is columns 8-40: write `C[41:46]` instead of `C[42:46]`:
 
 ```
 LOC_RESERVE R[2:4]C[2:46];

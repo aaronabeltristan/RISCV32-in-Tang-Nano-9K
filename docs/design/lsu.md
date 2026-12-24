@@ -18,7 +18,7 @@ The two halves work in different stages: a store's request leaves EX; a load's d
 | Port | Dir | Width | Description |
 |---|---|---|---|
 | `rst` | in | 1 | No read or write strobe during reset |
-| `valid` | in | 1 | EX: load or store in EX (`unit` bit 2), and no redirect in MEM |
+| `valid` | in | 1 | EX: load or store in EX (`unit` bit 2), and `ex_go`: no redirect in MEM and no memory wait |
 | `op` | in | 4 | EX: `lsu_op` = `{store, unsigned, size[1:0]}`; `[2:0]` = funct3 |
 | `rs1`, `rs2`, `imm` | in | 32 | EX: base (`ex_a`), store data (`ex_b`), offset (I or S) |
 | `dmem_addr` | out | 32 | EX: byte address rs1 + imm |
@@ -26,11 +26,11 @@ The two halves work in different stages: a store's request leaves EX; a load's d
 | `dmem_read` | out | 1 | EX: read strobe, load in EX |
 | `addr_lo` | out | 2 | EX: byte offset, to `pr_ex_mem` |
 | `mem_op`, `mem_addr_lo` | in | 3, 2 | MEM: size / sign and byte offset of the load (from `pr_ex_mem`) |
-| `dmem_rdata` | in | 32 | MEM: word read, one cycle after the request |
+| `dmem_rdata` | in | 32 | MEM: word read, one cycle after the request or after the wait |
 | `load_data` | out | 32 | MEM: selected load value, bits above it 0 |
 | `load_sign` | out | 1 | MEM: its extension bit; `pr_mem_wb` keeps it and WB fills the upper bits |
 
-A store is complete when its request leaves EX. A load or store on the wrong path (in EX while a redirect is in MEM) has `valid` = 0, so it sends no request.
+A store is complete when its request leaves EX. A load or store on the wrong path (in EX while a redirect is in MEM) has `valid` = 0, so it sends no request. The same while the access in MEM waits: the request leaves in the cycle in which that one finishes.
 
 ## store_unit
 

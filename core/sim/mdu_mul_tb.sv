@@ -34,7 +34,7 @@ module mdu_mul_tb;
     always #5 clk = ~clk;
 
     mdu dut (
-        .clk(clk), .rst(rst), .valid(valid),
+        .clk(clk), .rst(rst), .valid(valid), .go(1'b1),
         .rs1(rs1), .rs2(rs2), .funct3(funct3),
         .busy(busy), .result(result)
     );

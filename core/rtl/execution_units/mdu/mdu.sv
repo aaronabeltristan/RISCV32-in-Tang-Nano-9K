@@ -57,6 +57,8 @@
 //   clk     in   1   clock
 //   rst     in   1   synchronous reset, active high
 //   valid   in   1   the instruction in EX is an M-extension instruction    EX
+//   go      in   1   1 = it may start in this cycle; 0 on the wrong path     EX
+//                    and while the pipeline waits for the memory
 //   rs1     in  32   operand A (rs1, from pr_id_ex)                         EX
 //   rs2     in  32   operand B (rs2, from pr_id_ex)                         EX
 //   funct3  in   3   funct3 of the instruction in EX                        EX
@@ -65,7 +67,7 @@
 //   last    out  1   last busy cycle: busy is 0 in the next one
 //   result  out 32   result of the instruction in EX (to pr_ex_mem)         EX
 //
-// The operands are read only in the setup cycle.
+// The operands are read only in the setup cycle; while go = 0 that cycle repeats.
 // The result is forwarded from MEM: a dependent instruction right after a
 // multiply or divide waits one cycle.
 // =============================================================================
@@ -74,6 +76,7 @@ module mdu (
     input  logic        rst,
 
     input  logic        valid,
+    input  logic        go,
     input  logic [31:0] rs1,
     input  logic [31:0] rs2,
     input  logic [2:0]  funct3,
@@ -146,7 +149,7 @@ module mdu (
             setup_q <= 1'b0;
         end else if (fin_q || mul_done) begin
             setup_q <= 1'b0;                // this multiply / divide leaves EX now
-        end else if (is_div || is_mul) begin
+        end else if ((is_div || is_mul) && go) begin
             setup_q <= 1'b1;
         end
     end

@@ -31,6 +31,10 @@ Run: `.\tools\run_sim.ps1 <name>_tb`.
 
 The other programs still run with the two separate memory models of `core/sim/memory/`.
 
+**Waiting for the data port:** `data_ready_tb` runs program 7 and program 8 on two cores side by side. The memory of the first always answers at once; the second waits 0, 1, 0 to 3 or 0 to 40 cycles, and is also reset in the middle of a wait. Every register write and every request must be the same, no request may come while one waits, and without waits the cycle count must be equal. PASS, 15,755 checks; 12 faults put in on purpose are found. Run: `.\tools\run_sim.ps1 data_ready_tb`. The same test passed with 60 random programs that are not in the repository.
+
+**Interconnect:** `data_interconnect_tb` sends random loads and stores to the memory and to a device that waits 0 to 6 cycles. PASS, 59,882 checks; 5 faults put in on purpose are found. Run: `.\tools\run_sim.ps1 data_interconnect_tb`. Core, interconnect and memory together gave the same results for programs 7, 8, 11 and 60 random programs, with the data in the memory and with all data behind the device port.
+
 **Extra check of the current core:** 60 random RV32IM programs gave the same results as an independent Python model of the instruction set. The model and the programs are not in the repository.
 
 **Changed test:** the divide takes one more cycle now, so the two mdu testbenches expect one more. No other expected value changed.
@@ -116,22 +120,27 @@ Run: `.\core\tests\official\run_official.ps1`. Details: `core/tests/official/REA
 
 ## On the FPGA
 
-2026-12-24, Tang Nano 9K, 60 MHz, `rv32_core` with the 8 KB `main_memory` (RTL of commit `3ddf0c1`):
+2026-12-24, Tang Nano 9K, 60 MHz. Two versions ran, each as a test design that is not part of this repository.
 
-| Program | Expected | LED seen |
+**Current version:** `rv32_core`, `data_interconnect`, the 8 KB `main_memory` and one device at 0x1000_0000: a register that drives the six LEDs and can be read back.
+
+| Program | Expected | Seen |
 |---|---|---|
-| `program11` | LED on | On: PASS |
-| `program11` with one expected value made wrong on purpose | LED off | Off: PASS |
-| `program7`, 109 checks | LED on | On: PASS |
-| `program8`, 129 checks | LED on | On: PASS |
+| Device test, 10 checks, then a moving light | Moving light | Moving light: PASS |
+| The same with one expected value made wrong on purpose | LEDs stay on the number of the failing check, 8 | 8: PASS |
+| `program7`, 109 checks | All LEDs on | All on: PASS |
+| `program8`, 129 checks | All LEDs on | All on: PASS |
+| `program11`, 17 checks | All LEDs on | All on: PASS |
 
-The LED turns on when the core stores 0x600DC0DE at 0x1000. A program does that only after all its checks have passed, and the second row shows that it stays off when a check fails.
+The device test covers: stores and loads of the register, byte stores, a load used by the next instruction, two stores in a row, a divide and a multiply right behind a device load, an address with a negative offset, and that neither the code nor the data memory changes when the device is written.
 
-Programs 7 and 8 ran as copies with their data at 0x1000 instead of 0x200 and the pass value at 0x1000; 5 and 3 instruction words differ from the files in `program/`. The logic was the same for all four, only the memory contents changed.
+The bitstreams came from the 1 / 1 place & route run: +2.767 ns worst setup slack at 2.000 ns uncertainty, 0 violations. The other two runs gave +2.402 and +2.555 ns.
 
-The bitstreams came from the 1 / 1 place & route run of the test design: +2.537 ns worst setup slack at 2.000 ns uncertainty, 0 violations. The other two runs gave +1.655 and +1.472 ns. The test design is not part of this repository.
+**Version before the interconnect** (RTL of commit `3ddf0c1`): programs 7, 8 and 11 passed too, and a program with a wrong check was reported as failed. +2.537 ns in the 1 / 1 run used, +1.655 and +1.472 ns in the others.
 
-**What it shows:** every instruction the core executes, 45 in total (37 of RV32I and all 8 of RV32M), works on the chip, with code, data and stack in one memory. The checks also cover forwarding, stalls and wrong-path instructions. **What it does not show:** FENCE, ECALL and EBREAK (no operation in this core), the official tests, which ran in simulation only, and other boards or temperatures.
+Programs 7 and 8 ran as copies with their data at 0x1000 instead of 0x200; all copies show the result on the LEDs. In each version the logic was the same for all programs, only the memory contents changed.
+
+**What it shows:** every instruction the core executes, 45 in total (37 of RV32I and all 8 of RV32M), works on the chip, with code, data and stack in one memory and a device behind the interconnect. The checks also cover forwarding, stalls and wrong-path instructions. **What it does not show:** a device that waits longer than the one cycle every device access takes (tested in simulation only), FENCE, ECALL and EBREAK (no operation in this core), the official tests, which ran in simulation only, and other boards or temperatures.
 
 ## Not verified yet
 
@@ -139,6 +148,7 @@ The bitstreams came from the 1 / 1 place & route run of the test design: +2.537 
 |---|---|
 | ECALL / EBREAK traps | Not implemented |
 | Official tests on the FPGA | Run in simulation only |
+| A device that needs more than one wait cycle, on the FPGA | None connected yet; tested in simulation |
 | Misaligned accesses | Not supported |
 
 ## Older versions

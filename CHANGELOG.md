@@ -2,6 +2,15 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-24: the data port can wait
+
+- New core input `dmem_ready`: while a load or store is not finished, every stage holds. New input `dmem_rdata_fast`: the word of a memory that never waits, for forwarding. With one memory: tie the first to 1 and connect the second like `dmem_rdata`.
+- New `data_interconnect`: addresses with bit 28 = 1 go to a device port, all others to the memory. A store to a device no longer writes the memory.
+- Programs that use only the memory take the same cycles as before.
+- Worst setup slack with interconnect, memory and a small device: +2.402 / +2.555 / +2.767 ns; in a harness whose device can wait: +1.573 / +1.683 / +1.917 ns.
+- Runs on the FPGA: a device test and programs 7, 8 and 11. Details: [docs/VERIFICATION.md](docs/VERIFICATION.md#on-the-fpga).
+- New `data_ready_tb` and `data_interconnect_tb`.
+
 ## 2026-12-24: first run on the FPGA
 
 - The current core with the 8 KB `main_memory` runs `program11` on the Tang Nano 9K at 60 MHz; a program with a wrong check is reported as failed.

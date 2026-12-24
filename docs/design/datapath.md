@@ -27,7 +27,7 @@ The diagram shows the parts the core diagram draws as single blocks: the final o
 | Port | Dir | Width | Description |
 |---|---|---|---|
 | `clk`, `rst` | in | 1 | Clock, synchronous reset (active high) |
-| `stall` | in | 1 | 1 = hold the PC (late result or multiply / divide hold) |
+| `stall` | in | 1 | 1 = hold the PC (late result, multiply / divide hold or memory wait) |
 | `pc_next` | in | 32 | Fetch address from rv32_core (PC mux, then the reset select) |
 | `pc_curr` | out | 32 | Current PC |
 
@@ -47,14 +47,14 @@ Rising edge: `rst` -> `RESET_ADDR` (default 0), else if not `stall` -> `pc_next`
 
 ## Pipeline registers
 
-All four are synchronous; `rst` loads a bubble, else `pipeline_flush` loads a bubble, else if not `pipeline_stall` they load. Reset and flush win over stall. In `pr_if_id` and `pr_id_ex` a flush clears only the fields that cause an effect (opcode bits; in `pr_id_ex` also `unit`, `blu_op`, `reg_write`, `result_src` and the forwarding flags); their data fields keep loading, since a bubble never uses them. `pr_ex_mem` clears the instruction, the register write with its flag, `load_sub` and `taken`; its result fields are 0 for every instruction that does not use them. `pr_mem_wb` clears everything.
+All four are synchronous; `rst` loads a bubble, else `pipeline_flush` loads a bubble, else if not `pipeline_stall` they load. Reset and flush win over stall. In `pr_if_id` and `pr_id_ex` a flush clears only the fields that cause an effect (opcode bits; in `pr_id_ex` also `unit`, `blu_op`, `reg_write`, `result_src` and the forwarding flags); their data fields keep loading, since a bubble never uses them. While the memory waits, all four hold. `pr_ex_mem` clears the instruction, the register write with its flag, `load_sub`, `mem_access` and `taken`; its result fields are 0 for every instruction that does not use them. `pr_mem_wb` clears everything.
 
 | Register | Carries | Flush from | Stall from |
 |---|---|---|---|
 | `pr_if_id` | instruction, PC, own rs1 / rs2 numbers for the register file; from `early_decode`: operand kinds, immediate format, late flag | redirect | late result, multiply / divide hold |
 | `pr_id_ex` | instruction, PC, imm, final operands a / b, `unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`, `reg_write`, `result_src`, forwarding flags | redirect, or late result (not during a hold) | multiply / divide hold |
-| `pr_ex_mem` | instruction, `alu_res`, link (PC + 4; bit 0 = SLT result), `mdu_res`, half-done shift, load size / sign and byte offset, `taken`, `target`, `reg_write` | redirect, or multiply / divide hold (one bubble per held cycle) | none |
-| `pr_mem_wb` | loaded data and its extension bits, result of everything else, `rd`, `reg_write` | tied 0 | tied 0 |
+| `pr_ex_mem` | instruction, `alu_res`, link (PC + 4; bit 0 = SLT result), `mdu_res`, half-done shift, load size / sign and byte offset, `taken`, `target`, `reg_write` | redirect, or multiply / divide hold (one bubble per held cycle) | memory wait |
+| `pr_mem_wb` | loaded data and its extension bits, result of everything else, `rd`, `reg_write` | tied 0 | memory wait |
 
 The data memory request (address, store data, strobes) is not in `pr_ex_mem`: it leaves directly from EX and is captured by the data memory at the same edge.
 

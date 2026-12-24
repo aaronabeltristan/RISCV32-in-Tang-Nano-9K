@@ -85,7 +85,9 @@ module rv32_official_tb;
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
         .dmem_read    (),
-        .dmem_rdata   (dmem_rdata)
+        .dmem_ready   (1'b1),
+        .dmem_rdata   (dmem_rdata),
+        .dmem_rdata_fast (dmem_rdata)
     );
 
     // MEM_FILE is only a placeholder: the test program is loaded below

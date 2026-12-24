@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="700" viewBox="0 0 1500 700">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient>
+<linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient>
+<linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient>
+<linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient>
+<linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient>
+<linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient>
+<linearGradient id="g_port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+</defs>
+<rect width="1500" height="700" fill="#fff"/>
+<rect x="10" y="10" width="1480" height="680" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">data_interconnect: memory or device port, by address bit 28</text>
+<text x="30" y="64" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">The memory is connected directly and never waits. The device port works from registers: every access waits at least one cycle.</text>
+<text x="30" y="79" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Not drawn: clock and reset. Reset clears dev_valid and the answer.</text>
+<rect x="985" y="16" width="374" height="62" fill="#fff" stroke="#666"/>
+<text x="997" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="997" y="41" width="13" height="13" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1015" y="52" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1115" y="41" width="13" height="13" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="1133" y="52" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Registers</text>
+<rect x="1233" y="41" width="13" height="13" fill="url(#g_ext)" stroke="#666" stroke-dasharray="3 2"/>
+<text x="1251" y="52" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Outside this module</text>
+<polyline points="997,67 1019,67" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="1025" y="70" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">address / data</text>
+<polyline points="1115,67 1137,67" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="1143" y="70" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">control</text>
+<polyline points="1233,67 1255,67" fill="none" stroke="#1F6FB5" stroke-width="1.5"/>
+<text x="1261" y="70" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">read data</text>
+<rect x="40" y="150" width="170" height="470" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="125.0" y="389.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">rv32_core</text>
+<text x="125" y="190" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">data port</text>
+<rect x="1260" y="150" width="200" height="190" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1360.0" y="236.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">main_memory</text>
+<text x="1360.0" y="251.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">data port</text>
+<text x="1360.0" y="264.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">8 KB</text>
+<rect x="1260" y="410" width="200" height="210" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1360.0" y="506.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">device</text>
+<text x="1360.0" y="521.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">answers at once</text>
+<text x="1360.0" y="534.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">or after a wait</text>
+<rect x="370" y="125" width="720" height="520" rx="10" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="384" y="147" font-family="Helvetica" font-size="14" fill="#555" text-anchor="start" font-weight="bold">data_interconnect</text>
+<polyline points="210,185 1260,185" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="218" y="179" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">dmem_addr, dmem_wdata</text>
+<text x="1096" y="179" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">ram_addr, ram_wdata</text>
+<polyline points="210,235 600,235" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="218" y="229" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">dmem_byte_en</text>
+<rect x="600" y="210" width="170" height="60" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="685.0" y="237.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">write block</text>
+<text x="685.0" y="252.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">off when bit 28 = 1</text>
+<polyline points="770,240 1260,240" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="1096" y="234" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">ram_byte_en</text>
+<polyline points="480,185 480,300" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<circle cx="480" cy="185" r="3" fill="#000"/>
+<rect x="410" y="300" width="140" height="48" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="480.0" y="321.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">to_dev</text>
+<text x="480.0" y="336.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">address bit 28</text>
+<polyline points="550,324 685,324 685,270" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<polyline points="210,440 600,440" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="218" y="434" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">dmem_read, dmem_byte_en</text>
+<polyline points="480,348 480,420 600,420" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<polyline points="560,185 560,465 600,465" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<circle cx="560" cy="185" r="3" fill="#000"/>
+<rect x="600" y="400" width="190" height="100" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="695.0" y="434.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">request</text>
+<text x="695.0" y="449.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dev_valid, dev_addr,</text>
+<text x="695.0" y="462.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dev_wdata, dev_byte_en</text>
+<text x="695.0" y="475.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">held until dev_ready</text>
+<path d="M606,497 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
+<polyline points="790,430 1260,430" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1096" y="424" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">dev_valid, dev_addr, ...</text>
+<polyline points="1260,480 830,480 830,520 740,520 740,500" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="1200" y="474" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="end">dev_ready</text>
+<rect x="600" y="545" width="190" height="72" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="695.0" y="572.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">answer</text>
+<text x="695.0" y="587.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dev_rdata, one cycle later</text>
+<text x="695.0" y="600.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">0 when there is none</text>
+<path d="M606,614 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
+<polyline points="1260,580 790,580" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1096" y="574" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dev_rdata</text>
+<rect x="410" y="545" width="120" height="72" rx="6" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="470.0" y="572.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">join</text>
+<text x="470.0" y="587.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">memory word,</text>
+<text x="470.0" y="600.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">or the answer</text>
+<polyline points="600,580 530,580" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="1260,300 860,300 860,372 385,372 385,560 410,560" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1096" y="294" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">ram_rdata</text>
+<polyline points="410,595 210,595" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="218" y="589" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dmem_rdata</text>
+<polyline points="385,540 210,540" fill="none" stroke="#1F6FB5" stroke-width="1.5" marker-end="url(#ah)"/>
+<circle cx="385" cy="540" r="3" fill="#1F6FB5"/>
+<text x="218" y="534" font-family="Helvetica" font-size="10" fill="#1F6FB5" text-anchor="start">dmem_rdata_fast (bare)</text>
+<polyline points="650,400 650,390 360,390 360,490 210,490" fill="none" stroke="#B85450" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#ah)"/>
+<text x="218" y="484" font-family="Helvetica" font-size="10" fill="#B85450" text-anchor="start">dmem_ready = ~dev_valid</text>
+<text x="40" y="672" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">dmem_rdata_fast is the memory word with nothing in between, because it is on one of the longest paths of the core. The core uses it only for an access that did not wait.</text>
+</svg>

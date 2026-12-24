@@ -80,7 +80,9 @@ module rv32_core_tb;
         .dmem_wdata       (dmem_wdata),
         .dmem_byte_en     (dmem_byte_en),
         .dmem_read        (),
-        .dmem_rdata       (dmem_rdata)
+        .dmem_ready       (1'b1),
+        .dmem_rdata       (dmem_rdata),
+        .dmem_rdata_fast  (dmem_rdata)
     );
 
     instruction_memory #(

@@ -160,3 +160,15 @@ Lessons:
 **Result:** +2.295 / +2.298 / +2.573 ns with 8 KB of memory, and no extra cycle. The steps are in [TIMING.md](TIMING.md#adding-the-memory).
 
 Lesson: moving work to another stage only helps if that stage has time to spare. The first attempts moved too much into WB and were worse than doing nothing.
+
+## Stage 8: a data port that can wait
+
+**Goal:** connect devices that are slower than the memory, without changing the core for each of them.
+
+**Problem:** the core expected every answer after exactly one cycle, and the memory looks only at the low address bits, so a store to a device would also have written the memory.
+
+**Idea:** `dmem_ready` = 0 freezes every stage, so no forwarding or stall rule changes. `data_interconnect` picks memory or device by one address bit.
+
+**Result:** programs that use only the memory take the same cycles. With a small device the slack is +2.4 ns, as good as before; with a device that can wait it is +1.5 ns. All programs pass on the FPGA. The steps are in [TIMING.md](TIMING.md#adding-the-interconnect).
+
+Lesson: on the longest path even one gate counts. The memory word had to reach the operand choice with nothing in between.

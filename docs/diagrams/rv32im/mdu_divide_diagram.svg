@@ -36,7 +36,7 @@
 <rect x="30" y="428" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="110.0" y="443.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">mdu_op -&gt; funct3</text>
 <rect x="30" y="528" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="110.0" y="543.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">valid (unit[3], no redirect)</text>
+<text x="110.0" y="543.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">valid (unit[3]), go</text>
 <rect x="30" y="880" width="160" height="26" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="110.0" y="896.15" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">last (sets ex_busy to 0)</text>
 <rect x="30" y="1062" width="160" height="24" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -73,7 +73,7 @@
 <text x="380.0" y="623.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">busy = is_div &amp; ~fin_q</text>
 <rect x="260" y="730" width="240" height="80" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="380.0" y="763.0" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">setup_q, mag_q</text>
-<text x="380.0" y="776.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">setup_q: after cycle 1</text>
+<text x="380.0" y="776.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">setup_q: after cycle 1, if go = 1</text>
 <text x="380.0" y="787.0" font-family="Helvetica" font-size="8.5" fill="#000" text-anchor="middle">mag_q: after cycle 2; both cleared at the end</text>
 <polygon points="264,808 271,798 278,808" fill="none" stroke="#82B366" stroke-width="1.2"/>
 <path d="M330,670 L330,730" fill="none" stroke="#B85450" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ah)"/>
