@@ -88,7 +88,7 @@ Stall cycles when an instruction uses the result of an older one:
 | LB, LH, LBU, LHU | 2 | 1 |
 | LW that had to wait | 2, after the wait | 1, after the wait |
 
-`hazard_unit` compares no register numbers. It gets finished flags from [`operand_comparator`](#register-number-compare-operand_comparator). An operand that is not a register never causes a stall.
+`hazard_unit` compares no register numbers. It gets finished flags from [`operand_comparator`](#register-number-compare-operand_comparator). An operand that is not a register causes no stall, with one exception: JAL, FENCE and SYSTEM count as reading rs1. If their bits 19:15 happen to match a late producer, they wait without need. The result is not affected.
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Only holding them during a stall would be wrong: the older instruction moves on,
 | Stage | IF, flags ready in ID | ID |
 | Built from | Compares and 8 registers | Logic only |
 
-**Price:** the flags are not cleared by a flush. The result is never wrong, but in rare cases an instruction waits one cycle more than needed.
+**Price:** 8 registers, and the rule for moving the flags during a stall. A flush does not clear the flags; this costs nothing, because it puts bubbles into EX and MEM at the same time, and a bubble is never a late producer.
 
 ## Forwarding (end of ID)
 

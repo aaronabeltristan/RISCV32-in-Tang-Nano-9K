@@ -51,8 +51,8 @@ All four are synchronous; `rst` loads a bubble, else `pipeline_flush` loads a bu
 
 | Register | Carries | Flush from | Stall from |
 |---|---|---|---|
-| `pr_if_id` | instruction, PC, own rs1 / rs2 numbers for the register file; from `early_decode`: operand kinds, immediate format, late flag | redirect | late result, multiply / divide hold |
-| `pr_id_ex` | instruction, PC, imm, final operands a / b, `unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`, `reg_write`, `result_src`, forwarding flags | redirect, or late result (not during a hold) | multiply / divide hold |
+| `pr_if_id` | instruction, PC, own rs1 / rs2 numbers for the register file; from `early_decode`: operand kinds, immediate format, late flag | redirect | late result, multiply / divide hold, memory wait |
+| `pr_id_ex` | instruction, PC, imm, final operands a / b, `unit`, `alu_op`, `blu_op`, `lsu_op`, `mdu_op`, `reg_write`, `result_src`, forwarding flags | redirect, or late result (not during a hold) | multiply / divide hold, memory wait |
 | `pr_ex_mem` | instruction, `alu_res`, link (PC + 4; bit 0 = SLT result), `mdu_res`, half-done shift, load size / sign and byte offset, `taken`, `target`, `reg_write` | redirect, or multiply / divide hold (one bubble per held cycle) | memory wait |
 | `pr_mem_wb` | loaded data and its extension bits, result of everything else, `rd`, `reg_write` | tied 0 | memory wait |
 

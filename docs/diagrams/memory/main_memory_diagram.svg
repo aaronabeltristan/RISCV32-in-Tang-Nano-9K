@@ -11,7 +11,7 @@
 </defs>
 <rect width="1500" height="760" fill="#fff"/>
 <rect x="10" y="10" width="1480" height="740" fill="none" stroke="#000" stroke-width="1.5"/>
-<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">main_memory: one 8 KB memory for instructions and data</text>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">Main Memory: 8 KB for instructions and data</text>
 <text x="30" y="64" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Four dpbram, one per byte: 2048 x 8 bits each. Port A only reads, port B reads or writes. One clock.</text>
 <text x="30" y="79" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Both ports answer one cycle after the address, so rv32_core never waits for this memory (dmem_ready = 1).</text>
 <rect x="985" y="16" width="374" height="62" fill="#fff" stroke="#666"/>
@@ -27,13 +27,16 @@
 <polyline points="1233,67 1255,67" fill="none" stroke="#1F6FB5" stroke-width="1.5"/>
 <text x="1261" y="70" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">read data</text>
 <rect x="40" y="190" width="190" height="420" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
-<text x="135.0" y="404.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">rv32_core</text>
+<text x="135.0" y="392" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">RV32 Core</text>
+<text x="135.0" y="404" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">rv32_core</text>
 <rect x="445" y="130" width="1015" height="530" rx="10" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="459" y="152" font-family="Helvetica" font-size="14" fill="#555" text-anchor="start" font-weight="bold">main_memory</text>
+<text x="459" y="152" font-family="Helvetica" font-size="14" fill="#555" text-anchor="start" font-weight="bold">Main Memory</text>
+<text x="558.32" y="152" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="start">main_memory</text>
 <text x="135" y="232" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">instruction port</text>
 <text x="135" y="452" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">data port</text>
 <rect x="470" y="270" width="190" height="250" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="565.0" y="366.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">u_byte0</text>
+<text x="565.0" y="354.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">Block RAM, byte 0</text>
+<text x="565.0" y="366.5" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">dpbram</text>
 <text x="565.0" y="381.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dpbram, 2K x 8</text>
 <text x="565.0" y="394.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">bits [7:0]</text>
 <text x="565.0" y="407.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
@@ -41,7 +44,8 @@
 <text x="565.0" y="433.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">B: read or write</text>
 <path d="M476,517 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <rect x="720" y="270" width="190" height="250" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="815.0" y="366.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">u_byte1</text>
+<text x="815.0" y="354.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">Block RAM, byte 1</text>
+<text x="815.0" y="366.5" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">dpbram</text>
 <text x="815.0" y="381.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dpbram, 2K x 8</text>
 <text x="815.0" y="394.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">bits [15:8]</text>
 <text x="815.0" y="407.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
@@ -49,7 +53,8 @@
 <text x="815.0" y="433.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">B: read or write</text>
 <path d="M726,517 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <rect x="970" y="270" width="190" height="250" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="1065.0" y="366.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">u_byte2</text>
+<text x="1065.0" y="354.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">Block RAM, byte 2</text>
+<text x="1065.0" y="366.5" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">dpbram</text>
 <text x="1065.0" y="381.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dpbram, 2K x 8</text>
 <text x="1065.0" y="394.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">bits [23:16]</text>
 <text x="1065.0" y="407.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>
@@ -57,7 +62,8 @@
 <text x="1065.0" y="433.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">B: read or write</text>
 <path d="M976,517 l5,-9 l5,9 z" fill="none" stroke="#82B366"/>
 <rect x="1220" y="270" width="190" height="250" rx="6" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="1315.0" y="366.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">u_byte3</text>
+<text x="1315.0" y="354.5" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">Block RAM, byte 3</text>
+<text x="1315.0" y="366.5" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">dpbram</text>
 <text x="1315.0" y="381.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">dpbram, 2K x 8</text>
 <text x="1315.0" y="394.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">bits [31:24]</text>
 <text x="1315.0" y="407.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle"></text>

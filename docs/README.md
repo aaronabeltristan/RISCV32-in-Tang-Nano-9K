@@ -2,6 +2,7 @@
 
 | Document | Contains |
 |---|---|
+| [GUIDE.html](GUIDE.html) | **Start here:** the whole repository explained, module by module, with figures. GitHub shows an HTML file as code, so download it and open it in a browser |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The versions compared, with diagrams; module tree of the current core |
 | [PIPELINE.md](PIPELINE.md) | Current core: ports, stages, hazards, cost of each instruction |
 | [design/datapath.md](design/datapath.md) | Pipeline registers, register file, ALU, branch unit |

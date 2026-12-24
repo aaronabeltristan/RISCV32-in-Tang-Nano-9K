@@ -11,7 +11,7 @@
 //   clk              in   1   clock
 //   rst              in   1   synchronous reset, active high
 //   pipeline_flush   in   1   1 = load a bubble (redirect in MEM)
-//   pipeline_stall   in   1   1 = hold (late result, or multiply / divide hold)
+//   pipeline_stall   in   1   1 = hold (late result, multiply / divide, memory wait)
 //   if_instruction   in  32   fetched instruction
 //   if_pc            in  32   its PC
 //   if_a_pc, if_b_reg, if_late, if_imm_src   in   its controls (see early_decode)

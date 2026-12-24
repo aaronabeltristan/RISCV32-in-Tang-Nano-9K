@@ -9,7 +9,7 @@
 //
 // Ports
 //   instr    in  32   instruction
-//   imm_src  in   3   format, from controller
+//   imm_src  in   3   format, from early_decode through pr_if_id
 //   imm_ext  out 32   32-bit immediate
 //
 // Formats

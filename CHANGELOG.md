@@ -2,6 +2,19 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-25: guide to the whole repository
+
+- New [docs/GUIDE.html](docs/GUIDE.html): all 35 modules, their connections, cycle tables from simulation, control signals, encodings, tests, and what to check after a change. Open it in a browser.
+- The diagrams of the current core use full names (Arithmetic Logic Unit), with the module name in small print.
+- Comments and documents corrected; no change in the logic:
+  - JAL, FENCE and SYSTEM count as reading rs1, so they can wait without need.
+  - The match flags of a bubble never cost a stall.
+  - A flush clears 21 flip-flops in `pr_id_ex`, not 23.
+  - `imm_src` comes from `early_decode`, and the ALU operation code goes to `alu_ctrl`.
+  - Reset loads `RESET_ADDR` into the PC, not always 0.
+  - A result field in `pr_ex_mem` can have any value for a bubble.
+  - A memory wait holds the pipeline registers too.
+
 ## 2026-12-25: `operand_match` is now `operand_comparator`
 
 - Renamed: file, module and instance. No change in the logic, same cycle counts.

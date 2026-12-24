@@ -33,8 +33,8 @@
 //   ex_busy      EX stays, a bubble enters MEM, MEM -> WB
 //
 // There is no flush: the flags of a bubble keep loading. A bubble uses no operand,
-// so they never give a wrong result; a match with a late producer costs one
-// extra stall cycle (rare).
+// so they never give a wrong result. They cost no stall either: a redirect puts
+// bubbles into EX and MEM at the same time, and a bubble is never a late producer.
 // =============================================================================
 module operand_comparator (
     input  logic       clk,

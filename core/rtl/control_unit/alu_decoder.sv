@@ -12,7 +12,7 @@
 //   funct3    in  3   instr[14:12]
 //   funct7_5  in  1   instr[30]
 //   op_5      in  1   instr[5]: 1 = R-type, 0 = I-type
-//   alu_op    out 4   to alu
+//   alu_op    out 4   to alu_ctrl
 //
 // Branch compare (alu_kind = 01), by funct3[2:1]
 //   00 BEQ/BNE   -> SUB  (zero = equal)
@@ -38,7 +38,7 @@ module alu_decoder (
                            K_BRANCH = 2'b01,    // branch compare
                            K_FUNCT  = 2'b10;    // R/I-type ALU
 
-    // ALU operations (must match alu)
+    // ALU operations (must match alu_ctrl)
     localparam logic [3:0] ALU_ADD  = 4'b0000, ALU_SUB  = 4'b0001,
                            ALU_AND  = 4'b0010, ALU_OR   = 4'b0011,
                            ALU_XOR  = 4'b0100, ALU_SLT  = 4'b0101,

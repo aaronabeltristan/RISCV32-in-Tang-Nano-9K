@@ -11,7 +11,7 @@
 </defs>
 <rect width="1500" height="700" fill="#fff"/>
 <rect x="10" y="10" width="1480" height="680" fill="none" stroke="#000" stroke-width="1.5"/>
-<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">data_interconnect: memory or device port, by address bit 28</text>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">Data Interconnect: memory or device, by address bit 28</text>
 <text x="30" y="64" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">The memory is connected directly and never waits. The device port works from registers: every access waits at least one cycle.</text>
 <text x="30" y="79" font-family="Helvetica" font-size="12" fill="#333" text-anchor="start">Not drawn: clock and reset. Reset clears dev_valid and the answer.</text>
 <rect x="985" y="16" width="374" height="62" fill="#fff" stroke="#666"/>
@@ -29,10 +29,12 @@
 <polyline points="1233,67 1255,67" fill="none" stroke="#1F6FB5" stroke-width="1.5"/>
 <text x="1261" y="70" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">read data</text>
 <rect x="40" y="150" width="170" height="470" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
-<text x="125.0" y="389.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">rv32_core</text>
+<text x="125.0" y="377" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">RV32 Core</text>
+<text x="125.0" y="389" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">rv32_core</text>
 <text x="125" y="190" font-family="Helvetica" font-size="11" fill="#000" text-anchor="middle" font-weight="bold">data port</text>
 <rect x="1260" y="150" width="200" height="190" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
-<text x="1360.0" y="236.0" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">main_memory</text>
+<text x="1360.0" y="224" font-family="Helvetica" font-size="13" fill="#000" text-anchor="middle" font-weight="bold">Main Memory</text>
+<text x="1360.0" y="236" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="middle">main_memory</text>
 <text x="1360.0" y="251.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">data port</text>
 <text x="1360.0" y="264.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">8 KB</text>
 <rect x="1260" y="410" width="200" height="210" rx="6" fill="url(#g_ext)" stroke="#666" stroke-width="1.5" stroke-dasharray="7 4"/>
@@ -40,7 +42,8 @@
 <text x="1360.0" y="521.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">answers at once</text>
 <text x="1360.0" y="534.0" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">or after a wait</text>
 <rect x="370" y="125" width="720" height="520" rx="10" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="384" y="147" font-family="Helvetica" font-size="14" fill="#555" text-anchor="start" font-weight="bold">data_interconnect</text>
+<text x="384" y="147" font-family="Helvetica" font-size="14" fill="#555" text-anchor="start" font-weight="bold">Data Interconnect</text>
+<text x="532.04" y="147" font-family="Courier New, monospace" font-size="10" fill="#555" text-anchor="start">data_interconnect</text>
 <polyline points="210,185 1260,185" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#ah)"/>
 <text x="218" y="179" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">dmem_addr, dmem_wdata</text>
 <text x="1096" y="179" font-family="Helvetica" font-size="10" fill="#222" text-anchor="start">ram_addr, ram_wdata</text>

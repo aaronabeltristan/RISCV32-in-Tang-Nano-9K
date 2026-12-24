@@ -6,8 +6,9 @@
 // -----------------------------------------------------------------------------
 // Pipeline register between EX and MEM.
 //
-// Results: one field per source. A field is 0 unless its instruction is in MEM,
-// so MEM combines them with an OR and needs no select:
+// Results: one field per source. When an instruction is in MEM, the fields of the
+// other sources are 0, so MEM combines them with an OR and needs no select (for a
+// bubble a field can have any value; nothing uses it then):
 //   alu_res   add / subtract / logic, LUI, AUIPC
 //   link      JAL / JALR: PC + 4 (bit 0 is always 0 there); slt / sltu: bit 0
 //   mdu_res   multiply / divide

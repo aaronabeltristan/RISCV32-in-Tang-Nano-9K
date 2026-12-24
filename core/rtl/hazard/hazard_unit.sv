@@ -26,7 +26,9 @@
 //   shift, slt, multiply, divide, LW      1                 0
 //   LB, LH, LBU, LHU                      2                 1
 // The flags are 0 for an operand that is not a register, so an instruction does
-// not wait for a register it does not read.
+// not wait for a register it does not read. Exception: JAL and the SYSTEM and FENCE
+// opcodes count as reading rs1 (see early_decode), so instruction bits [19:15] can
+// match a late producer by chance. That costs stall cycles, never a wrong result.
 //
 // Hold: while a multiply or divide runs (ex_busy), IF, ID and EX hold and MEM
 // gets bubbles.

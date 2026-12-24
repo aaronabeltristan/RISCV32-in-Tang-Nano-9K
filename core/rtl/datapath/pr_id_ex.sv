@@ -11,7 +11,7 @@
 //   clk              in   1   clock
 //   rst              in   1   synchronous reset, active high
 //   pipeline_flush   in   1   1 = load a bubble (redirect or load-use)
-//   pipeline_stall   in   1   1 = hold (while a divide holds EX)
+//   pipeline_stall   in   1   1 = hold (multiply / divide in EX, or memory wait)
 //   instruction      32   rd = [11:7] is used in EX / MEM / WB; the rest is kept
 //                         for the simulation view (unread bits are removed
 //                         by synthesis)
@@ -37,7 +37,7 @@
 // (opcode 0000000 decodes to nothing and is never mistaken for ECALL); the
 // data fields and alu_op / lsu_op / mdu_op keep loading, their values
 // are not used by a bubble. This keeps the flush (redirect or load-use) on
-// 23 flip-flops instead of all of them. Else if not stall -> load.
+// 21 flip-flops instead of all of them. Else if not stall -> load.
 // =============================================================================
 module pr_id_ex (
     input  logic        clk,

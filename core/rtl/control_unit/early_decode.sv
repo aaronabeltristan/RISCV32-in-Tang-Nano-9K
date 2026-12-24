@@ -19,7 +19,9 @@
 //
 // Operand a is a register for every opcode but AUIPC and LUI, operand b for R-type,
 // store and branch. The outputs follow the opcode only (late: also funct3 and
-// bit 25); they mean nothing for an instruction that does not use the operand.
+// bit 25). a_reg is also 1 for JAL, FENCE and SYSTEM, which do not read rs1: such an
+// instruction can wait for a register it does not use, but its result is not
+// affected.
 // Purely combinational: no clock, no reset, no state.
 // =============================================================================
 module early_decode (

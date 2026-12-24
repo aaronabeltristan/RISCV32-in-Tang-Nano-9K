@@ -16,7 +16,7 @@
 // Ports
 //   clk               in   1   clock
 //   rst               in   1   synchronous reset, active high
-//                              (PC -> 0, pipeline registers -> bubble)
+//                              (PC -> RESET_ADDR, pipeline registers -> bubble)
 //   if_instruction    in  32   instruction at pc_current (from instruction memory)
 //   pc_current        out 32   PC of the instruction in IF (debug)
 //   instruction_addr  out 32   next fetch address: the redirect target (from pr_ex_mem)
