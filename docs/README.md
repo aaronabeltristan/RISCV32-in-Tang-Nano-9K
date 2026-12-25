@@ -3,6 +3,7 @@
 | Document | Contains |
 |---|---|
 | [Guide](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/GUIDE.html) | **Start here:** the whole repository explained, module by module, with figures. The file is `GUIDE.html`; GitHub itself shows it only as code |
+| [Single-cycle simulator](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/single-cycle/) | The first version of the processor in the browser: one instruction per clock, step by step. Not the current 5-stage core |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The versions compared, with diagrams; module tree of the current core |
 | [PIPELINE.md](PIPELINE.md) | Current core: ports, stages, hazards, cost of each instruction |
 | [design/datapath.md](design/datapath.md) | Pipeline registers, register file, ALU, branch unit |

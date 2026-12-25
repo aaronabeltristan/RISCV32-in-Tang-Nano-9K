@@ -2,6 +2,10 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-26: single-cycle simulator
+
+- New [single-cycle RISC-V 32 simulator](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/single-cycle/) (`docs/single-cycle`), with a link at the top of the guide. It shows the first version of the processor: only the core and its two memories. The current core is not simulated there.
+
 ## 2026-12-25: guide to the whole repository
 
 - New [guide](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/GUIDE.html) (`docs/GUIDE.html`): all 35 modules, their connections, cycle tables from simulation, control signals, encodings, tests, and what to check after a change. Published with GitHub Pages from `docs/`.
