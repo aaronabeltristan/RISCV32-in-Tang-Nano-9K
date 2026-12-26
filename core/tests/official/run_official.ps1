@@ -1,4 +1,4 @@
-# run_official.ps1: runs all official riscv-tests (rv32ui) on rv32_core,
+# run_official.ps1: runs all official riscv-tests (rv32ui, rv32um) on rv32_core,
 # and logs the result.
 # Usage (from the repository root):  .\core\tests\official\run_official.ps1
 #        one test with a waveform:   .\core\tests\official\run_official.ps1 -Test add -Waves

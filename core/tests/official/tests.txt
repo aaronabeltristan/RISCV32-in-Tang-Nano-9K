@@ -38,3 +38,11 @@ sub
 sw
 xor
 xori
+mul
+mulh
+mulhsu
+mulhu
+div
+divu
+rem
+remu

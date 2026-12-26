@@ -8,7 +8,7 @@ A 32-bit RISC-V processor core in SystemVerilog, written to learn CPU design by 
 |---|---|
 | Instructions | RV32I (ECALL and EBREAK do not trap, FENCE is a no-operation) and all 8 of RV32M |
 | Pipeline | IF, ID, EX, MEM, WB; in order, one instruction per cycle at best |
-| CPI | 1.158 on the 40 official rv32ui tests |
+| CPI | 1.158 on the 40 official rv32ui tests; 1.20 to 1.62 on ten C programs, 5.46 on one that divides all the time ([performance](docs/PERFORMANCE.md)) |
 | Interface | One instruction port, one data port; an answer takes one cycle, or longer when `dmem_ready` = 0 |
 | Timing, with interconnect and 8 KB of block RAM | 60 MHz with at least +2.4 ns of slack in all three place & route runs, at 2.000 ns uncertainty |
 | On the FPGA | All 45 instructions it executes tested at 60 MHz, with the interconnect, the 8 KB block RAM and a device |
@@ -51,7 +51,8 @@ From the repository root, with Icarus Verilog 12 or 14 on the PATH:
 ```powershell
 .\tools\run_sim.ps1 alu_tb                  # one testbench from core/sim or memory/sim
 .\tools\run_sim.ps1 rv32_core_tb            # a program on the core
-.\core\tests\official\run_official.ps1     # 40 official RISC-V tests
+.\core\tests\official\run_official.ps1     # 48 official RISC-V tests
+.\core\tests\performance\run_performance.ps1  # 11 C programs, where the cycles go
 .\tools\check_core.ps1                      # core/rtl compiles on its own
 ```
 

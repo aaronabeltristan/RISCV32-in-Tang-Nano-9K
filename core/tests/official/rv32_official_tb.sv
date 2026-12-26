@@ -4,7 +4,7 @@
 // Module : rv32_official_tb
 // File   : core/tests/official/rv32_official_tb.sv
 // -----------------------------------------------------------------------------
-// Runs one official riscv-tests program (rv32ui) on rv32_core.
+// Runs one official riscv-tests program (rv32ui or rv32um) on rv32_core.
 //   vvp -n build/official.vvp +TEST=add          (add +VCD for a waveform)
 //
 // Files: core/tests/official/hex/<name>.imem.hex  -> instruction memory

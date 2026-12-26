@@ -35,4 +35,4 @@ Divide by zero and -2^31 / -1 give the results the specification requires, witho
 
 ## Evidence
 
-The official rv32ui tests cover RV32I (40/40; `fence_i`, `ld_st` and `ma_data` are left out). No official rv32um tests are used: M is tested by `mdu_mul_tb`, `mdu_div_tb` and `rv32_core_tb` TEST 8.
+The official rv32ui tests cover RV32I (40/40; `fence_i`, `ld_st` and `ma_data` are left out). The official rv32um tests cover M (8/8), as do `mdu_mul_tb`, `mdu_div_tb` and `rv32_core_tb` TEST 8.

@@ -1,6 +1,6 @@
 # Verification
 
-**Folders:** `core/sim/`, `memory/sim/`, `bus/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official tests pass with Icarus 12.0 and 14.0. On the FPGA, programs 7, 8 and 11 pass at 60 MHz
+**Folders:** `core/sim/`, `memory/sim/`, `bus/sim/`, `core/tests/official/`, `program/` | **Status:** all testbenches, core programs and the 40 official rv32ui tests pass with Icarus 12.0 and 14.0; the 8 official rv32um tests pass with 14.0. On the FPGA, programs 7, 8 and 11 pass at 60 MHz
 
 ## Unit testbenches
 
@@ -96,23 +96,27 @@ Same conventions as program7: x31 = check number, x30 = 1 and 0x600DC0DE at 0x3F
 
 ## Official tests (`core/tests/official/`)
 
-riscv-tests rv32ui (riscv-software-src/riscv-tests, commit 61d7d48), compiled with code at 0x0000 and data at 0x10000.
+riscv-tests rv32ui and rv32um (riscv-software-src/riscv-tests, commit 61d7d48), compiled with code at 0x0000 and data at 0x10000.
 
 | Result | Tests |
 |---|---|
-| **40 / 40 PASS** | add addi and andi auipc beq bge bgeu blt bltu bne fence jal jalr lb lbu lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori |
+| **40 / 40 PASS** (rv32ui) | add addi and andi auipc beq bge bgeu blt bltu bne fence jal jalr lb lbu lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori |
+| **8 / 8 PASS** (rv32um) | mul mulh mulhsu mulhu div divu rem remu |
 | Excluded | fence_i (needs self-modifying code), ld_st (1,036 words, too big), ma_data (misaligned access) |
 
-Each test stops when its first ECALL reaches MEM and then reads x3 (gp): 1 means pass, 2n + 1 means case n failed. At that point the instruction right ahead of the ECALL is still in WB; the tests write gp at least three instructions before the ECALL, so the value read is final. The testbench prints, per test, the cycles, the retired instructions and the lost cycles: `PASS add  (n cycles, m instr, r redirect, l load-use, h hold)`. Retired = one per instruction that leaves EX for MEM; bubbles, a multiply / divide still running, wrong-path instructions, the two reset NOPs and anything after the ECALL are not counted; the ECALL is. Redirect counts `mem_taken` (3 cycles each), load-use counts late-result bubbles (1 cycle each), hold counts multiply / divide hold cycles. `run_official.ps1` adds them up.
+Each test stops when its first ECALL reaches MEM and then reads x3 (gp): 1 means pass, 2n + 1 means case n failed. At that point the instruction right ahead of the ECALL is still in WB; the tests write gp at least three instructions before the ECALL, so the value read is final. The testbench prints, per test, the cycles, the retired instructions and the lost cycles: `PASS add  (n cycles, m instr, r redirect, l load-use, h hold)`. Retired = one per instruction that leaves EX for MEM; bubbles, a multiply / divide still running, wrong-path instructions, the two reset NOPs and anything after the ECALL are not counted; the ECALL is. Redirect counts `mem_taken` (3 cycles each), load-use counts late-result bubbles (1 cycle each), hold counts multiply / divide hold cycles. `run_official.ps1` adds them up over all 48 tests; the table separates the two groups.
 
 | Core | Cycles | Instructions | CPI | Redirects (x 3) | Load-use | Hold | Other |
 |---|---|---|---|---|---|---|---|
 | **Current** (`e9bd5a9` and later) | **16,084** | 13,885 | **1.158** | 645 (1,935) | 186 | 0 | 78 |
+| Current, the 8 rv32um tests | 3,496 | 2,509 | 1.393 | 92 (276) | 17 | 678 | 16 |
 | v2.3 (`f06f74e`, shifts in MEM), and the same with E11 | 15,970 | 13,885 | 1.150 | 645 (1,935) | 70 | 0 | 80 |
 | 5 stages before v2.3 (shifts in EX) | 15,915 | 13,885 | 1.146 | 645 (1,935) | 15 | 0 | 80 |
 | v2.2 (4-stage) | 15,270 | 13,885 | 1.10 | - | - | - | - |
 
-In every test, cycles = instructions + 3 x redirects + load-use + 2 (pipeline fill and end), with no other cycles. One exception in the current core: `auipc` is 2 cycles below that sum. The current core has more late-result stalls because SLT results and byte / halfword loads arrive later than in E11. The tests are RV32I only, so multiply and divide latency do not enter these counts.
+Every row but the second counts the 40 rv32ui tests. In every rv32ui test, cycles = instructions + 3 x redirects + load-use + 2 (pipeline fill and end), with no other cycles. One exception in the current core: `auipc` is 2 cycles below that sum. The current core has more late-result stalls because SLT results and byte / halfword loads arrive later than in E11. The rv32ui tests contain no multiply or divide. In the rv32um tests the sum also has the hold cycles.
+
+**Do the rv32um tests notice a broken unit?** Two faults were put into a copy of the divider. Without the sign step of the quotient, `div` and `rem` fail. With 31 instead of 32 steps, `div`, `divu` and `remu` fail.
 
 Run: `.\core\tests\official\run_official.ps1`. Details: `core/tests/official/README.md`.
 

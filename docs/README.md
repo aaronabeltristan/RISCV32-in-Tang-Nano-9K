@@ -15,6 +15,7 @@
 | [design/encodings.md](design/encodings.md) | Encodings shared by several modules |
 | [ISA_SUPPORT.md](ISA_SUPPORT.md) | Instructions supported and not supported |
 | [VERIFICATION.md](VERIFICATION.md) | Testbenches, programs, official tests, results of older versions |
+| [PERFORMANCE.md](PERFORMANCE.md) | Real programs: how many cycles are lost and why |
 | [TIMING.md](TIMING.md) | Timing of the current core, alone and with the memory, and its limits |
 | [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) | How the core got here, what each step gave, commits |
 

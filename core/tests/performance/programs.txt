@@ -1,0 +1,11 @@
+coremark
+dhrystone
+qsort
+rsort
+median
+towers
+vvadd
+multiply
+matmul
+crc32
+primes

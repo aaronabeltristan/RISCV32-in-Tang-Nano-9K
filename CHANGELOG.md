@@ -2,6 +2,14 @@
 
 What each step gave and why: [docs/DEVELOPMENT_HISTORY.md](docs/DEVELOPMENT_HISTORY.md).
 
+## 2026-12-26: where the cycles go
+
+- New `core/tests/performance`: 11 C programs and a testbench that gives every lost cycle a cause. Result: taken jumps are the largest loss in 7 of them, then results that arrive late. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md). No change in the logic.
+
+## 2026-12-26: official multiply and divide tests
+
+- The 8 official `rv32um` tests are added to `core/tests/official`: 48 / 48 pass in simulation. No change in the logic.
+
 ## 2026-12-26: single-cycle simulator
 
 - New [single-cycle RISC-V 32 simulator](https://aaronabeltristan.github.io/RISCV32-in-Tang-Nano-9K/single-cycle/) (`docs/single-cycle`), with a link at the top of the guide. It shows the first version of the processor: only the core and its two memories. The current core is not simulated there.
